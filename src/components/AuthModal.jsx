@@ -4,7 +4,13 @@ import { AlertCircle, Hourglass, LogIn, Sparkles, UserPlus, X } from "lucide-rea
 import { useAuth } from "../context/AuthContext";
 import PasswordField from "./PasswordField";
 
-function AuthModal({ isOpen, initialMode = "login", defaultEmail = "", onClose }) {
+function AuthModal({
+  isOpen,
+  initialMode = "login",
+  defaultEmail = "",
+  redirectPath = "/home",
+  onClose,
+}) {
   const { login, register } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState(initialMode);
@@ -55,7 +61,7 @@ function AuthModal({ isOpen, initialMode = "login", defaultEmail = "", onClose }
         await register({ correoRegistro, password, remember });
       }
       onClose();
-      navigate("/home");
+      navigate(redirectPath);
     } catch (err) {
       setError(
         err.response?.data?.message ||

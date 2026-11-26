@@ -40,6 +40,7 @@ import {
   limpiarAlbumEventoAdminRequest,
   ejecutarAutolimpiezaAlbumesAdminRequest,
 } from "../../api/eventos.js";
+import AdminProveedoresModulo from "./AdminProveedoresModulo.jsx";
 
 export default function PanelAdminGlobal() {
   const [loading, setLoading] = useState(true);
@@ -1647,6 +1648,9 @@ export default function PanelAdminGlobal() {
           )}
         </div>
       </div>
+
+      {/* Módulo 5: Red de Proveedores, Paquetes y Acuerdos de Porcentaje (%) */}
+      <AdminProveedoresModulo onNotify={showToast} />
     </div>
   );
 }

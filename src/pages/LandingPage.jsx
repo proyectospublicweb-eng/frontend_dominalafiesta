@@ -292,6 +292,13 @@ function LandingPage() {
               <a href="#garantia" className="transition hover:text-[#17162E]">
                 Garantía
               </a>
+              <span className="text-[#5C4EE5]">•</span>
+              <a
+                href="#proveedores"
+                className="font-extrabold text-[#4338CA] transition hover:text-[#17162E]"
+              >
+                Proveedores
+              </a>
             </nav>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
@@ -351,6 +358,13 @@ function LandingPage() {
             <span className="text-[#5C4EE5]">•</span>
             <a href="#garantia" className="hover:text-[#17162E]">
               Garantía
+            </a>
+            <span className="text-[#5C4EE5]">•</span>
+            <a
+              href="#proveedores"
+              className="font-extrabold text-[#4338CA] hover:text-[#17162E]"
+            >
+              Proveedores
             </a>
           </nav>
         </header>
@@ -916,6 +930,111 @@ function LandingPage() {
       </section>
 
       {/* =====================================================================
+          SECCIÓN 5.5: RED OFICIAL DE PROVEEDORES PARA EVENTOS (CAPTACIÓN + BOTÓN A /proveedores)
+         ===================================================================== */}
+      <section
+        id="proveedores"
+        className="relative mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-16"
+      >
+        <div className="pointer-events-none absolute right-8 top-1/3 h-64 w-64 rounded-full bg-[#7BE7FF]/15 blur-[110px]" />
+
+        <div className="relative overflow-hidden rounded-3xl border border-[#5B5F9E]/55 bg-gradient-to-br from-[#212044] via-[#1B1A38] to-[#15142C] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.45)] sm:p-8 lg:p-11">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Columna Izquierda: Información y Botón hacia /proveedores */}
+            <div className="text-center lg:col-span-7 lg:text-left">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#7BE7FF]/35 bg-[#7BE7FF]/12 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#7BE7FF]">
+                <span>🏪</span>
+                <span>Convocatoria Abierta • Red de Proveedores</span>
+              </span>
+
+              <h2 className="mt-3 text-2xl font-extrabold leading-tight text-white sm:text-4xl">
+                ¿Ofreces paquetes, espacios o artículos para fiestas?
+                <span className="mt-1 block bg-gradient-to-r from-[#99F3EB] via-[#C896FF] to-[#FF8EC7] bg-clip-text text-transparent">
+                  Únete como Proveedor en Recuerdalo.com.mx
+                </span>
+              </h2>
+
+              <p className="mx-auto mt-3.5 max-w-xl text-xs leading-relaxed text-[#B3B1D1] sm:text-sm lg:mx-0">
+                Si rentas quintas o jardines con piscina, armas mesas de dulces,
+                vendes vasos, platos y utilería para fiestas, mobiliario o
+                banquetes, registra tu negocio sin costo y ofrece tus paquetes a
+                personas que ya están organizando su evento en tu ciudad.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-bold text-[#E2E4F6] sm:gap-3.5 sm:text-xs lg:justify-start">
+                <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  ✓ Registro gratuito
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  ✓ Panel propio para tus paquetes
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1">
+                  ✓ Acuerdo transparente por venta
+                </span>
+              </div>
+
+              <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
+                <Link
+                  to="/proveedores"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[linear-gradient(125deg,#99F3EB_0%,#C896FF_55%,#FF8EC7_100%)] px-7 py-3.5 text-xs font-black text-[#17162E] shadow-[0_14px_32px_rgba(200,150,255,0.32)] transition hover:-translate-y-0.5 hover:brightness-105 sm:text-sm"
+                >
+                  <span>Ir a Registro de Proveedores</span>
+                  <span>→</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Columna Derecha: Tarjetas de Categorías Buscadas */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
+              {[
+                {
+                  icon: "🏊",
+                  title: "Quintas y Albercas",
+                  desc: "Espacios con piscina, jardines, terrazas y salones",
+                  bg: "from-[#38BDF8] to-[#5C7CFA]",
+                },
+                {
+                  icon: "🍬",
+                  title: "Mesas de Dulces",
+                  desc: "Paquetes de dulces, snacks, pasteles y postres",
+                  bg: "from-[#FF76A8] to-[#FF9F68]",
+                },
+                {
+                  icon: "🥤",
+                  title: "Utilería y Fiesta",
+                  desc: "Vasos, platos, termos, globos y decoración",
+                  bg: "from-[#35E2B4] to-[#12B886]",
+                },
+                {
+                  icon: "🎶",
+                  title: "Mobiliario y Banquetes",
+                  desc: "Sillas, carpas, inflables, comida y sonido DJ",
+                  bg: "from-[#C882FF] to-[#7950F2]",
+                },
+              ].map((cat) => (
+                <div
+                  key={cat.title}
+                  className="rounded-2xl border border-white/10 bg-[#141329]/85 p-4 shadow-md"
+                >
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${cat.bg} text-base shadow-md`}
+                  >
+                    {cat.icon}
+                  </div>
+                  <h3 className="mt-3 text-sm font-extrabold text-white">
+                    {cat.title}
+                  </h3>
+                  <p className="mt-1 text-[11px] leading-snug text-[#9DA3C0]">
+                    {cat.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
           SECCIÓN 6: PREGUNTAS FRECUENTES (ACORDEÓN CRISTAL OSCURO)
          ===================================================================== */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-8">
@@ -1087,6 +1206,11 @@ function LandingPage() {
                     <a href="#como-funciona" className="hover:underline">
                       Cómo Funciona
                     </a>
+                  </li>
+                  <li>
+                    <Link to="/proveedores" className="font-bold text-[#4338CA] hover:underline">
+                      Soy Proveedor
+                    </Link>
                   </li>
                 </ul>
               </div>

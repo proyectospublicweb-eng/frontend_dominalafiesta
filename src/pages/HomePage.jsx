@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   Calendar,
   Camera,
@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Store,
   Trash2,
   X,
 } from "lucide-react";
@@ -24,10 +25,12 @@ import {
   updateEventoRequest,
   deleteEventoRequest,
 } from "../api/eventos.js";
+import { getMiPerfilProveedorRequest } from "../api/proveedores.js";
 import WizardCrearEvento from "../components/dashboard/WizardCrearEvento.jsx";
 import GestorEvento from "../components/dashboard/GestorEvento.jsx";
 import CalendarioEventos from "../components/dashboard/CalendarioEventos.jsx";
 import PanelAdminGlobal from "../components/dashboard/PanelAdminGlobal.jsx";
+import PanelMiProveedor from "../components/dashboard/PanelMiProveedor.jsx";
 import DetalleInvitacionRecibida from "../components/dashboard/DetalleInvitacionRecibida.jsx";
 import {
   GESTOR_TABS,
@@ -72,14 +75,25 @@ function HomePage() {
   } = useParams();
   const routeEventoId = routeIdParam || routeEventoIdParam;
 
+  const [searchParams] = useSearchParams();
+  const sectionQuery = searchParams.get("section");
+
   // Control del panel lateral en dispositivos móviles
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(true);
 
-  // Navegación principal del Dashboard: "inicio" | "wizard" | "gestor"
-  const [activeSection, setActiveSection] = useState(() =>
-    routeEventoId ? "gestor" : "inicio"
-  );
+  // Navegación principal del Dashboard: "inicio" | "wizard" | "gestor" | "proveedor" | "admin"
+  const [activeSection, setActiveSection] = useState(() => {
+    if (routeEventoId) return "gestor";
+    if (sectionQuery === "proveedor") return "proveedor";
+    return "inicio";
+  });
+
+  // Resumen de perfil de proveedor del usuario actual para el menú lateral
+  const [proveedorSidebarInfo, setProveedorSidebarInfo] = useState({
+    registrado: false,
+    propuestasPendientes: 0,
+  });
 
   // Pestaña activa dentro del Gestor del Evento Activo
   const [gestorSubTab, setGestorSubTab] = useState(() =>
@@ -138,11 +152,30 @@ function HomePage() {
     }
   };
 
+  const fetchResumenProveedor = async () => {
+    try {
+      const { data } = await getMiPerfilProveedorRequest();
+      setProveedorSidebarInfo({
+        registrado: Boolean(data?.registrado),
+        propuestasPendientes: Number(data?.metricas?.propuestasPendientes) || 0,
+      });
+    } catch {
+      // Silencioso si no está disponible aún
+    }
+  };
+
   useEffect(() => {
     fetchEventos();
     fetchMisInvitaciones();
+    fetchResumenProveedor();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (sectionQuery === "proveedor") {
+      setActiveSection("proveedor");
+    }
+  }, [sectionQuery]);
 
   // Sincronizar estado cuando cambia la URL (/events/:eventoId/:tab)
   useEffect(() => {
@@ -478,7 +511,38 @@ function HomePage() {
               </span>
             </button>
 
-            {/* 4. Configuración Global (Exclusivo Cuentas Administradoras) */}
+            {/* 4. Soy Proveedor / Mi Negocio (Registro y Gestión de Paquetes) */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection("proveedor");
+                setSidebarOpen(false);
+                navigate("/home?section=proveedor");
+              }}
+              className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
+                activeSection === "proveedor"
+                  ? "bg-[#23263A] font-bold text-white shadow-inner"
+                  : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <Store className="h-4 w-4 shrink-0 stroke-[2]" />
+                <span>
+                  {proveedorSidebarInfo.registrado ? "Mi Negocio" : "Soy Proveedor"}
+                </span>
+              </span>
+              {proveedorSidebarInfo.propuestasPendientes > 0 ? (
+                <span className="rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
+                  {proveedorSidebarInfo.propuestasPendientes} %
+                </span>
+              ) : (
+                <span className="rounded-full bg-[#C996FF]/20 px-2 py-0.5 text-[10px] font-bold text-[#D9B8FF]">
+                  {proveedorSidebarInfo.registrado ? "Activo" : "Unirme"}
+                </span>
+              )}
+            </button>
+
+            {/* 5. Configuración Global (Exclusivo Cuentas Administradoras) */}
             {user?.isAdmin && (
               <button
                 type="button"
@@ -1263,7 +1327,22 @@ function HomePage() {
           )}
 
           {/* =================================================================
-              SECCIÓN 5: CONFIGURACIÓN GLOBAL DE PLATAFORMA (SOLO ADMINS)
+              SECCIÓN 5: PANEL PROPIO DEL PROVEEDOR (MI NEGOCIO Y PAQUETES)
+             ================================================================= */}
+          {activeSection === "proveedor" && (
+            <PanelMiProveedor
+              onDataChanged={(data) =>
+                setProveedorSidebarInfo({
+                  registrado: Boolean(data?.registrado),
+                  propuestasPendientes:
+                    Number(data?.metricas?.propuestasPendientes) || 0,
+                })
+              }
+            />
+          )}
+
+          {/* =================================================================
+              SECCIÓN 6: CONFIGURACIÓN GLOBAL DE PLATAFORMA (SOLO ADMINS)
              ================================================================= */}
           {activeSection === "admin" && user?.isAdmin && <PanelAdminGlobal />}
         </main>

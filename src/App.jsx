@@ -4,6 +4,7 @@ import { AuthProvider } from "./context/AuthContext";
 import LandingPage from "./pages/LandingPage";
 import HomePage from "./pages/HomePage";
 import InvitacionPublicaPage from "./pages/InvitacionPublicaPage";
+import ProveedoresRegistroPage from "./pages/ProveedoresRegistroPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -21,6 +22,9 @@ function App() {
             path="/register"
             element={<LandingPage initialModal="register" />}
           />
+
+          {/* Página pública de captación e inscripción de Proveedores */}
+          <Route path="/proveedores" element={<ProveedoresRegistroPage />} />
 
           {/* Rutas públicas de Invitación Virtual y Confirmación RSVP */}
           <Route path="/rsvp/:id" element={<InvitacionPublicaPage />} />
