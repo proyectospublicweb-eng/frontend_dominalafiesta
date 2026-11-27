@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Settings,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Store,
   Trash2,
@@ -25,12 +26,16 @@ import {
   updateEventoRequest,
   deleteEventoRequest,
 } from "../api/eventos.js";
-import { getMiPerfilProveedorRequest } from "../api/proveedores.js";
+import {
+  getMiPerfilProveedorRequest,
+  obtenerCatalogoOrganizadoresRequest,
+} from "../api/proveedores.js";
 import WizardCrearEvento from "../components/dashboard/WizardCrearEvento.jsx";
 import GestorEvento from "../components/dashboard/GestorEvento.jsx";
 import CalendarioEventos from "../components/dashboard/CalendarioEventos.jsx";
 import PanelAdminGlobal from "../components/dashboard/PanelAdminGlobal.jsx";
 import PanelMiProveedor from "../components/dashboard/PanelMiProveedor.jsx";
+import CatalogoPaquetesEvento from "../components/dashboard/CatalogoPaquetesEvento.jsx";
 import DetalleInvitacionRecibida from "../components/dashboard/DetalleInvitacionRecibida.jsx";
 import {
   GESTOR_TABS,
@@ -82,10 +87,11 @@ function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(true);
 
-  // Navegación principal del Dashboard: "inicio" | "wizard" | "gestor" | "proveedor" | "admin"
+  // Navegación principal del Dashboard: "inicio" | "wizard" | "gestor" | "proveedor" | "catalogo-paquetes" | "admin"
   const [activeSection, setActiveSection] = useState(() => {
     if (routeEventoId) return "gestor";
     if (sectionQuery === "proveedor") return "proveedor";
+    if (sectionQuery === "paquetes") return "catalogo-paquetes";
     return "inicio";
   });
 
@@ -93,6 +99,13 @@ function HomePage() {
   const [proveedorSidebarInfo, setProveedorSidebarInfo] = useState({
     registrado: false,
     propuestasPendientes: 0,
+  });
+
+  // Estado de visibilidad de la vitrina de Paquetes Fiesta para organizadores
+  const [catalogoSidebarInfo, setCatalogoSidebarInfo] = useState({
+    mostrarEnMenu: false,
+    isAdminPreview: false,
+    totalPaquetes: 0,
   });
 
   // Pestaña activa dentro del Gestor del Evento Activo
@@ -154,10 +167,23 @@ function HomePage() {
 
   const fetchResumenProveedor = async () => {
     try {
-      const { data } = await getMiPerfilProveedorRequest();
+      const [provRes, catRes] = await Promise.all([
+        getMiPerfilProveedorRequest(),
+        obtenerCatalogoOrganizadoresRequest(),
+      ]);
       setProveedorSidebarInfo({
-        registrado: Boolean(data?.registrado),
-        propuestasPendientes: Number(data?.metricas?.propuestasPendientes) || 0,
+        registrado: Boolean(provRes.data?.registrado),
+        propuestasPendientes:
+          Number(provRes.data?.metricas?.propuestasPendientes) || 0,
+      });
+      const hab = Boolean(catRes.data?.habilitado);
+      const preview = Boolean(catRes.data?.isAdminPreview);
+      setCatalogoSidebarInfo({
+        mostrarEnMenu: hab || preview,
+        isAdminPreview: preview,
+        totalPaquetes: Array.isArray(catRes.data?.paquetes)
+          ? catRes.data.paquetes.length
+          : 0,
       });
     } catch {
       // Silencioso si no está disponible aún
@@ -174,6 +200,8 @@ function HomePage() {
   useEffect(() => {
     if (sectionQuery === "proveedor") {
       setActiveSection("proveedor");
+    } else if (sectionQuery === "paquetes") {
+      setActiveSection("catalogo-paquetes");
     }
   }, [sectionQuery]);
 
@@ -511,7 +539,40 @@ function HomePage() {
               </span>
             </button>
 
-            {/* 4. Soy Proveedor / Mi Negocio (Registro y Gestión de Paquetes) */}
+            {/* 4. Vitrina Inteligente de Paquetes para tu Fiesta (Visible para clientes solo cuando SuperAdmin la enciende; siempre en Vista Previa para Admin) */}
+            {(catalogoSidebarInfo.mostrarEnMenu || user?.isAdmin) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSection("catalogo-paquetes");
+                  setSidebarOpen(false);
+                  navigate("/home?section=paquetes");
+                }}
+                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
+                  activeSection === "catalogo-paquetes"
+                    ? "bg-[#23263A] font-bold text-white shadow-inner"
+                    : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <ShoppingBag className="h-4 w-4 shrink-0 stroke-[2]" />
+                  <span>Paquetes Fiesta</span>
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    catalogoSidebarInfo.isAdminPreview
+                      ? "bg-amber-400/20 text-amber-300"
+                      : "bg-[#4CE0B3]/20 text-[#4CE0B3]"
+                  }`}
+                >
+                  {catalogoSidebarInfo.isAdminPreview
+                    ? "Preview"
+                    : catalogoSidebarInfo.totalPaquetes}
+                </span>
+              </button>
+            )}
+
+            {/* 5. Soy Proveedor / Mi Negocio (Registro y Gestión de Paquetes) */}
             <button
               type="button"
               onClick={() => {
@@ -1323,6 +1384,16 @@ function HomePage() {
               onGoToWizard={() => setActiveSection("wizard")}
               memoriesShortcutAction={memoriesShortcutAction}
               onConsumeMemoriesShortcut={() => setMemoriesShortcutAction(null)}
+            />
+          )}
+
+          {/* =================================================================
+              SECCIÓN 4.5: VITRINA INTELIGENTE DE PAQUETES Y SERVICIOS PARA FIESTAS
+             ================================================================= */}
+          {activeSection === "catalogo-paquetes" && (
+            <CatalogoPaquetesEvento
+              eventos={eventos}
+              selectedEventoId={selectedEventoId}
             />
           )}
 

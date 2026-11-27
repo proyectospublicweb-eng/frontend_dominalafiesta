@@ -84,6 +84,13 @@ if ($target === 'backend') {
     @touch($tmpDir . '/restart.txt');
 }
 
+if (function_exists('opcache_reset')) {
+    @opcache_reset();
+}
+
+// Indicar a LiteSpeed Web Server / SpeedyCache que purgue el caché del dominio al desplegar
+header('X-LiteSpeed-Purge: *');
+
 echo json_encode([
     'ok' => true,
     'target' => $target,

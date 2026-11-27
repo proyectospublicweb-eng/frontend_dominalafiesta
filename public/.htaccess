@@ -3,6 +3,15 @@
   AddType application/manifest+json .webmanifest
 </IfModule>
 
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|sw\.js|manifest.*\.webmanifest)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+    Header set X-LiteSpeed-Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -19,7 +28,7 @@
   RewriteRule ^ - [L]
 
   # 3. Rutas del panel y autenticación van directo a la SPA
-  RewriteRule ^(home|login|register|events)(/.*)?$ index.html [L]
+  RewriteRule ^(home|login|register|events|proveedores)(/.*)?$ index.html [L]
 
   # 4. Rutas públicas de invitación (/rsvp/:id, /invitacion/:id y /:eventoSlug/e:id):
   #    Inyecta etiquetas Open Graph (miniatura para WhatsApp, título y descripción) y entrega la SPA

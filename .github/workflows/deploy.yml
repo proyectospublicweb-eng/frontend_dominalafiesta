@@ -14,10 +14,10 @@ jobs:
       - name: 1. Obtener código del repositorio
         uses: actions/checkout@v4
 
-      - name: 2. Configurar Node.js 20
+      - name: 2. Configurar Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
 
       - name: 3. Instalar dependencias y compilar producción (dist/)
@@ -85,13 +85,20 @@ jobs:
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
+                  "Accept": "application/json",
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) RecuerdaloDeploy/1.0",
                   "X-Deploy-Token": (process.env.DEPLOY_TOKEN || "").trim(),
                 },
                 body: JSON.stringify({ target: "frontend", files: batch }),
               });
               const text = await res.text();
-              console.log(`Lote ${i + 1} HTTP ${res.status}:`, text);
-              if (!res.ok) process.exit(1);
+              console.log(`Lote ${i + 1} HTTP ${res.status}:`, text.slice(0, 300));
+              let parsed = null;
+              try { parsed = JSON.parse(text); } catch {}
+              if (!res.ok || !parsed || parsed.ok !== true) {
+                console.error("Error real en deploy-hook.php:", text.slice(0, 500));
+                process.exit(1);
+              }
             }
           })();
           EOF
