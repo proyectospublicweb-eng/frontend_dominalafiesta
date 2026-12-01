@@ -1,151 +1,548 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
+  AlertCircle,
   ArrowRight,
   BadgeCheck,
   Building2,
   Candy,
   CheckCircle2,
+  DollarSign,
   GlassWater,
   Handshake,
+  Hourglass,
+  LogIn,
+  LogOut,
   Music,
+  Package,
   PartyPopper,
+  Plus,
   ShieldCheck,
   Sparkles,
   Store,
   TrendingUp,
   Waves,
+  X,
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext.jsx";
-import AuthModal from "../components/AuthModal.jsx";
+import PasswordField from "../components/PasswordField.jsx";
+import PanelMiProveedor from "../components/dashboard/PanelMiProveedor.jsx";
+import {
+  registerProveedorAuthRequest,
+  loginProveedorAuthRequest,
+  verifyProveedorAuthRequest,
+  logoutProveedorAuthRequest,
+} from "../api/proveedores.js";
 
 const CATEGORIAS_DESTACADAS = [
   {
     icon: Waves,
     title: "Quintas, Jardines y Piscinas",
     desc: "Renta de espacios con alberca, terrazas, palapas y salones para fiestas privadas.",
-    gradient: "from-[#38BDF8] to-[#4F46E5]",
+    tabColor: "#5246F5",
   },
   {
     icon: Candy,
     title: "Mesas de Dulces y Postres",
     desc: "Paquetes de dulces, snacks, pastelería creativa y barras de postres por número de invitados.",
-    gradient: "from-[#FF76A8] to-[#FF9F68]",
+    tabColor: "#5BC0EB",
   },
   {
     icon: GlassWater,
     title: "Utilería y Artículos de Fiesta",
     desc: "Vasos, platos, termos personalizados, decoración con globos, letreros neón y recuerdos.",
-    gradient: "from-[#34D399] to-[#059669]",
+    tabColor: "#6D3DF7",
   },
   {
     icon: Music,
     title: "Mobiliario, Banquetes y DJ",
     desc: "Sillas, mesas, carpas, inflables, taquizas, barra de bebidas, audio e iluminación.",
-    gradient: "from-[#A855F7] to-[#6D28D9]",
+    tabColor: "#16C784",
   },
 ];
 
 const PASOS_PROVEEDOR = [
   {
     num: "1",
-    title: "Crea tu cuenta de proveedor gratis",
-    desc: "Registra el nombre de tu negocio, tu cobertura por Estado y Municipio, y sube tus paquetes con fotos y precios.",
+    title: "Crea tu cuenta con correo y contraseña",
+    desc: "Regístrate en segundos ingresando únicamente tu correo y creando tu contraseña para entrar a tu sesión de proveedor.",
+    tabColor: "#5246F5",
   },
   {
     num: "2",
-    title: "Acordamos el porcentaje con total transparencia",
-    desc: "Recuerdalo.com.mx revisa tus paquetes y te muestra en tu panel exactamente cuánto recibirás libre en cada evento antes de publicar.",
+    title: "Completa tu perfil y sube tus paquetes",
+    desc: "Ya dentro de tu sesión, elige Persona Física o Moral, completa los datos de tu negocio y registra tus paquetes con fotos y precios.",
+    tabColor: "#6D3DF7",
   },
   {
     num: "3",
     title: "Nosotros cerramos la venta por ti",
     desc: "Conectamos tus paquetes con anfitriones reales que ya están organizando su fiesta en nuestra plataforma y coordinamos contigo cada pedido.",
+    tabColor: "#16C784",
   },
 ];
 
 export default function ProveedoresRegistroPage() {
-  const { isAuthenticated } = useAuth();
-  const navigate = useNavigate();
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState("register");
+  const formSectionRef = useRef(null);
 
-  const handleAction = (mode = "register") => {
-    if (isAuthenticated) {
-      navigate("/home?section=proveedor");
-      return;
+  // Sesión independiente de Proveedor (cookie `token_proveedor`)
+  // No interfiere con la sesión de Organizador (`token`) abierta en otras pestañas.
+  const [proveedorUser, setProveedorUser] = useState(null);
+  const [checkingProveedorAuth, setCheckingProveedorAuth] = useState(true);
+
+  // Estado del Dashboard lateral izquierdo de Proveedor
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [dashboardTab, setDashboardTab] = useState("perfil");
+  const [nuevoPaqueteTrigger, setNuevoPaqueteTrigger] = useState(0);
+  const [sidebarInfo, setSidebarInfo] = useState({
+    registrado: false,
+    nombreComercial: "",
+    estatusPerfil: "En revisión",
+    tipoPersona: "fisica",
+    totalPaquetes: 0,
+    paquetesAcordados: 0,
+    propuestasPendientes: 0,
+    totalVentas: 0,
+  });
+
+  // Modal exclusivo de Inicio de Sesión de Proveedores
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [loginCorreo, setLoginCorreo] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginRemember, setLoginRemember] = useState(true);
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [loginErrorMsg, setLoginErrorMsg] = useState("");
+
+  // Registro inicial rápido: únicamente correo y creación de contraseña
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [correoCuenta, setCorreoCuenta] = useState("");
+  const [passwordCuenta, setPasswordCuenta] = useState("");
+  const [confirmPasswordCuenta, setConfirmPasswordCuenta] = useState("");
+
+  const verificarSesionProveedor = useCallback(async () => {
+    try {
+      setCheckingProveedorAuth(true);
+      const { data } = await verifyProveedorAuthRequest();
+      if (data?.id && data?.tipoCuenta === "proveedor") {
+        setProveedorUser(data);
+      } else {
+        setProveedorUser(null);
+      }
+    } catch {
+      setProveedorUser(null);
+    } finally {
+      setCheckingProveedorAuth(false);
     }
-    setAuthModalMode(mode);
-    setAuthModalOpen(true);
+  }, []);
+
+  useEffect(() => {
+    verificarSesionProveedor();
+  }, [verificarSesionProveedor]);
+
+  const scrollToForm = () => {
+    formSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   };
 
+  const abrirModalLoginProveedor = () => {
+    setLoginErrorMsg("");
+    setLoginModalOpen(true);
+  };
+
+  const handleLoginProveedor = async (e) => {
+    e.preventDefault();
+    if (!loginCorreo.trim() || !loginPassword) {
+      setLoginErrorMsg("Ingresa tu correo y contraseña de proveedor.");
+      return;
+    }
+
+    try {
+      setLoggingIn(true);
+      setLoginErrorMsg("");
+      const { data } = await loginProveedorAuthRequest({
+        correoRegistro: loginCorreo.trim().toLowerCase(),
+        password: loginPassword,
+        remember: loginRemember,
+      });
+      setProveedorUser(data);
+      setLoginModalOpen(false);
+      setLoginPassword("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setLoginErrorMsg(
+        err.response?.data?.message ||
+          "No se pudo iniciar sesión en tu cuenta de proveedor."
+      );
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleCerrarSesionProveedor = async () => {
+    try {
+      await logoutProveedorAuthRequest();
+    } catch {
+      // Ignorar si ya expiró
+    } finally {
+      setProveedorUser(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleCrearCuentaProveedor = async (e) => {
+    e.preventDefault();
+    if (!correoCuenta.trim()) {
+      setErrorMsg("Ingresa tu correo electrónico para crear tu cuenta de proveedor.");
+      return;
+    }
+    if (passwordCuenta.length < 8) {
+      setErrorMsg("La contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+    if (passwordCuenta !== confirmPasswordCuenta) {
+      setErrorMsg("Las contraseñas no coinciden.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      setErrorMsg("");
+
+      const { data: authData } = await registerProveedorAuthRequest({
+        correoRegistro: correoCuenta.trim().toLowerCase(),
+        password: passwordCuenta,
+        remember: true,
+      });
+
+      // Limpiar contraseñas y entrar directo al Dashboard en la pestaña "Perfil"
+      // para que dentro de su sesión registre todos los demás datos de su negocio.
+      setPasswordCuenta("");
+      setConfirmPasswordCuenta("");
+      setDashboardTab("perfil");
+      setProveedorUser(authData);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setErrorMsg(
+        err.response?.data?.message ||
+          "No se pudo crear la cuenta de proveedor. Revisa tus datos e inténtalo de nuevo."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // =========================================================================
+  // ESTADO 1: VERIFICANDO COOKIE INDEPENDIENTE DE PROVEEDOR (`token_proveedor`)
+  // =========================================================================
+  if (checkingProveedorAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#EBF0F7] p-6">
+        <div className="rounded-[24px] bg-white px-8 py-6 text-center shadow-[0_12px_32px_rgba(30,42,70,0.08)]">
+          <p className="inline-flex items-center gap-2.5 text-sm font-extrabold text-[#5433FF]">
+            <Hourglass className="h-4 w-4 animate-pulse" />
+            <span>Verificando sesión de proveedor...</span>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ESTADO 2: PROVEEDOR AUTENTICADO — DASHBOARD CON PANEL IZQUIERDO EN `/proveedores`
+  // =========================================================================
+  if (proveedorUser) {
+    return (
+      <div className="font-wallet flex min-h-screen bg-[#EBF0F7] text-[#18192B]">
+        {/* Overlay oscuro en móviles/tablets cuando el panel izquierdo está abierto */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* PANEL IZQUIERDO (SIDEBAR) DEL DASHBOARD DE PROVEEDORES */}
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col justify-between overflow-hidden bg-[#2D3047] text-white shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:max-w-none lg:translate-x-0 ${
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="flex-1 overflow-y-auto pb-4">
+            <div className="flex justify-end px-4 pt-3 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center justify-center rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+                aria-label="Cerrar menú"
+              >
+                <X className="h-4 w-4 stroke-[2.2]" />
+              </button>
+            </div>
+
+            {/* Tarjeta superior con logo Recuérdalo y cuenta del proveedor */}
+            <div className="mx-3.5 mt-2 mb-4 rounded-2xl bg-[#23263A] p-3 sm:mx-4 sm:p-3.5 lg:mt-4">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/logo-recuerdalo.png?v=6"
+                  alt="Recuérdalo"
+                  className="h-9 w-9 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <p className="truncate text-[11px] font-bold text-white sm:text-xs">
+                      Recuerdalo.com.mx
+                    </p>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#4CE0B3]/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#4CE0B3]">
+                      <span>Proveedor</span>
+                    </span>
+                  </div>
+                  <p className="truncate text-[10px] text-[#8E94B2]">
+                    {proveedorUser.correoRegistro}
+                  </p>
+                </div>
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#4CE0B3]" />
+              </div>
+            </div>
+
+            {/* Navegación Principal del Proveedor */}
+            <nav className="mt-2 space-y-1.5 px-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setNuevoPaqueteTrigger((n) => n + 1);
+                  setSidebarOpen(false);
+                }}
+                className="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold text-[#8E94B2] transition hover:bg-[#23263A]/50 hover:text-white"
+              >
+                <span className="flex items-center gap-3">
+                  <Sparkles className="h-4 w-4 shrink-0 stroke-[2]" />
+                  <span>Agregar Paquete</span>
+                </span>
+                <Plus className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-[#4CE0B3]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDashboardTab("perfil");
+                  setSidebarOpen(false);
+                }}
+                className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
+                  dashboardTab === "perfil"
+                    ? "bg-[#23263A] font-bold text-white shadow-inner"
+                    : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <Building2 className="h-4 w-4 shrink-0 stroke-[2]" />
+                  <span>Perfil</span>
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    !sidebarInfo.registrado
+                      ? "bg-amber-400/25 text-amber-300"
+                      : sidebarInfo.estatusPerfil === "Aprobado"
+                      ? "bg-[#4CE0B3]/25 text-[#4CE0B3]"
+                      : sidebarInfo.estatusPerfil === "Rechazado"
+                      ? "bg-rose-500/25 text-rose-300"
+                      : "bg-[#6C7EE1]/25 text-[#9BA9FF]"
+                  }`}
+                >
+                  {!sidebarInfo.registrado
+                    ? "Completar"
+                    : sidebarInfo.estatusPerfil === "Aprobado"
+                    ? "Activo"
+                    : sidebarInfo.estatusPerfil === "Rechazado"
+                    ? "Revisar"
+                    : "Revisión"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDashboardTab("paquetes");
+                  setSidebarOpen(false);
+                }}
+                className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
+                  dashboardTab === "paquetes"
+                    ? "bg-[#23263A] font-bold text-white shadow-inner"
+                    : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <Package className="h-4 w-4 shrink-0 stroke-[2]" />
+                  <span>Paquetes</span>
+                </span>
+                {sidebarInfo.propuestasPendientes > 0 ? (
+                  <span className="rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
+                    {sidebarInfo.propuestasPendientes} %
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-[#6C7EE1]/25 px-2 py-0.5 text-[10px] font-bold text-[#9BA9FF]">
+                    {sidebarInfo.totalPaquetes}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDashboardTab("historial");
+                  setSidebarOpen(false);
+                }}
+                className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
+                  dashboardTab === "historial"
+                    ? "bg-[#23263A] font-bold text-white shadow-inner"
+                    : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <DollarSign className="h-4 w-4 shrink-0 stroke-[2]" />
+                  <span>Historial de Ventas</span>
+                </span>
+                <span className="rounded-full bg-[#4CE0B3]/25 px-2 py-0.5 text-[10px] font-bold text-[#4CE0B3]">
+                  {sidebarInfo.totalVentas}
+                </span>
+              </button>
+            </nav>
+
+            {/* Tarjeta informativa del estado comercial en el panel izquierdo */}
+            <div className="mx-4 mt-5 rounded-2xl border border-white/10 bg-[#23263A]/80 p-3.5 text-xs">
+              <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#9BA9FF]">
+                Resumen de Cuenta
+              </span>
+              <p className="mt-1 truncate font-bold text-white">
+                {sidebarInfo.nombreComercial || "Completa tu Perfil"}
+              </p>
+              <div className="mt-2.5 space-y-1.5 border-t border-white/10 pt-2.5 text-[11px] text-[#A5ACC7]">
+                <div className="flex items-center justify-between">
+                  <span>Régimen:</span>
+                  <strong className="text-white">
+                    {!sidebarInfo.registrado
+                      ? "Por definir"
+                      : sidebarInfo.tipoPersona === "moral"
+                      ? "Persona Moral"
+                      : "Persona Física"}
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Publicados:</span>
+                  <strong className="text-[#4CE0B3]">
+                    {sidebarInfo.paquetesAcordados} de {sidebarInfo.totalPaquetes}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Pie fijo del Sidebar: Botón Cerrar Sesión */}
+          <div className="shrink-0 border-t border-white/10 bg-[#2D3047] p-4">
+            <button
+              type="button"
+              onClick={handleCerrarSesionProveedor}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0 stroke-[2]" />
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* ÁREA PRINCIPAL DERECHA DEL DASHBOARD DE PROVEEDORES */}
+        <div className="flex min-w-0 flex-1 flex-col bg-[#EBF0F7] text-[#18192B]">
+          <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
+            <PanelMiProveedor
+              activeTabProp={dashboardTab}
+              onTabChange={setDashboardTab}
+              triggerNuevoPaquete={nuevoPaqueteTrigger}
+              onOpenMobileSidebar={() => setSidebarOpen(true)}
+              onDataChanged={(data) =>
+                setSidebarInfo({
+                  registrado: Boolean(data?.registrado),
+                  nombreComercial: data?.perfil?.nombre_comercial || "",
+                  estatusPerfil: data?.perfil?.estatus_perfil || "En revisión",
+                  tipoPersona:
+                    data?.perfil?.tipo_persona === "moral" ? "moral" : "fisica",
+                  totalPaquetes: Number(data?.metricas?.totalPaquetes) || 0,
+                  paquetesAcordados:
+                    Number(data?.metricas?.paquetesAcordados) || 0,
+                  propuestasPendientes:
+                    Number(data?.metricas?.propuestasPendientes) || 0,
+                  totalVentas: Array.isArray(data?.ventasAsignadas)
+                    ? data.ventasAsignadas.length
+                    : 0,
+                })
+              }
+            />
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // ESTADO 3: SIN SESIÓN DE PROVEEDOR — LANDING + REGISTRO SOLO CORREO/PASSWORD
+  // =========================================================================
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#17162E] text-white">
-      {/* HERO SUPERIOR */}
-      <div className="relative overflow-hidden bg-[linear-gradient(125deg,#99F3EB_0%,#BCE4FF_28%,#E5B8FF_60%,#B5BCFF_100%)] text-[#17162E]">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-[#F5F6FE] via-[#EEF0FC] to-[#E6E9FA] text-[#18192B]">
+      {/* CABECERA Y HERO */}
+      <div className="relative overflow-hidden">
         <header className="relative z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <img
               src="/logo-recuerdalo.png?v=6"
               alt="Recuérdalo"
-              className="h-10 w-10 shrink-0 rounded-xl border border-white/70 object-cover shadow-sm"
+              className="h-10 w-10 shrink-0 rounded-2xl border-2 border-white object-cover shadow-[0_8px_20px_rgba(84,92,175,0.14)]"
             />
             <div className="min-w-0">
-              <span className="block truncate text-sm font-extrabold tracking-tight text-[#17162E] sm:text-lg">
-                Recuerdalo<span className="text-[#5C4EE5]">.com.mx</span>
+              <span className="block truncate text-sm font-extrabold tracking-tight text-[#18192B] sm:text-lg">
+                Recuerdalo<span className="text-[#5433FF]">.com.mx</span>
               </span>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#4338CA]">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6D3DF7]">
                 Red Oficial de Proveedores
               </span>
             </div>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {isAuthenticated ? (
-              <button
-                type="button"
-                onClick={() => navigate("/home?section=proveedor")}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#17162E] px-4 py-2 text-xs font-extrabold text-white shadow-lg transition hover:bg-[#26244A] sm:px-5"
-              >
-                <Store className="h-3.5 w-3.5 shrink-0" />
-                <span>Ir a Mi Negocio</span>
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => handleAction("login")}
-                  className="cursor-pointer px-3 py-2 text-xs font-extrabold text-[#17162E] transition hover:text-[#5C4EE5]"
-                >
-                  Ya tengo cuenta
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAction("register")}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#17162E] px-4 py-2 text-xs font-extrabold text-white shadow-md transition hover:bg-[#252347] sm:px-5"
-                >
-                  <span>Inscribir mi Negocio</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={abrirModalLoginProveedor}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#6D28D9] shadow-xs transition hover:bg-[#F3E8FF]/60"
+            >
+              <LogIn className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
+              <span>Iniciar sesión Proveedor</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={scrollToForm}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] sm:px-5"
+            >
+              <span>Crear Cuenta</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+            </button>
           </div>
         </header>
 
-        <div className="relative z-20 mx-auto max-w-5xl px-4 pt-6 pb-20 text-center sm:px-8 sm:pt-10 sm:pb-24">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/55 px-4 py-1.5 text-[11px] font-extrabold text-[#17162E] backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5C4EE5]" />
-            <span>Convocatoria Abierta • Registro sin costo de inscripción</span>
+        <div className="relative z-20 mx-auto max-w-5xl px-4 pt-4 pb-10 text-center sm:px-8 sm:pt-8 sm:pb-14">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white bg-white px-4 py-1.5 text-[11px] font-extrabold text-[#5433FF] shadow-[0_8px_20px_rgba(84,92,175,0.09)]">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5433FF]" />
+            <span>Convocatoria Abierta • Registro en 1 minuto</span>
           </div>
 
-          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-[#17162E] sm:text-5xl">
+          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-[#18192B] sm:text-5xl">
             ¿Ofreces servicios, espacios o artículos para fiestas y eventos?
-            <span className="mt-1 block text-[#4338CA]">
+            <span className="mt-1.5 block bg-gradient-to-r from-[#5335FF] to-[#7418FF] bg-clip-text text-transparent">
               Conviértete en Proveedor Aliado de Recuerdalo.com.mx
             </span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-xs font-medium leading-relaxed text-[#2F2D55] sm:text-base">
+          <p className="mx-auto mt-4 max-w-2xl text-xs font-medium leading-relaxed text-[#636985] sm:text-base">
             Conecta tus paquetes de dulces, renta de quintas con piscina, vasos,
             utilería, mobiliario o banquetes con personas reales que ya están
             organizando su evento dentro de nuestra plataforma.
@@ -154,72 +551,72 @@ export default function ProveedoresRegistroPage() {
           <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
             <button
               type="button"
-              onClick={() => handleAction("register")}
-              className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#17162E] px-7 py-3.5 text-xs font-extrabold text-white shadow-[0_14px_30px_rgba(23,22,46,0.35)] transition hover:-translate-y-0.5 hover:bg-[#252347] sm:text-sm"
+              onClick={scrollToForm}
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-6 py-3 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] sm:text-sm"
             >
-              <Store className="h-4 w-4 shrink-0 text-[#4CE0B3]" />
-              <span>
-                {isAuthenticated
-                  ? "Abrir mi Panel de Proveedor"
-                  : "Registrarme como Proveedor Gratis"}
-              </span>
+              <Store className="h-4 w-4 shrink-0 text-white" />
+              <span>Crear mi Cuenta de Proveedor</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
 
-            <Link
-              to="/"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#17162E]/20 bg-white/60 px-5 py-3 text-xs font-extrabold text-[#17162E] backdrop-blur-md transition hover:bg-white"
+            <button
+              type="button"
+              onClick={abrirModalLoginProveedor}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-5 py-3 text-xs font-semibold text-[#6D28D9] shadow-xs transition hover:bg-[#F3E8FF]/60 sm:text-sm"
             >
-              <PartyPopper className="h-3.5 w-3.5 shrink-0 text-[#5C4EE5]" />
-              <span>Ver página para organizadores</span>
-            </Link>
+              <LogIn className="h-4 w-4 shrink-0 text-[#6D28D9]" />
+              <span>Ya soy Proveedor • Entrar a mi Panel</span>
+            </button>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold text-[#17162E] sm:gap-5 sm:text-xs">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold text-[#4E5470] sm:gap-5 sm:text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/80 px-3 py-1.5 shadow-2xs">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16C784]" />
               <span>Sin cuota de inscripción</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
-              <span>Panel propio para editar paquetes y precios</span>
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/80 px-3 py-1.5 shadow-2xs">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5433FF]" />
+              <span>Comienza solo con tu correo y contraseña</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
-              <span>Acuerdo transparente antes de publicar</span>
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/80 px-3 py-1.5 shadow-2xs">
+              <PartyPopper className="h-4 w-4 shrink-0 text-[#16C784]" />
+              <Link to="/" className="hover:text-[#5433FF] hover:underline">
+                ¿Organizas un evento? Ir a portal de anfitriones
+              </Link>
             </span>
           </div>
         </div>
       </div>
 
-      {/* CATEGORÍAS QUE BUSCAMOS */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#7BE7FF]">
-            ✦ GIROS Y SERVICIOS PARTICIPANTES
-          </span>
-          <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-4xl">
-            Todo lo necesario para armar una celebración increíble
-          </h2>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* GIROS PARTICIPANTES */}
+      <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-8">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
           {CATEGORIAS_DESTACADAS.map((cat) => {
             const IconComp = cat.icon;
             return (
               <div
                 key={cat.title}
-                className="rounded-3xl border border-[#4D5196]/45 bg-[#1E1D3B]/85 p-5 shadow-lg transition hover:-translate-y-1 hover:border-[#9B8BFF]"
+                className="relative overflow-hidden rounded-[24px] border border-white bg-white p-5 pr-6 shadow-[0_14px_32px_rgba(84,92,175,0.10)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(84,92,175,0.15)]"
               >
-                <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${cat.gradient} text-white shadow-md`}
-                >
-                  <IconComp className="h-6 w-6 stroke-[2]" />
+                <span
+                  className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl"
+                  style={{ backgroundColor: cat.tabColor }}
+                />
+                <div className="flex items-center justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F4F5FD] text-[#18192B]">
+                    <IconComp className="h-5 w-5 stroke-[2]" />
+                  </div>
+                  <span
+                    className="rounded-full bg-[#F4F5FD] px-2.5 py-1 text-[10px] font-extrabold"
+                    style={{ color: cat.tabColor }}
+                  >
+                    Alta demanda
+                  </span>
                 </div>
-                <h3 className="mt-4 text-base font-extrabold text-white">
+                <h3 className="mt-4 text-sm font-extrabold text-[#18192B] sm:text-base">
                   {cat.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#A3A1C2]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#7E849E]">
                   {cat.desc}
                 </p>
               </div>
@@ -228,15 +625,129 @@ export default function ProveedoresRegistroPage() {
         </div>
       </section>
 
+      {/* =====================================================================
+          REGISTRO INICIAL DE PROVEEDORES: ÚNICAMENTE CORREO Y CONTRASEÑA
+          (Los demás datos del perfil comercial y fiscal se registran ya dentro
+          de la sesión creada)
+         ===================================================================== */}
+      <section
+        ref={formSectionRef}
+        id="formulario-registro"
+        className="mx-auto max-w-xl px-4 pt-6 pb-12 sm:px-8"
+      >
+        <div className="rounded-[28px] border border-white bg-white p-6 text-[#18192B] shadow-[0_18px_46px_rgba(84,92,175,0.12)] sm:p-8">
+          <div className="border-b border-[#EEF0FA] pb-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF0FF] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+              <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
+              <span>Paso Inicial • Cuenta de Proveedor</span>
+            </span>
+            <h2 className="mt-2 text-xl font-extrabold text-[#18192B] sm:text-2xl">
+              Crea tu Cuenta de Proveedor
+            </h2>
+            <p className="mt-1 text-xs text-[#7E849E]">
+              Comienza registrando únicamente tu correo y creando tu contraseña. Una vez dentro de tu sesión podrás completar los datos de tu negocio, régimen fiscal y paquetes.
+            </p>
+          </div>
+
+          <form onSubmit={handleCrearCuentaProveedor} className="mt-5 space-y-4 text-xs">
+            <div>
+              <label className="mb-1.5 block font-bold text-[#18192B]">
+                Correo electrónico
+              </label>
+              <input
+                type="email"
+                required
+                value={correoCuenta}
+                onChange={(e) => setCorreoCuenta(e.target.value)}
+                placeholder="negocio@correo.com"
+                className="w-full rounded-2xl border border-[#DCE0F4] bg-[#F6F7FE] px-3.5 py-2.5 text-xs text-[#18192B] outline-none transition focus:border-[#6D28D9] focus:bg-white"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block font-bold text-[#18192B]">
+                  Crear contraseña (mín. 8 caracteres)
+                </label>
+                <PasswordField
+                  name="passwordProveedor"
+                  value={passwordCuenta}
+                  onChange={(e) => setPasswordCuenta(e.target.value)}
+                  placeholder="Mínimo 8 caracteres"
+                  required
+                  minLength={8}
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-bold text-[#18192B]">
+                  Confirmar contraseña
+                </label>
+                <PasswordField
+                  name="confirmPasswordProveedor"
+                  value={confirmPasswordCuenta}
+                  onChange={(e) => setConfirmPasswordCuenta(e.target.value)}
+                  placeholder="Repite tu contraseña"
+                  required
+                  minLength={8}
+                />
+              </div>
+            </div>
+
+            {errorMsg && (
+              <div className="flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 p-3.5 text-xs font-bold text-rose-800">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <div className="space-y-2.5 pt-2">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-6 py-3 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-60 sm:text-sm"
+              >
+                {submitting ? (
+                  <>
+                    <Hourglass className="h-4 w-4 shrink-0 animate-pulse" />
+                    <span>Creando tu sesión de proveedor...</span>
+                  </>
+                ) : (
+                  <>
+                    <BadgeCheck className="h-4 w-4 shrink-0 text-white" />
+                    <span>Crear Cuenta y Entrar a mi Panel</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={abrirModalLoginProveedor}
+                className="w-full cursor-pointer rounded-none border border-[#E5E7EB] bg-[#F4F5F8] py-2 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#F3E8FF]/60"
+              >
+                ¿Ya tienes cuenta de Proveedor? Inicia sesión aquí
+              </button>
+            </div>
+
+            <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-[11px] text-[#7E849E]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
+              <span>
+                Cuenta independiente para proveedores (puedes usar el mismo correo que en tu cuenta de organizador).
+              </span>
+            </p>
+          </form>
+        </div>
+      </section>
+
       {/* CÓMO FUNCIONA EL ESQUEMA DE PROVEEDORES */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-8">
-        <div className="rounded-3xl border border-[#4D5196]/45 bg-[#1E1D3B]/80 p-6 shadow-xl sm:p-10">
+        <div className="rounded-[30px] border border-white/80 bg-[#E2E5FA]/85 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_14px_34px_rgba(84,92,175,0.09)] sm:p-10">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#4CE0B3]">
-              <Handshake className="h-4 w-4 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#5433FF] shadow-2xs">
+              <Handshake className="h-3.5 w-3.5 shrink-0" />
               <span>MODELO CLARO Y JUSTO</span>
             </span>
-            <h2 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">
+            <h2 className="mt-2.5 text-2xl font-extrabold text-[#18192B] sm:text-3xl">
               ¿Cómo trabajamos contigo?
             </h2>
           </div>
@@ -245,53 +756,164 @@ export default function ProveedoresRegistroPage() {
             {PASOS_PROVEEDOR.map((step) => (
               <div
                 key={step.num}
-                className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#15142C] p-5"
+                className="relative overflow-hidden rounded-[24px] border border-white bg-white p-5 pr-6 shadow-[0_12px_28px_rgba(84,92,175,0.09)]"
               >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#5C4EE5] text-sm font-black text-white">
+                <span
+                  className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl"
+                  style={{ backgroundColor: step.tabColor }}
+                />
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EEF0FF] text-sm font-black text-[#5433FF]">
                   {step.num}
                 </span>
-                <h3 className="mt-4 text-sm font-extrabold text-white sm:text-base">
+                <h3 className="mt-4 text-sm font-extrabold text-[#18192B] sm:text-base">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#A3A1C2]">
+                <p className="mt-2 text-xs leading-relaxed text-[#7E849E]">
                   {step.desc}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#5C4EE5]/40 bg-[#23214A] p-5 text-center sm:flex-row sm:text-left">
+          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-[26px] bg-gradient-to-r from-[#5335FF] via-[#6228FF] to-[#7418FF] p-5 text-center text-white shadow-[0_18px_40px_rgba(84,51,255,0.28)] sm:flex-row sm:p-6 sm:text-left">
             <div className="flex flex-col items-center gap-3 sm:flex-row">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#4CE0B3]/20 text-[#4CE0B3]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-[#D4FF4D]">
                 <TrendingUp className="h-5 w-5" />
               </div>
               <div>
                 <h4 className="text-sm font-extrabold text-white sm:text-base">
-                  Registra tus paquetes hoy y sé de los primeros proveedores en tu ciudad
+                  Crea tu cuenta hoy y sé de los primeros proveedores en tu ciudad
                 </h4>
-                <p className="mt-0.5 text-xs text-[#B8C0E0]">
-                  Podrás editar precios, pausar disponibilidad y consultar tus métricas desde tu cuenta.
+                <p className="mt-0.5 text-xs text-white/80">
+                  Regístrate con tu correo y contraseña, y configura tu perfil y paquetes a tu ritmo dentro de tu panel.
                 </p>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => handleAction("register")}
-              className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#4CE0B3] px-6 py-3 text-xs font-extrabold text-[#17162E] shadow-md transition hover:brightness-105 sm:w-auto"
+              onClick={scrollToForm}
+              className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none border border-white/80 bg-[#6D28D9] px-6 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] sm:w-auto"
             >
               <BadgeCheck className="h-4 w-4 shrink-0" />
-              <span>Comenzar Registro</span>
+              <span>Crear mi Cuenta</span>
             </button>
           </div>
         </div>
       </section>
 
-      <AuthModal
-        isOpen={authModalOpen}
-        initialMode={authModalMode}
-        redirectPath="/home?section=proveedor"
-        onClose={() => setAuthModalOpen(false)}
-      />
+      {/* =====================================================================
+          MODAL EXCLUSIVO DE INICIO DE SESIÓN DE PROVEEDOR (`/proveedores`)
+         ===================================================================== */}
+      {loginModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18192B]/60 p-4 backdrop-blur-xs"
+          onClick={() => !loggingIn && setLoginModalOpen(false)}
+        >
+          <form
+            onSubmit={handleLoginProveedor}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-[28px] border border-white bg-white p-6 text-[#18192B] shadow-[0_24px_60px_rgba(24,25,43,0.32)] sm:p-7"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[#EEF0FA] pb-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#5433FF]">
+                  <Store className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                    PORTAL DE PROVEEDORES
+                  </span>
+                  <h3 className="text-base font-extrabold text-[#18192B] sm:text-lg">
+                    Iniciar Sesión como Proveedor
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoginModalOpen(false)}
+                className="rounded-xl p-1.5 text-[#8C91A7] hover:bg-[#F4F5FD] hover:text-[#18192B]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-xs text-[#6E748A]">
+              Ingresa las credenciales de tu cuenta de <strong>Proveedor</strong>{" "}
+              para abrir tu panel aquí mismo en <strong>/proveedores</strong>.
+            </p>
+
+            <div className="mt-4 space-y-3.5 text-xs">
+              <div>
+                <label className="mb-1.5 block font-bold text-[#18192B]">
+                  Correo electrónico de Proveedor *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={loginCorreo}
+                  onChange={(e) => setLoginCorreo(e.target.value)}
+                  placeholder="negocio@correo.com"
+                  className="w-full rounded-2xl border border-[#DCE0F4] bg-[#F6F7FE] px-3.5 py-2.5 text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-bold text-[#18192B]">
+                  Contraseña *
+                </label>
+                <PasswordField
+                  name="loginPasswordProveedor"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Tu contraseña de proveedor"
+                  required
+                />
+              </div>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#6E748A]">
+                <input
+                  type="checkbox"
+                  checked={loginRemember}
+                  onChange={(e) => setLoginRemember(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#5433FF]"
+                />
+                <span>Mantener sesión de proveedor activa</span>
+              </label>
+
+              {loginErrorMsg && (
+                <div className="flex items-start gap-2 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-xs font-bold text-rose-800">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                  <span>{loginErrorMsg}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 space-y-2.5">
+              <button
+                type="submit"
+                disabled={loggingIn}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-60 sm:text-sm"
+              >
+                <LogIn className="h-4 w-4 shrink-0" />
+                <span>
+                  {loggingIn ? "Ingresando..." : "Entrar a mi Panel de Proveedor"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setLoginModalOpen(false);
+                  scrollToForm();
+                }}
+                className="w-full cursor-pointer rounded-none border border-[#E5E7EB] bg-[#F4F5F8] py-2 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#F3E8FF]/60"
+              >
+                ¿Aún no eres proveedor? Crear cuenta con correo y contraseña
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

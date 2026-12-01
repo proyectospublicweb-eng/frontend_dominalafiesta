@@ -462,6 +462,8 @@ function GestorEvento({
   onEventoDeleted,
   onRequestDeleteEvento,
   onGoToWizard,
+  mostrarAccesoPaquetes = false,
+  onOpenCatalogoPaquetes,
   memoriesShortcutAction,
   onConsumeMemoriesShortcut,
 }) {
@@ -5220,6 +5222,33 @@ function GestorEvento({
                 Ajustes Generales
               </span>
             </div>
+
+            {/* Acceso rápido a Paquetes, Dulces, Quintas y Servicios para este Evento (Fase 3) */}
+            {mostrarAccesoPaquetes && typeof onOpenCatalogoPaquetes === "function" && (
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E0E4F8] bg-gradient-to-r from-[#2D3047] via-[#252842] to-[#1E2135] p-4 text-white shadow-xs sm:flex-row sm:items-center sm:p-5">
+                <div className="flex items-start gap-3 sm:items-center">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4CE0B3]/20 text-[#4CE0B3]">
+                    <ShoppingBag className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-extrabold text-white">
+                      ¿Necesitas mesa de dulces, quinta con alberca o utilería para este evento?
+                    </h4>
+                    <p className="mt-0.5 text-xs text-[#B3B9D4]">
+                      Explora los paquetes y servicios verificados por Recuerdalo.com.mx disponibles para tu celebración.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenCatalogoPaquetes}
+                  className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#4CE0B3] px-4 py-2.5 text-xs font-extrabold text-[#17162E] shadow-xs transition hover:brightness-105 sm:w-auto"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
+                  <span>Ver Paquetes Fiesta</span>
+                </button>
+              </div>
+            )}
 
             {/* 1. Tarjeta: Fecha Límite de Confirmación al Evento */}
             <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">

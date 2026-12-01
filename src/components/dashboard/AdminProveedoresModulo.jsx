@@ -1,32 +1,42 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Copy,
+  Crown,
+  Edit3,
   Eye,
   EyeOff,
   ExternalLink,
+  FileText,
   Hourglass,
+  Image as ImageIcon,
   Inbox,
   MessageCircle,
   Package,
   Percent,
+  Plus,
   RefreshCw,
   Save,
   Search,
   Send,
-  ShoppingBag,
   Store,
+  Trash2,
+  X,
   XCircle,
 } from "lucide-react";
 import {
   listarProveedoresAdminRequest,
+  getDocumentoProveedorUrl,
   actualizarConfigVitrinaAdminRequest,
   actualizarEstatusProveedorAdminRequest,
   enviarPropuestaComisionPaqueteAdminRequest,
   actualizarEstatusSolicitudAdminRequest,
+  crearComboOficialAdminRequest,
+  actualizarComboOficialAdminRequest,
+  eliminarComboOficialAdminRequest,
 } from "../../api/proveedores.js";
 
 function formatMXN(amount) {
@@ -57,24 +67,70 @@ function calcularVistaPrevia(precioBase, porcentaje, modo) {
   };
 }
 
+function compressComboImageToWebP(file, maxSide = 1280, quality = 0.84) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onerror = () => reject(new Error("Archivo de imagen no válido."));
+      img.onload = () => {
+        const srcW = img.naturalWidth || img.width || 1;
+        const srcH = img.naturalHeight || img.height || 1;
+        const scale =
+          Math.max(srcW, srcH) > maxSide ? maxSide / Math.max(srcW, srcH) : 1;
+        const dstW = Math.max(1, Math.round(srcW * scale));
+        const dstH = Math.max(1, Math.round(srcH * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = dstW;
+        canvas.height = dstH;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, dstW, dstH);
+        }
+        let out = canvas.toDataURL("image/webp", quality);
+        if (!out.startsWith("data:image/webp")) {
+          out = canvas.toDataURL("image/jpeg", quality);
+        }
+        resolve(out);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function AdminProveedoresModulo({ onNotify }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [savingVitrina, setSavingVitrina] = useState(false);
 
-  const [subVista, setSubVista] = useState("proveedores"); // "proveedores" | "solicitudes"
+  // "proveedores" | "combos" | "solicitudes"
+  const [subVista, setSubVista] = useState("proveedores");
   const [proveedores, setProveedores] = useState([]);
+  const [combosOficiales, setCombosOficiales] = useState([]);
   const [solicitudes, setSolicitudes] = useState([]);
+  const [categorias, setCategorias] = useState([
+    "Paquetes Integrales Todo en Uno",
+    "Espacios, Quintas y Albercas",
+    "Mesas de Dulces y Postres",
+    "Utilería, Vasos y Artículos de Fiesta",
+  ]);
   const [resumen, setResumen] = useState({
     totalProveedores: 0,
     perfilesPendientes: 0,
     paquetesPorRevisar: 0,
     propuestasEnviadas: 0,
     paquetesAcordados: 0,
+    combosOficialesCount: 0,
     totalSolicitudes: 0,
     solicitudesNuevas: 0,
     ventasCerradas: 0,
     gananciaVentasCerradas: 0,
+    totalCobradoClientes: 0,
+    pendienteLiquidarProveedores: 0,
   });
 
   const [configVitrina, setConfigVitrina] = useState({
@@ -91,6 +147,23 @@ export default function AdminProveedoresModulo({ onNotify }) {
   const [updatingProvId, setUpdatingProvId] = useState(null);
   const [savingSolicitudId, setSavingSolicitudId] = useState(null);
 
+  // Modal de Combos Oficiales Recuérdalo (Fase 3)
+  const [showComboModal, setShowComboModal] = useState(false);
+  const [editingComboId, setEditingComboId] = useState(null);
+  const [savingCombo, setSavingCombo] = useState(false);
+  const [comboForm, setComboForm] = useState({
+    titulo: "",
+    categoria: "Paquetes Integrales Todo en Uno",
+    capacidad_sugerida: "",
+    precio_publico_final: "",
+    costo_proveedores_aliados: "",
+    incluye: "",
+    descripcion: "",
+    fotos: [],
+    disponible_proveedor: true,
+  });
+  const comboFotosRef = useRef(null);
+
   const notify = (msg) => {
     if (typeof onNotify === "function") onNotify(msg);
   };
@@ -102,8 +175,15 @@ export default function AdminProveedoresModulo({ onNotify }) {
       const { data } = await listarProveedoresAdminRequest();
       const list = Array.isArray(data?.proveedores) ? data.proveedores : [];
       const solList = Array.isArray(data?.solicitudes) ? data.solicitudes : [];
+      const combosList = Array.isArray(data?.combosOficiales)
+        ? data.combosOficiales
+        : [];
       setProveedores(list);
+      setCombosOficiales(combosList);
       setSolicitudes(solList);
+      if (Array.isArray(data?.categoriasDisponibles)) {
+        setCategorias(data.categoriasDisponibles);
+      }
       if (data?.resumen) setResumen((p) => ({ ...p, ...data.resumen }));
       if (data?.configVitrina) {
         setConfigVitrina({
@@ -136,6 +216,12 @@ export default function AdminProveedoresModulo({ onNotify }) {
         nextSolDrafts[s.idsolicitud] = {
           estatus_solicitud: s.estatus_solicitud || "Nueva",
           notas_seguimiento_admin: s.notas_seguimiento_admin || "",
+          estatus_cobro_cliente: s.estatus_cobro_cliente || "Pendiente",
+          monto_cobrado_cliente: String(s.monto_cobrado_cliente ?? 0),
+          estatus_liquidacion_proveedor:
+            s.estatus_liquidacion_proveedor || "Pendiente",
+          monto_pagado_proveedor: String(s.monto_pagado_proveedor ?? 0),
+          referencia_pago_proveedor: s.referencia_pago_proveedor || "",
         };
       }
       setDraftsSolicitudes(nextSolDrafts);
@@ -261,17 +347,18 @@ export default function AdminProveedoresModulo({ onNotify }) {
   };
 
   const handleGuardarSeguimientoSolicitud = async (sol) => {
-    const draft = draftsSolicitudes[sol.idsolicitud] || {
-      estatus_solicitud: sol.estatus_solicitud,
-      notas_seguimiento_admin: sol.notas_seguimiento_admin || "",
-    };
+    const draft = draftsSolicitudes[sol.idsolicitud] || {};
     try {
       setSavingSolicitudId(sol.idsolicitud);
       const { data } = await actualizarEstatusSolicitudAdminRequest(
         sol.idsolicitud,
-        draft
+        {
+          ...draft,
+          monto_cobrado_cliente: Number(draft.monto_cobrado_cliente) || 0,
+          monto_pagado_proveedor: Number(draft.monto_pagado_proveedor) || 0,
+        }
       );
-      notify(`✓ ${data?.message || "Seguimiento actualizado."}`);
+      notify(`✓ ${data?.message || "Seguimiento y liquidación actualizados."}`);
       await fetchProveedores(true);
     } catch (err) {
       notify(
@@ -280,6 +367,96 @@ export default function AdminProveedoresModulo({ onNotify }) {
       );
     } finally {
       setSavingSolicitudId(null);
+    }
+  };
+
+  const abrirNuevoCombo = () => {
+    setEditingComboId(null);
+    setComboForm({
+      titulo: "",
+      categoria: "Paquetes Integrales Todo en Uno",
+      capacidad_sugerida: "",
+      precio_publico_final: "",
+      costo_proveedores_aliados: "",
+      incluye: "",
+      descripcion: "",
+      fotos: [],
+      disponible_proveedor: true,
+    });
+    setShowComboModal(true);
+  };
+
+  const abrirEditarCombo = (combo) => {
+    setEditingComboId(combo.idpaquete);
+    setComboForm({
+      titulo: combo.titulo || "",
+      categoria: combo.categoria || "Paquetes Integrales Todo en Uno",
+      capacidad_sugerida: combo.capacidad_sugerida || "",
+      precio_publico_final: String(combo.precio_publico_final || ""),
+      costo_proveedores_aliados: String(combo.pago_neto_proveedor || ""),
+      incluye: combo.incluye || "",
+      descripcion: combo.descripcion || "",
+      fotos: Array.isArray(combo.fotos) ? combo.fotos : [],
+      disponible_proveedor: combo.disponible_proveedor !== false,
+    });
+    setShowComboModal(true);
+  };
+
+  const handleSubirFotosCombo = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (comboFotosRef.current) comboFotosRef.current.value = "";
+    if (files.length === 0) return;
+    const cupo = Math.max(0, 4 - comboForm.fotos.length);
+    if (cupo === 0) return;
+    try {
+      const nuevas = [];
+      for (const f of files.slice(0, cupo)) {
+        nuevas.push(await compressComboImageToWebP(f, 1280, 0.84));
+      }
+      setComboForm((p) => ({
+        ...p,
+        fotos: [...p.fotos, ...nuevas].slice(0, 4),
+      }));
+    } catch (err) {
+      notify(`⚠️ ${err.message || "Error al procesar foto."}`);
+    }
+  };
+
+  const handleGuardarCombo = async (e) => {
+    e.preventDefault();
+    try {
+      setSavingCombo(true);
+      const payload = {
+        ...comboForm,
+        precio_publico_final: Number(comboForm.precio_publico_final) || 0,
+        costo_proveedores_aliados:
+          Number(comboForm.costo_proveedores_aliados) || 0,
+      };
+      const { data } = editingComboId
+        ? await actualizarComboOficialAdminRequest(editingComboId, payload)
+        : await crearComboOficialAdminRequest(payload);
+      notify(data?.message || "✓ Combo Oficial guardado.");
+      setShowComboModal(false);
+      await fetchProveedores(true);
+    } catch (err) {
+      notify(
+        err.response?.data?.message || "No se pudo guardar el Combo Oficial."
+      );
+    } finally {
+      setSavingCombo(false);
+    }
+  };
+
+  const handleEliminarCombo = async (combo) => {
+    if (!window.confirm(`¿Eliminar el Combo Oficial "${combo.titulo}"?`)) return;
+    try {
+      const { data } = await eliminarComboOficialAdminRequest(combo.idpaquete);
+      notify(data?.message || "🗑️ Combo eliminado.");
+      await fetchProveedores(true);
+    } catch (err) {
+      notify(
+        err.response?.data?.message || "No se pudo eliminar el Combo Oficial."
+      );
     }
   };
 
@@ -297,21 +474,27 @@ export default function AdminProveedoresModulo({ onNotify }) {
     );
   };
 
+  const gananciaComboPreview = Math.max(
+    0,
+    (Number(comboForm.precio_publico_final) || 0) -
+      (Number(comboForm.costo_proveedores_aliados) || 0)
+  );
+
   return (
     <div className="min-w-0 max-w-full rounded-3xl border border-[#6C7EE1]/35 bg-white p-3.5 shadow-xs sm:p-6">
       {/* Cabecera Módulo 5 */}
       <div className="mb-4 flex flex-col justify-between gap-3 border-b border-[#E6E9F4] pb-4 lg:flex-row lg:items-center">
         <div className="min-w-0">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#5C4EE5]">
-            MÓDULO 5 • MARKETPLACE ADMINISTRADO, COMISIONES (%) Y VENTAS
+            MÓDULO 5 • MARKETPLACE ADMINISTRADO, COMISIONES (%), COMBOS Y LIQUIDACIONES
           </span>
           <h3 className="mt-0.5 flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-[#2D3047] sm:text-xl lg:text-2xl">
             <Store className="h-5 w-5 shrink-0 text-[#5C4EE5]" />
-            <span>Proveedores, Acuerdos de Porcentaje y Solicitudes</span>
+            <span>Proveedores, Combos Oficiales y Control de Ventas</span>
           </h3>
           <p className="mt-0.5 text-xs text-[#8E94A9]">
-            Controla cuándo activar la vitrina para los organizadores, asigna tu
-            porcentaje por paquete y atiende personalmente cada solicitud de compra.
+            Gestiona proveedores aliados, arma Combos Oficiales «Todo en Uno» y
+            controla anticipos de clientes y liquidaciones a proveedores.
           </p>
         </div>
 
@@ -354,7 +537,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
         </div>
       </div>
 
-      {/* PANEL DE CONTROL DE LA VITRINA PÚBLICA (INTERRUPTOR + WHATSAPP DE VENTAS RECUÉRDALO) */}
+      {/* PANEL DE CONTROL DE LA VITRINA PÚBLICA */}
       <div className="mb-5 rounded-2xl border border-[#DCE0F0] bg-[#F7F8FC] p-4">
         <div className="grid grid-cols-1 items-end gap-3.5 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -431,8 +614,8 @@ export default function AdminProveedoresModulo({ onNotify }) {
         </div>
       </div>
 
-      {/* Tarjetas de métricas globales */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+      {/* Tarjetas de métricas globales + financieras Fase 3 */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-7">
         <div className="rounded-2xl border border-[#E6E9F4] bg-[#F7F8FC] p-3">
           <span className="text-[10px] font-extrabold uppercase text-[#6E748A]">
             Proveedores
@@ -467,23 +650,31 @@ export default function AdminProveedoresModulo({ onNotify }) {
         </div>
         <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-3">
           <span className="text-[10px] font-extrabold uppercase text-teal-800">
-            Ventas Cerradas
+            Cobrado Clientes
           </span>
-          <p className="mt-1 text-lg font-black text-teal-700">
-            {resumen.ventasCerradas}
+          <p className="mt-1 truncate text-sm font-black text-teal-700">
+            {formatMXN(resumen.totalCobradoClientes)}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#5C4EE5]/30 bg-[#F5F7FF] p-3">
-          <span className="text-[10px] font-extrabold uppercase text-[#5C4EE5]">
-            Ganancia Cerrada
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-3">
+          <span className="text-[10px] font-extrabold uppercase text-rose-800">
+            Por Pagar Prov.
           </span>
-          <p className="mt-1 truncate text-sm font-black text-[#5C4EE5] sm:text-base">
+          <p className="mt-1 truncate text-sm font-black text-rose-700">
+            {formatMXN(resumen.pendienteLiquidarProveedores)}
+          </p>
+        </div>
+        <div className="col-span-2 rounded-2xl border border-[#5C4EE5]/30 bg-[#F5F7FF] p-3 sm:col-span-2 xl:col-span-1">
+          <span className="text-[10px] font-extrabold uppercase text-[#5C4EE5]">
+            Tu Ganancia
+          </span>
+          <p className="mt-1 truncate text-sm font-black text-[#5C4EE5]">
             {formatMXN(resumen.gananciaVentasCerradas)}
           </p>
         </div>
       </div>
 
-      {/* Selector de Sub-pestañas: Padrón de Proveedores vs Bandeja de Solicitudes */}
+      {/* Selector de 3 Sub-pestañas */}
       <div className="mt-5 flex flex-wrap gap-2 border-b border-[#E6E9F4] pb-3">
         <button
           type="button"
@@ -495,7 +686,20 @@ export default function AdminProveedoresModulo({ onNotify }) {
           }`}
         >
           <Store className="h-4 w-4 shrink-0" />
-          <span>Proveedores y Acuerdos (%) ({proveedores.length})</span>
+          <span>Proveedores y Acuerdos ({proveedores.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSubVista("combos")}
+          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
+            subVista === "combos"
+              ? "bg-amber-500 text-[#17162E] shadow-xs"
+              : "bg-[#F7F8FC] text-[#5B617A] hover:bg-[#ECEFFA]"
+          }`}
+        >
+          <Crown className="h-4 w-4 shrink-0" />
+          <span>Combos Oficiales Recuérdalo ({combosOficiales.length})</span>
         </button>
 
         <button
@@ -508,7 +712,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
           }`}
         >
           <Inbox className="h-4 w-4 shrink-0" />
-          <span>Solicitudes de Organizadores ({solicitudes.length})</span>
+          <span>Solicitudes y Liquidaciones ({solicitudes.length})</span>
           {resumen.solicitudesNuevas > 0 && (
             <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-[#17162E]">
               {resumen.solicitudesNuevas} nueva(s)
@@ -610,6 +814,11 @@ export default function AdminProveedoresModulo({ onNotify }) {
                             <span className="rounded-md bg-[#ECEFFA] px-2 py-0.5 text-[10px] font-bold text-[#5C4EE5]">
                               {prov.categoria_principal}
                             </span>
+                            <span className="rounded-md bg-slate-200/80 px-2 py-0.5 text-[10px] font-extrabold text-[#2D3047]">
+                              {prov.tipo_persona === "moral"
+                                ? "Persona Moral"
+                                : "Persona Física"}
+                            </span>
                           </div>
 
                           <p className="mt-1 text-[11px] text-[#5B617A]">
@@ -675,7 +884,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                         >
                           <Package className="h-3.5 w-3.5 shrink-0 text-[#5C4EE5]" />
                           <span>
-                            Paquetes ({prov.total_paquetes})
+                            Expediente y Paquetes ({prov.total_paquetes})
                             {prov.paquetes_revision > 0
                               ? ` • ${prov.paquetes_revision} por revisar`
                               : ""}
@@ -691,15 +900,100 @@ export default function AdminProveedoresModulo({ onNotify }) {
 
                     {isOpen && (
                       <div className="border-t border-[#E6E9F4] bg-white p-4">
-                        {prov.descripcion && (
-                          <p className="mb-3 rounded-xl bg-[#F7F8FC] p-3 text-xs text-[#2D3047]">
-                            <strong>Descripción del proveedor:</strong>{" "}
-                            {prov.descripcion}
-                            {prov.cobertura_notas
-                              ? ` • Cobertura: ${prov.cobertura_notas}`
-                              : ""}
-                          </p>
-                        )}
+                        {/* EXPEDIENTE FISCAL, LEGAL Y 2 REFERENCIAS COMERCIALES DEL PROVEEDOR */}
+                        <div className="mb-4 rounded-2xl border border-[#DCE0F0] bg-[#F7F8FC] p-3.5 text-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E9F4] pb-2.5">
+                            <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-[#2D3047]">
+                              <FileText className="h-4 w-4 shrink-0 text-[#5C4EE5]" />
+                              <span>
+                                Expediente de Verificación (
+                                {prov.tipo_persona === "moral"
+                                  ? "Persona Moral"
+                                  : "Persona Física"}
+                                )
+                              </span>
+                            </span>
+                          </div>
+
+                          {/* Botones para abrir documentos adjuntos */}
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {[
+                              {
+                                key: "constancia_fiscal",
+                                label: "Constancia de Situación Fiscal",
+                                show: true,
+                              },
+                              {
+                                key: "acta_constitutiva",
+                                label: "Acta Constitutiva",
+                                show:
+                                  prov.tipo_persona === "moral" ||
+                                  Boolean(
+                                    prov.documentos?.acta_constitutiva?.cargado
+                                  ),
+                              },
+                              {
+                                key: "comprobante_domicilio",
+                                label: "Comprobante de Domicilio (≤ 3 meses)",
+                                show: true,
+                              },
+                            ]
+                              .filter((d) => d.show)
+                              .map((doc) => {
+                                const info = prov.documentos?.[doc.key];
+                                return info?.cargado ? (
+                                  <a
+                                    key={doc.key}
+                                    href={getDocumentoProveedorUrl(
+                                      prov.idproveedor,
+                                      doc.key
+                                    )}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-[11px] font-extrabold text-emerald-800 transition hover:bg-emerald-100"
+                                  >
+                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
+                                    <span>{doc.label}</span>
+                                    <ExternalLink className="h-3 w-3 shrink-0" />
+                                  </a>
+                                ) : (
+                                  <span
+                                    key={doc.key}
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800"
+                                  >
+                                    <span>⚠️ Falta: {doc.label}</span>
+                                  </span>
+                                );
+                              })}
+                          </div>
+
+                          {/* 2 Referencias Comerciales */}
+                          {Array.isArray(prov.referencias_comerciales) && (
+                            <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                              {prov.referencias_comerciales.map((r, rIdx) => (
+                                <div
+                                  key={rIdx}
+                                  className="rounded-xl border border-[#E2E6F3] bg-white p-2.5 text-[11px]"
+                                >
+                                  <span className="font-extrabold text-[#5C4EE5]">
+                                    Referencia Comercial #{rIdx + 1}:
+                                  </span>{" "}
+                                  <strong className="text-[#1E2235]">
+                                    {r.nombre_empresa || "Sin registrar"}
+                                  </strong>
+                                  <p className="mt-0.5 text-[#5B617A]">
+                                    Contacto:{" "}
+                                    <strong>{r.nombre_contacto || "—"}</strong>{" "}
+                                    • Tel:{" "}
+                                    <strong>{r.numero_contacto || "—"}</strong>{" "}
+                                    • Correo:{" "}
+                                    <strong>{r.correo_contacto || "—"}</strong>
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
 
                         {(prov.paquetes || []).length === 0 ? (
                           <p className="rounded-xl bg-[#F7F8FC] p-4 text-center text-xs text-[#6E748A]">
@@ -734,7 +1028,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                                         {paq.titulo}
                                       </h5>
                                       <p className="text-[11px] font-bold text-[#2D3047]">
-                                        Precio capturado por proveedor:{" "}
+                                        Precio proveedor:{" "}
                                         <span className="text-[#5C4EE5]">
                                           {formatMXN(paq.precio_base_proveedor)}
                                         </span>
@@ -921,20 +1215,6 @@ export default function AdminProveedoresModulo({ onNotify }) {
                                         <span>Rechazar</span>
                                       </button>
                                     </div>
-
-                                    {paq.estatus_acuerdo ===
-                                      "Acordado y Activo" &&
-                                      paq.fecha_aceptacion_proveedor && (
-                                        <p className="mt-2 flex items-center gap-1 text-[10px] font-extrabold text-[#059669]">
-                                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                                          <span>
-                                            Aceptado por el proveedor el{" "}
-                                            {new Date(
-                                              paq.fecha_aceptacion_proveedor
-                                            ).toLocaleString("es-MX")}
-                                          </span>
-                                        </p>
-                                      )}
                                   </div>
                                 </div>
                               );
@@ -952,10 +1232,134 @@ export default function AdminProveedoresModulo({ onNotify }) {
       )}
 
       {/* =====================================================================
-          SUB-VISTA 2: BANDEJA DE SOLICITUDES DE ORGANIZADORES (CIERRE DE VENTAS)
+          SUB-VISTA 2: COMBOS OFICIALES RECUÉRDALO ("TODO EN UNO") — FASE 3
+         ===================================================================== */}
+      {subVista === "combos" && (
+        <div className="mt-4">
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-300/70 bg-amber-50/50 p-4 sm:flex-row sm:items-center">
+            <div>
+              <h4 className="text-sm font-extrabold text-[#1E2235]">
+                Combos Oficiales «Todo en Uno» armados por Recuerdalo.com.mx
+              </h4>
+              <p className="mt-0.5 text-xs text-[#5B617A]">
+                Combina varios servicios (ej. Quinta con Alberca + Mesa de Dulces
+                + Vasos personalizados) a precio cerrado. Aparecen primero en el
+                catálogo con insignia dorada.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={abrirNuevoCombo}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#17162E] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#252347]"
+            >
+              <Plus className="h-4 w-4 shrink-0 text-amber-400" />
+              <span>Crear Combo Oficial</span>
+            </button>
+          </div>
+
+          {combosOficiales.length === 0 ? (
+            <div className="mt-4 rounded-2xl border border-dashed border-[#DCE0F0] bg-[#F7F8FC] p-7 text-center text-xs text-[#6E748A]">
+              Aún no has creado Combos Oficiales. Haz clic en «Crear Combo
+              Oficial» para armar tu primer paquete integral.
+            </div>
+          ) : (
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {combosOficiales.map((combo) => (
+                <div
+                  key={combo.idpaquete}
+                  className="flex flex-col justify-between rounded-2xl border border-amber-400/80 bg-white p-4 text-xs shadow-2xs"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="inline-block rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-[#17162E]">
+                          ★ COMBO-{String(combo.idpaquete).padStart(3, "0")}
+                        </span>
+                        <h5 className="mt-1.5 text-sm font-extrabold text-[#1E2235] sm:text-base">
+                          {combo.titulo}
+                        </h5>
+                      </div>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                          combo.disponible_proveedor
+                            ? "bg-emerald-500/15 text-emerald-700"
+                            : "bg-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {combo.disponible_proveedor ? "Activo" : "Pausado"}
+                      </span>
+                    </div>
+
+                    {combo.incluye && (
+                      <p className="mt-2 text-[#5B617A]">
+                        <strong className="text-[#1E2235]">Incluye:</strong>{" "}
+                        {combo.incluye}
+                      </p>
+                    )}
+
+                    <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-[#F7F8FC] p-2.5 text-center">
+                      <div>
+                        <span className="block text-[10px] text-[#6E748A]">
+                          Precio Público
+                        </span>
+                        <strong className="font-black text-[#1E2235]">
+                          {formatMXN(combo.precio_publico_final)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-[#059669]">
+                          Costo Aliados
+                        </span>
+                        <strong className="font-black text-[#059669]">
+                          {formatMXN(combo.pago_neto_proveedor)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-[#5C4EE5]">
+                          Tu Ganancia
+                        </span>
+                        <strong className="font-black text-[#5C4EE5]">
+                          {formatMXN(combo.ganancia_recuerdalo)}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-[#F0F2F8] pt-3">
+                    <span className="text-[11px] text-[#6E748A]">
+                      {combo.vistas_contador} vistas •{" "}
+                      {combo.clics_solicitud_contador} solicitudes
+                    </span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => abrirEditarCombo(combo)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DCE0F0] bg-white px-3 py-1.5 font-bold text-[#2D3047] hover:bg-[#F7F8FC]"
+                      >
+                        <Edit3 className="h-3.5 w-3.5 shrink-0" />
+                        <span>Editar</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleEliminarCombo(combo)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 font-bold text-rose-700 hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* =====================================================================
+          SUB-VISTA 3: BANDEJA DE SOLICITUDES, ANTICIPOS Y LIQUIDACIONES (FASE 3)
          ===================================================================== */}
       {subVista === "solicitudes" && (
-        <div className="mt-4 space-y-3.5">
+        <div className="mt-4 space-y-4">
           {solicitudes.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#DCE0F0] bg-[#F7F8FC] p-8 text-center text-xs text-[#6E748A]">
               Aún no hay solicitudes de paquetes por parte de organizadores.
@@ -965,6 +1369,12 @@ export default function AdminProveedoresModulo({ onNotify }) {
               const draft = draftsSolicitudes[sol.idsolicitud] || {
                 estatus_solicitud: sol.estatus_solicitud,
                 notas_seguimiento_admin: sol.notas_seguimiento_admin || "",
+                estatus_cobro_cliente: sol.estatus_cobro_cliente || "Pendiente",
+                monto_cobrado_cliente: String(sol.monto_cobrado_cliente ?? 0),
+                estatus_liquidacion_proveedor:
+                  sol.estatus_liquidacion_proveedor || "Pendiente",
+                monto_pagado_proveedor: String(sol.monto_pagado_proveedor ?? 0),
+                referencia_pago_proveedor: sol.referencia_pago_proveedor || "",
               };
 
               return (
@@ -979,19 +1389,25 @@ export default function AdminProveedoresModulo({ onNotify }) {
                           {sol.folio}
                         </span>
                         <h4 className="text-sm font-extrabold text-[#1E2235] sm:text-base">
+                          {Math.max(1, Number(sol.cantidad) || 1)}×{" "}
                           {sol.paquete_titulo || "Paquete"}
                         </h4>
                         <span className="rounded bg-[#ECEFFA] px-2 py-0.5 text-[10px] font-bold text-[#5C4EE5]">
                           Proveedor: {sol.proveedor_nombre || "—"}
+                          {sol.proveedor_correo ? ` (${sol.proveedor_correo})` : ""}
                         </span>
                       </div>
                       <p className="mt-1 text-[11px] text-[#5B617A]">
-                        Cliente: <strong>{sol.nombre_contacto || "Organizador"}</strong>{" "}
+                        Cliente:{" "}
+                        <strong>{sol.nombre_contacto || "Organizador"}</strong>{" "}
                         ({sol.correo_organizador}) • Tel Cliente:{" "}
                         <strong>{sol.telefono_organizador}</strong> • Evento:{" "}
-                        <strong>{sol.evento_nombre || "Por definir"}</strong>{" "}
-                        ({sol.fecha_evento || "Sin fecha"} •{" "}
+                        <strong>{sol.evento_nombre || "Por definir"}</strong> (
+                        {sol.fecha_evento || "Sin fecha"} •{" "}
                         {sol.invitados_estimados || 0} inv.)
+                        {sol.direccion_entrega
+                          ? ` • Entrega: ${sol.direccion_entrega}`
+                          : ""}
                       </p>
                       {sol.mensaje_organizador && (
                         <p className="mt-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] text-[#2D3047]">
@@ -1001,7 +1417,6 @@ export default function AdminProveedoresModulo({ onNotify }) {
                       )}
                     </div>
 
-                    {/* Botones de contacto directo hacia Cliente y hacia Proveedor */}
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
@@ -1017,52 +1432,58 @@ export default function AdminProveedoresModulo({ onNotify }) {
                         <span>WhatsApp Cliente</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          abrirWhatsAppDirecto(
-                            sol.proveedor_whatsapp,
-                            `Hola ${sol.proveedor_nombre}, te escribimos de Recuerdalo.com.mx. Tenemos un cliente interesado en tu paquete "${sol.paquete_titulo}" para la fecha ${sol.fecha_evento || "próxima"} (${sol.invitados_estimados || "varios"} invitados). ¿Cuentas con disponibilidad?`
-                          )
-                        }
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#059669] px-3 py-2 text-[11px] font-extrabold text-white hover:bg-[#047857]"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                        <span>WhatsApp Proveedor</span>
-                      </button>
+                      {sol.proveedor_whatsapp && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            abrirWhatsAppDirecto(
+                              sol.proveedor_whatsapp,
+                              `Hola ${sol.proveedor_nombre}, te escribimos de Recuerdalo.com.mx. Tenemos un pedido (${sol.folio}) para tu paquete "${sol.paquete_titulo}" en fecha ${sol.fecha_evento || "próxima"}.`
+                            )
+                          }
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#059669] px-3 py-2 text-[11px] font-extrabold text-white hover:bg-[#047857]"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                          <span>WhatsApp Proveedor</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
-                  {/* Desglose financiero de la operación + Control de estatus */}
-                  <div className="mt-3 grid grid-cols-1 items-center gap-3 lg:grid-cols-12">
-                    <div className="grid grid-cols-3 gap-2 rounded-xl bg-white p-2.5 text-center lg:col-span-5">
-                      <div>
-                        <span className="block text-[10px] text-[#6E748A]">
-                          Cobro Cliente
-                        </span>
-                        <strong className="font-black text-[#1E2235]">
-                          {formatMXN(sol.precio_publico_cotizado)}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-[#5C4EE5]">
-                          Tu Ganancia ({sol.porcentaje_recuerdalo}%)
-                        </span>
-                        <strong className="font-black text-[#5C4EE5]">
-                          {formatMXN(sol.ganancia_estimada_recuerdalo)}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-[#059669]">
-                          Pago Proveedor
-                        </span>
-                        <strong className="font-black text-[#059669]">
-                          {formatMXN(sol.pago_neto_proveedor)}
-                        </strong>
-                      </div>
+                  {/* Resumen pactado de la operación */}
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-white p-2.5 text-center">
+                    <div>
+                      <span className="block text-[10px] text-[#6E748A]">
+                        Precio Cliente
+                      </span>
+                      <strong className="font-black text-[#1E2235]">
+                        {formatMXN(sol.precio_publico_cotizado)}
+                      </strong>
                     </div>
+                    <div>
+                      <span className="block text-[10px] text-[#5C4EE5]">
+                        Tu Ganancia ({sol.porcentaje_recuerdalo}%)
+                      </span>
+                      <strong className="font-black text-[#5C4EE5]">
+                        {formatMXN(sol.ganancia_estimada_recuerdalo)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] text-[#059669]">
+                        Neto Proveedor
+                      </span>
+                      <strong className="font-black text-[#059669]">
+                        {formatMXN(sol.pago_neto_proveedor)}
+                      </strong>
+                    </div>
+                  </div>
 
-                    <div className="flex flex-col gap-2 sm:flex-row lg:col-span-7">
+                  {/* Controles Fase 3: Estatus Venta + Cobro Cliente + Liquidación Proveedor */}
+                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+                    <div className="lg:col-span-3">
+                      <label className="mb-1 block text-[10px] font-bold text-[#6E748A]">
+                        Estatus de la Operación
+                      </label>
                       <select
                         value={draft.estatus_solicitud}
                         onChange={(e) =>
@@ -1074,14 +1495,132 @@ export default function AdminProveedoresModulo({ onNotify }) {
                             },
                           }))
                         }
-                        className="rounded-xl border border-[#DCE0F0] bg-white px-3 py-2 text-xs font-extrabold text-[#2D3047] outline-none focus:border-[#5C4EE5]"
+                        className="w-full rounded-xl border border-[#DCE0F0] bg-white px-3 py-2 text-xs font-extrabold text-[#2D3047] outline-none focus:border-[#5C4EE5]"
                       >
-                        <option value="Nueva">Estatus: Nueva</option>
+                        <option value="Nueva">Nueva</option>
                         <option value="En seguimiento">En seguimiento</option>
                         <option value="Venta cerrada">✓ Venta cerrada</option>
                         <option value="Descartada">Descartada</option>
                       </select>
+                    </div>
 
+                    <div className="lg:col-span-3">
+                      <label className="mb-1 block text-[10px] font-bold text-[#6E748A]">
+                        Cobro al Cliente ($ MXN)
+                      </label>
+                      <div className="flex gap-1.5">
+                        <select
+                          value={draft.estatus_cobro_cliente}
+                          onChange={(e) =>
+                            setDraftsSolicitudes((p) => ({
+                              ...p,
+                              [sol.idsolicitud]: {
+                                ...draft,
+                                estatus_cobro_cliente: e.target.value,
+                              },
+                            }))
+                          }
+                          className="min-w-0 flex-1 rounded-xl border border-[#DCE0F0] bg-white px-2 py-2 text-[11px] font-semibold text-[#2D3047]"
+                        >
+                          <option value="Pendiente">Pendiente</option>
+                          <option value="Anticipo recibido">Anticipo</option>
+                          <option value="Liquidado">Liquidado</option>
+                        </select>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={draft.monto_cobrado_cliente}
+                          onChange={(e) =>
+                            setDraftsSolicitudes((p) => ({
+                              ...p,
+                              [sol.idsolicitud]: {
+                                ...draft,
+                                monto_cobrado_cliente: e.target.value,
+                              },
+                            }))
+                          }
+                          className="w-24 rounded-xl border border-[#DCE0F0] bg-white px-2.5 py-2 text-xs font-bold text-[#1E2235]"
+                          placeholder="$0"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-4">
+                      <label className="mb-1 block text-[10px] font-bold text-[#6E748A]">
+                        Liquidación al Proveedor ($ MXN)
+                      </label>
+                      <div className="flex gap-1.5">
+                        <select
+                          value={draft.estatus_liquidacion_proveedor}
+                          onChange={(e) =>
+                            setDraftsSolicitudes((p) => ({
+                              ...p,
+                              [sol.idsolicitud]: {
+                                ...draft,
+                                estatus_liquidacion_proveedor: e.target.value,
+                              },
+                            }))
+                          }
+                          className="min-w-0 flex-1 rounded-xl border border-[#DCE0F0] bg-white px-2 py-2 text-[11px] font-semibold text-[#2D3047]"
+                        >
+                          <option value="Pendiente">Pendiente</option>
+                          <option value="Anticipo enviado">Anticipo</option>
+                          <option value="Liquidado al proveedor">
+                            Liquidado
+                          </option>
+                        </select>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={draft.monto_pagado_proveedor}
+                          onChange={(e) =>
+                            setDraftsSolicitudes((p) => ({
+                              ...p,
+                              [sol.idsolicitud]: {
+                                ...draft,
+                                monto_pagado_proveedor: e.target.value,
+                              },
+                            }))
+                          }
+                          className="w-24 rounded-xl border border-[#DCE0F0] bg-white px-2.5 py-2 text-xs font-bold text-[#059669]"
+                          placeholder="$0"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-end lg:col-span-2">
+                      <button
+                        type="button"
+                        disabled={savingSolicitudId === sol.idsolicitud}
+                        onClick={() => handleGuardarSeguimientoSolicitud(sol)}
+                        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#2D3047] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#1E2135] disabled:opacity-50"
+                      >
+                        <Save className="h-3.5 w-3.5 shrink-0" />
+                        <span>Guardar</span>
+                      </button>
+                    </div>
+
+                    <div className="sm:col-span-1 lg:col-span-5">
+                      <input
+                        type="text"
+                        value={draft.referencia_pago_proveedor}
+                        onChange={(e) =>
+                          setDraftsSolicitudes((p) => ({
+                            ...p,
+                            [sol.idsolicitud]: {
+                              ...draft,
+                              referencia_pago_proveedor: e.target.value,
+                            },
+                          }))
+                        }
+                        placeholder="Referencia / folio transferencia al proveedor (la ve en su panel)"
+                        className="w-full rounded-xl border border-[#DCE0F0] bg-white px-3 py-2 text-xs text-[#2D3047] outline-none focus:border-[#5C4EE5]"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-1 lg:col-span-7">
                       <input
                         type="text"
                         value={draft.notas_seguimiento_admin}
@@ -1094,25 +1633,258 @@ export default function AdminProveedoresModulo({ onNotify }) {
                             },
                           }))
                         }
-                        placeholder="Notas internas (anticipo, entrega...)"
-                        className="min-w-0 flex-1 rounded-xl border border-[#DCE0F0] bg-white px-3 py-2 text-xs text-[#2D3047] outline-none focus:border-[#5C4EE5]"
+                        placeholder="Notas internas de seguimiento (solo visibles para ti)..."
+                        className="w-full rounded-xl border border-[#DCE0F0] bg-white px-3 py-2 text-xs text-[#2D3047] outline-none focus:border-[#5C4EE5]"
                       />
-
-                      <button
-                        type="button"
-                        disabled={savingSolicitudId === sol.idsolicitud}
-                        onClick={() => handleGuardarSeguimientoSolicitud(sol)}
-                        className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#2D3047] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#1E2135] disabled:opacity-50"
-                      >
-                        <Save className="h-3.5 w-3.5 shrink-0" />
-                        <span>Guardar</span>
-                      </button>
                     </div>
                   </div>
                 </div>
               );
             })
           )}
+        </div>
+      )}
+
+      {/* MODAL CREAR / EDITAR COMBO OFICIAL RECUÉRDALO */}
+      {showComboModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D3047]/75 p-3 backdrop-blur-xs sm:p-4"
+          onClick={() => !savingCombo && setShowComboModal(false)}
+        >
+          <form
+            onSubmit={handleGuardarCombo}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#DCE0F0] bg-white p-5 shadow-2xl sm:p-7"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[#F0F2F8] pb-4">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-600">
+                  ★ COMBO OFICIAL RECUERDALO.COM.MX
+                </span>
+                <h3 className="text-base font-extrabold text-[#1E2235] sm:text-lg">
+                  {editingComboId
+                    ? "Editar Combo Oficial"
+                    : "Crear Combo «Todo en Uno»"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowComboModal(false)}
+                className="rounded-xl p-1.5 text-[#8E94A9] hover:bg-[#F0F2F8]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3.5 text-xs">
+              <div>
+                <label className="mb-1 block font-bold text-[#2D3047]">
+                  Título del Combo Oficial *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={comboForm.titulo}
+                  onChange={(e) =>
+                    setComboForm((p) => ({ ...p, titulo: e.target.value }))
+                  }
+                  placeholder="Ej. Combo Fiesta Alberca + Mesa de Dulces + 100 Vasos"
+                  className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-[#1E2235] outline-none focus:border-[#5C4EE5] focus:bg-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-bold text-[#2D3047]">
+                    Categoría
+                  </label>
+                  <select
+                    value={comboForm.categoria}
+                    onChange={(e) =>
+                      setComboForm((p) => ({ ...p, categoria: e.target.value }))
+                    }
+                    className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3 py-2.5 font-semibold text-[#1E2235]"
+                  >
+                    {categorias.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-bold text-[#2D3047]">
+                    Capacidad / Alcance
+                  </label>
+                  <input
+                    type="text"
+                    value={comboForm.capacidad_sugerida}
+                    onChange={(e) =>
+                      setComboForm((p) => ({
+                        ...p,
+                        capacidad_sugerida: e.target.value,
+                      }))
+                    }
+                    placeholder="Ej. Ideal para 60 a 100 invitados"
+                    className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-[#1E2235]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block font-bold text-[#2D3047]">
+                    Precio Público ($ MXN) *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    required
+                    value={comboForm.precio_publico_final}
+                    onChange={(e) =>
+                      setComboForm((p) => ({
+                        ...p,
+                        precio_publico_final: e.target.value,
+                      }))
+                    }
+                    placeholder="6500"
+                    className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3 py-2.5 font-bold text-[#1E2235]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-bold text-[#2D3047]">
+                    Costo a Aliados ($ MXN)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={comboForm.costo_proveedores_aliados}
+                    onChange={(e) =>
+                      setComboForm((p) => ({
+                        ...p,
+                        costo_proveedores_aliados: e.target.value,
+                      }))
+                    }
+                    placeholder="5000"
+                    className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3 py-2.5 font-bold text-[#059669]"
+                  />
+                </div>
+                <div className="rounded-xl bg-[#F5F7FF] p-2 text-center">
+                  <span className="block text-[10px] font-bold text-[#5C4EE5]">
+                    Tu Ganancia Neta
+                  </span>
+                  <strong className="text-sm font-black text-[#5C4EE5]">
+                    {formatMXN(gananciaComboPreview)}
+                  </strong>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block font-bold text-[#2D3047]">
+                  ¿Qué servicios o productos integra el combo?
+                </label>
+                <textarea
+                  rows={3}
+                  value={comboForm.incluye}
+                  onChange={(e) =>
+                    setComboForm((p) => ({ ...p, incluye: e.target.value }))
+                  }
+                  placeholder="Detalla todo lo que recibe el organizador..."
+                  className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] p-3 text-[#1E2235]"
+                />
+              </div>
+
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="font-bold text-[#2D3047]">
+                    Fotografías del Combo ({comboForm.fotos.length}/4)
+                  </label>
+                  <input
+                    ref={comboFotosRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleSubirFotosCombo}
+                    className="hidden"
+                  />
+                  {comboForm.fotos.length < 4 && (
+                    <button
+                      type="button"
+                      onClick={() => comboFotosRef.current?.click()}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#ECEFFA] px-2.5 py-1 text-[11px] font-bold text-[#5C4EE5]"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span>Subir fotos</span>
+                    </button>
+                  )}
+                </div>
+
+                {comboForm.fotos.length > 0 && (
+                  <div className="grid grid-cols-4 gap-2">
+                    {comboForm.fotos.map((src, idx) => (
+                      <div key={idx} className="relative">
+                        <img
+                          src={src}
+                          alt=""
+                          className="h-16 w-full rounded-xl border border-[#DCE0F0] object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setComboForm((p) => ({
+                              ...p,
+                              fotos: p.fotos.filter((_, i) => i !== idx),
+                            }))
+                          }
+                          className="absolute top-1 right-1 rounded-full bg-black/70 p-1 text-white"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 font-bold text-[#2D3047]">
+                <input
+                  type="checkbox"
+                  checked={comboForm.disponible_proveedor}
+                  onChange={(e) =>
+                    setComboForm((p) => ({
+                      ...p,
+                      disponible_proveedor: e.target.checked,
+                    }))
+                  }
+                  className="h-4 w-4 rounded accent-[#5C4EE5]"
+                />
+                <span>Combo visible en el catálogo</span>
+              </label>
+            </div>
+
+            <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setShowComboModal(false)}
+                className="w-full cursor-pointer rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-4 py-2.5 text-xs font-bold text-[#2D3047] sm:w-auto"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={savingCombo}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#17162E] px-6 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#252347] disabled:opacity-60 sm:w-auto"
+              >
+                <Save className="h-4 w-4 shrink-0 text-amber-400" />
+                <span>
+                  {savingCombo ? "Guardando..." : "Guardar Combo Oficial"}
+                </span>
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

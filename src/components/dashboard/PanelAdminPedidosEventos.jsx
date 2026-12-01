@@ -1,0 +1,1016 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  Building2,
+  Calendar,
+  CheckCircle2,
+  ClipboardList,
+  Copy,
+  Hourglass,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Package,
+  Phone,
+  RefreshCw,
+  Save,
+  Search,
+  ShieldCheck,
+  Store,
+  User,
+} from "lucide-react";
+import {
+  listarProveedoresAdminRequest,
+  actualizarEstatusSolicitudAdminRequest,
+} from "../../api/proveedores.js";
+
+function formatMXN(amount) {
+  const num = Number(amount) || 0;
+  return num.toLocaleString("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    maximumFractionDigits: 2,
+  });
+}
+
+function formatFechaHora(rawDate) {
+  if (!rawDate) return "—";
+  try {
+    const d = new Date(rawDate);
+    if (Number.isNaN(d.getTime())) return String(rawDate);
+    return d.toLocaleString("es-MX", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return String(rawDate);
+  }
+}
+
+function MetricRing({ percent = 0, color = "#5246F5", labelText }) {
+  const safePct = Math.max(6, Math.min(100, Number(percent) || 0));
+  const size = 50;
+  const stroke = 4;
+  const radius = (size - stroke * 2) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (safePct / 100) * circumference;
+
+  const angleRad = ((safePct / 100) * 360 - 90) * (Math.PI / 180);
+  const dotX = size / 2 + radius * Math.cos(angleRad);
+  const dotY = size / 2 + radius * Math.sin(angleRad);
+
+  return (
+    <div className="relative flex h-[50px] w-[50px] shrink-0 items-center justify-center">
+      <svg width={size} height={size} className="-rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="#ECEEFA"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span
+        className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white"
+        style={{
+          left: `${dotX}px`,
+          top: `${dotY}px`,
+          backgroundColor: color,
+        }}
+      />
+      <span className="absolute text-[10px] font-extrabold tracking-tight text-[#18192B]">
+        {labelText}
+      </span>
+    </div>
+  );
+}
+
+export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [solicitudes, setSolicitudes] = useState([]);
+  const [drafts, setDrafts] = useState({});
+  const [savingId, setSavingId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState("nuevos"); // "nuevos" | "seguimiento" | "cerrados" | "todos"
+  const [notice, setNotice] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const showToast = (msg, isErr = false) => {
+    if (isErr) {
+      setErrorMsg(msg);
+      setTimeout(() => setErrorMsg(""), 5000);
+    } else {
+      setNotice(msg);
+      setTimeout(() => setNotice(""), 4500);
+    }
+  };
+
+  const fetchPedidos = async (silent = false) => {
+    try {
+      if (silent) setRefreshing(true);
+      else setLoading(true);
+      const { data } = await listarProveedoresAdminRequest();
+      const list = Array.isArray(data?.solicitudes) ? data.solicitudes : [];
+      setSolicitudes(list);
+
+      const nextDrafts = {};
+      for (const s of list) {
+        nextDrafts[s.idsolicitud] = {
+          estatus_solicitud: s.estatus_solicitud || "Nueva",
+          notas_seguimiento_admin: s.notas_seguimiento_admin || "",
+          estatus_cobro_cliente: s.estatus_cobro_cliente || "Pendiente",
+          monto_cobrado_cliente: String(s.monto_cobrado_cliente ?? 0),
+          estatus_liquidacion_proveedor:
+            s.estatus_liquidacion_proveedor || "Pendiente",
+          monto_pagado_proveedor: String(s.monto_pagado_proveedor ?? 0),
+          referencia_pago_proveedor: s.referencia_pago_proveedor || "",
+        };
+      }
+      setDrafts(nextDrafts);
+
+      if (typeof onPendingCountChange === "function") {
+        const nuevosCount = list.filter(
+          (x) =>
+            x.estatus_solicitud === "Nueva" ||
+            x.estatus_solicitud === "En seguimiento"
+        ).length;
+        onPendingCountChange(nuevosCount);
+      }
+    } catch (err) {
+      showToast(
+        err.response?.data?.message ||
+          "No se pudieron cargar los pedidos de organizadores.",
+        true
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPedidos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleGuardarPedido = async (sol) => {
+    const draft = drafts[sol.idsolicitud] || {};
+    try {
+      setSavingId(sol.idsolicitud);
+      const { data } = await actualizarEstatusSolicitudAdminRequest(
+        sol.idsolicitud,
+        {
+          ...draft,
+          monto_cobrado_cliente: Number(draft.monto_cobrado_cliente) || 0,
+          monto_pagado_proveedor: Number(draft.monto_pagado_proveedor) || 0,
+        }
+      );
+      showToast(`✓ ${data?.message || "Pedido actualizado correctamente."}`);
+      await fetchPedidos(true);
+    } catch (err) {
+      showToast(
+        err.response?.data?.message || "Error al guardar cambios del pedido.",
+        true
+      );
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const abrirWhatsApp = (rawPhone, mensaje) => {
+    const digits = String(rawPhone || "").replace(/\D/g, "");
+    if (!digits) {
+      showToast("Este contacto no tiene número telefónico registrado.", true);
+      return;
+    }
+    const phone = digits.length === 10 ? `52${digits}` : digits;
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(mensaje)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const copiarTexto = (texto, etiqueta) => {
+    if (!texto) return;
+    navigator.clipboard.writeText(texto);
+    showToast(`✓ ${etiqueta} copiado al portapapeles.`);
+  };
+
+  const pedidosNuevos = useMemo(
+    () => solicitudes.filter((s) => s.estatus_solicitud === "Nueva"),
+    [solicitudes]
+  );
+  const pedidosSeguimiento = useMemo(
+    () => solicitudes.filter((s) => s.estatus_solicitud === "En seguimiento"),
+    [solicitudes]
+  );
+  const pedidosCerrados = useMemo(
+    () => solicitudes.filter((s) => s.estatus_solicitud === "Venta cerrada"),
+    [solicitudes]
+  );
+
+  const valorTotalPedidos = useMemo(
+    () =>
+      solicitudes
+        .filter((s) => s.estatus_solicitud !== "Descartada")
+        .reduce((acc, s) => acc + (Number(s.precio_publico_cotizado) || 0), 0),
+    [solicitudes]
+  );
+
+  const gananciaTotalEstimada = useMemo(
+    () =>
+      solicitudes
+        .filter((s) => s.estatus_solicitud !== "Descartada")
+        .reduce(
+          (acc, s) => acc + (Number(s.ganancia_estimada_recuerdalo) || 0),
+          0
+        ),
+    [solicitudes]
+  );
+
+  const pedidosFiltrados = useMemo(() => {
+    return solicitudes.filter((s) => {
+      if (activeTab === "nuevos" && s.estatus_solicitud !== "Nueva")
+        return false;
+      if (
+        activeTab === "seguimiento" &&
+        s.estatus_solicitud !== "En seguimiento"
+      )
+        return false;
+      if (activeTab === "cerrados" && s.estatus_solicitud !== "Venta cerrada")
+        return false;
+
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        String(s.folio || "").toLowerCase().includes(q) ||
+        String(s.orden_grupo || "").toLowerCase().includes(q) ||
+        String(s.paquete_titulo || "").toLowerCase().includes(q) ||
+        String(s.nombre_contacto || "").toLowerCase().includes(q) ||
+        String(s.correo_organizador || "").toLowerCase().includes(q) ||
+        String(s.telefono_organizador || "").toLowerCase().includes(q) ||
+        String(s.proveedor_nombre || "").toLowerCase().includes(q) ||
+        String(s.proveedor_correo || "").toLowerCase().includes(q) ||
+        String(s.evento_nombre || "").toLowerCase().includes(q) ||
+        String(s.direccion_entrega || "").toLowerCase().includes(q)
+      );
+    });
+  }, [solicitudes, activeTab, searchQuery]);
+
+  const TABS_ADMIN_PEDIDOS = [
+    {
+      id: "nuevos",
+      label: `Pedidos Nuevos (${pedidosNuevos.length})`,
+      mobileLabel: `Nuevos (${pedidosNuevos.length})`,
+      hasAlert: pedidosNuevos.length > 0,
+      inactiveBg: "#DCE5F2",
+      zIndexBase: "z-10",
+    },
+    {
+      id: "seguimiento",
+      label: `En Coordinación (${pedidosSeguimiento.length})`,
+      mobileLabel: `Coordinación (${pedidosSeguimiento.length})`,
+      inactiveBg: "#CBD7EB",
+      zIndexBase: "z-[9]",
+    },
+    {
+      id: "cerrados",
+      label: `Ventas Realizadas (${pedidosCerrados.length})`,
+      mobileLabel: `Realizadas (${pedidosCerrados.length})`,
+      inactiveBg: "#C1CEE6",
+      zIndexBase: "z-[8]",
+    },
+    {
+      id: "todos",
+      label: `Todos (${solicitudes.length})`,
+      mobileLabel: `Todos (${solicitudes.length})`,
+      inactiveBg: "#B6C5E0",
+      zIndexBase: "z-[7]",
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="rounded-[24px] bg-white p-10 text-center shadow-[0_10px_30px_rgba(30,42,70,0.04)]">
+        <p className="inline-flex items-center justify-center gap-2.5 text-sm font-extrabold text-[#5433FF]">
+          <Hourglass className="h-4 w-4 shrink-0 animate-pulse" />
+          <span>Cargando bandeja central de pedidos de organizadores...</span>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-w-0 max-w-full space-y-5 text-[#18192B]">
+      {notice && (
+        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-[#16C784] bg-[#18192B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
+          {notice}
+        </div>
+      )}
+      {errorMsg && (
+        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-rose-400 bg-rose-950 px-4 py-3 text-xs font-bold text-rose-100 shadow-2xl sm:left-auto sm:max-w-md">
+          ⚠️ {errorMsg}
+        </div>
+      )}
+
+      {/* CABECERA EXCLUSIVA ADMINISTRADOR */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <span className="inline-flex items-center gap-1.5 bg-[#EEF0FF] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+            <span>Panel Exclusivo SuperAdmin • Recuerdalo.com.mx</span>
+          </span>
+          <h2 className="mt-1.5 truncate text-lg font-extrabold tracking-tight text-[#18192B] sm:text-2xl">
+            Central de Pedidos de Organizadores y Proveedores
+          </h2>
+          <p className="mt-0.5 text-xs font-medium text-[#68728D]">
+            Consulta quién realizó cada pedido, su valor comercial y los datos de
+            contacto tanto del Organizador como del Proveedor para ejecutar la orden.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={refreshing}
+          onClick={() => fetchPedidos(true)}
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-50 sm:w-fit"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`}
+          />
+          <span>Refrescar Pedidos</span>
+        </button>
+      </div>
+
+      {/* TARJETAS KPI ESTILO PROVEEDORES */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="relative flex items-center justify-between overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+          <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#FF4D6D]" />
+          <div>
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
+              PEDIDOS NUEVOS POR ATENDER
+            </span>
+            <p className="mt-1 text-xl font-black text-[#18192B]">
+              {pedidosNuevos.length}
+            </p>
+            <span className="text-[11px] font-semibold text-[#E11D48]">
+              Requieren contactar cliente y proveedor
+            </span>
+          </div>
+          <MetricRing
+            percent={
+              solicitudes.length > 0
+                ? Math.round((pedidosNuevos.length / solicitudes.length) * 100)
+                : 8
+            }
+            color="#FF4D6D"
+            labelText={`${pedidosNuevos.length}`}
+          />
+        </div>
+
+        <div className="relative flex items-center justify-between overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+          <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#F59E0B]" />
+          <div>
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
+              EN COORDINACIÓN
+            </span>
+            <p className="mt-1 text-xl font-black text-[#18192B]">
+              {pedidosSeguimiento.length}
+            </p>
+            <span className="text-[11px] font-semibold text-[#B45309]">
+              Pedidos activos en proceso
+            </span>
+          </div>
+          <MetricRing
+            percent={
+              solicitudes.length > 0
+                ? Math.round(
+                    (pedidosSeguimiento.length / solicitudes.length) * 100
+                  )
+                : 8
+            }
+            color="#F59E0B"
+            labelText={`${pedidosSeguimiento.length}`}
+          />
+        </div>
+
+        <div className="relative flex items-center justify-between overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+          <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#5246F5]" />
+          <div>
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
+              VALOR COMERCIAL ACTIVO
+            </span>
+            <p className="mt-1 text-lg font-black text-[#18192B]">
+              {formatMXN(valorTotalPedidos)}
+            </p>
+            <span className="text-[11px] font-semibold text-[#5433FF]">
+              Total solicitado por organizadores
+            </span>
+          </div>
+          <MetricRing percent={100} color="#5246F5" labelText="$" />
+        </div>
+
+        <div className="relative flex items-center justify-between overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+          <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#16C784]" />
+          <div>
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
+              COMISIÓN RECUERDALO.COM.MX
+            </span>
+            <p className="mt-1 text-lg font-black text-[#0F9D65]">
+              {formatMXN(gananciaTotalEstimada)}
+            </p>
+            <span className="text-[11px] font-semibold text-[#0F9D65]">
+              {pedidosCerrados.length} venta(s) cerrada(s)
+            </span>
+          </div>
+          <MetricRing percent={100} color="#16C784" labelText="%" />
+        </div>
+      </div>
+
+      {/* PESTAÑAS CURVAS TIPO CARPETA + CONTENEDOR BLANCO */}
+      <div>
+        <div className="flex flex-nowrap items-end gap-0">
+          {TABS_ADMIN_PEDIDOS.map((tab, idx) => {
+            const isTabActive = activeTab === tab.id;
+            const fillHex = isTabActive ? "#FFFFFF" : tab.inactiveBg;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                style={{ backgroundColor: fillHex }}
+                className={`group relative min-w-0 flex-1 cursor-pointer rounded-t-[14px] rounded-b-none px-2 py-2.5 text-center text-[9.5px] tracking-tight transition sm:flex-initial sm:rounded-t-[18px] sm:px-5 sm:py-3 sm:text-xs md:px-6 md:py-3.5 md:text-[13px] lg:px-8 ${
+                  idx > 0 ? "-ml-1.5 sm:-ml-2" : ""
+                } ${
+                  isTabActive
+                    ? "z-20 -mb-px font-extrabold text-[#1E2235] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
+                    : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1E2235]`
+                }`}
+              >
+                {idx > 0 && (
+                  <svg
+                    viewBox="0 0 12 12"
+                    className="pointer-events-none absolute bottom-0 -left-2.5 h-2.5 w-2.5 sm:-left-3 sm:h-3 sm:w-3"
+                    fill="none"
+                  >
+                    <path
+                      d="M12 0C12 6.62742 6.62742 12 0 12H12V0Z"
+                      fill={fillHex}
+                    />
+                  </svg>
+                )}
+
+                <span className="inline-flex max-w-full items-center gap-1.5 truncate">
+                  <span className="truncate sm:hidden">{tab.mobileLabel}</span>
+                  <span className="hidden truncate sm:inline">{tab.label}</span>
+                  {tab.hasAlert && (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#FF4D6D]" />
+                  )}
+                </span>
+
+                <svg
+                  viewBox="0 0 12 12"
+                  className="pointer-events-none absolute -right-2.5 bottom-0 h-2.5 w-2.5 sm:-right-3 sm:h-3 sm:w-3"
+                  fill="none"
+                >
+                  <path
+                    d="M0 0C0 6.62742 5.37258 12 12 12H0V0Z"
+                    fill={fillHex}
+                  />
+                </svg>
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          className={`rounded-b-[24px] rounded-tr-[24px] bg-white p-3.5 text-[#18192B] shadow-[0_10px_30px_rgba(30,42,70,0.05)] sm:p-6 lg:p-8 ${
+            activeTab === "nuevos"
+              ? "rounded-tl-none"
+              : "rounded-tl-[16px] sm:rounded-tl-[20px]"
+          }`}
+        >
+          {/* Barra de búsqueda */}
+          <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#7E849E]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar por folio (PED-0001 / ORD-...), organizador, teléfono, proveedor o paquete..."
+                className="w-full rounded-none border border-[#D4D8F8] bg-[#F8F9FE] py-2.5 pr-3.5 pl-9 text-xs font-medium text-[#18192B] outline-none focus:border-[#6D28D9] focus:bg-white"
+              />
+            </div>
+          </div>
+
+          {pedidosFiltrados.length === 0 ? (
+            <div className="rounded-none border border-dashed border-[#C7CEEE] bg-[#F8F9FE] p-10 text-center">
+              <ClipboardList className="mx-auto h-10 w-10 text-[#6D28D9]/60" />
+              <h4 className="mt-3 text-sm font-extrabold text-[#18192B] sm:text-base">
+                No hay pedidos registrados en esta bandeja
+              </h4>
+              <p className="mx-auto mt-1 max-w-md text-xs text-[#68728D]">
+                Cambia de pestaña (por ejemplo a «Todos») o espera a que un
+                organizador realice un pedido desde «Todo para tu Evento».
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {pedidosFiltrados.map((sol) => {
+                const draft = drafts[sol.idsolicitud] || {
+                  estatus_solicitud: sol.estatus_solicitud || "Nueva",
+                  notas_seguimiento_admin: sol.notas_seguimiento_admin || "",
+                  estatus_cobro_cliente: sol.estatus_cobro_cliente || "Pendiente",
+                  monto_cobrado_cliente: String(sol.monto_cobrado_cliente ?? 0),
+                  estatus_liquidacion_proveedor:
+                    sol.estatus_liquidacion_proveedor || "Pendiente",
+                  monto_pagado_proveedor: String(sol.monto_pagado_proveedor ?? 0),
+                  referencia_pago_proveedor:
+                    sol.referencia_pago_proveedor || "",
+                };
+
+                const cant = Math.max(1, Number(sol.cantidad) || 1);
+
+                return (
+                  <div
+                    key={sol.idsolicitud}
+                    className="relative overflow-hidden rounded-none border-2 border-[#D4D8F8] bg-[#F8F9FE] p-4 pr-6 shadow-[0_8px_22px_rgba(30,42,70,0.05)] sm:p-5"
+                  >
+                    <span
+                      className={`pointer-events-none absolute top-1/2 right-0 h-20 w-2.5 -translate-y-1/2 rounded-l-xl ${
+                        sol.estatus_solicitud === "Venta cerrada"
+                          ? "bg-[#16C784]"
+                          : sol.estatus_solicitud === "En seguimiento"
+                          ? "bg-[#F59E0B]"
+                          : sol.estatus_solicitud === "Descartada"
+                          ? "bg-rose-400"
+                          : "bg-[#5246F5]"
+                      }`}
+                    />
+
+                    {/* ENCABEZADO DEL PEDIDO Y VALOR */}
+                    <div className="flex flex-col justify-between gap-3 border-b border-[#DCE1F6] pb-3.5 lg:flex-row lg:items-center">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="bg-[#18192B] px-2.5 py-1 font-mono text-xs font-extrabold text-white">
+                            {sol.folio}
+                          </span>
+                          {sol.orden_grupo && (
+                            <span className="bg-[#EEF0FF] px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#5433FF]">
+                              Carrito: {sol.orden_grupo}
+                            </span>
+                          )}
+                          <span className="bg-white px-2.5 py-1 text-[11px] font-bold text-[#5B617A]">
+                            {formatFechaHora(sol.creado_en)}
+                          </span>
+                          <span className="bg-[#F3E8FF] px-2.5 py-1 text-[11px] font-extrabold text-[#6D28D9]">
+                            {sol.paquete_categoria || "Servicio"}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-2 text-base font-black text-[#18192B] sm:text-lg">
+                          {cant}× {sol.paquete_titulo || "Paquete solicitado"}
+                        </h3>
+                      </div>
+
+                      {/* Desglose Financiero Inmediato */}
+                      <div className="grid grid-cols-1 gap-2 bg-white p-2.5 text-center shadow-2xs min-[420px]:grid-cols-3 sm:min-w-[340px]">
+                        <div className="px-2">
+                          <span className="block text-[10px] font-bold uppercase text-[#68728D]">
+                            Valor Pedido
+                          </span>
+                          <strong className="text-sm font-black text-[#18192B]">
+                            {formatMXN(sol.precio_publico_cotizado)}
+                          </strong>
+                          {cant > 1 && (
+                            <span className="block text-[10px] text-[#68728D]">
+                              ({formatMXN(sol.precio_unitario_publico)} c/u)
+                            </span>
+                          )}
+                        </div>
+                        <div className="border-y border-[#EEF0FA] py-1.5 px-2 min-[420px]:border-x min-[420px]:border-y-0 min-[420px]:py-0">
+                          <span className="block text-[10px] font-bold uppercase text-[#5433FF]">
+                            Ganancia ({sol.porcentaje_recuerdalo}%)
+                          </span>
+                          <strong className="text-sm font-black text-[#5433FF]">
+                            {formatMXN(sol.ganancia_estimada_recuerdalo)}
+                          </strong>
+                        </div>
+                        <div className="px-2">
+                          <span className="block text-[10px] font-bold uppercase text-[#0F9D65]">
+                            Neto Proveedor
+                          </span>
+                          <strong className="text-sm font-black text-[#0F9D65]">
+                            {formatMXN(sol.pago_neto_proveedor)}
+                          </strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* DOS COLUMNAS LADO A LADO: 1) ORGANIZADOR Y 2) PROVEEDOR */}
+                    <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                      {/* TARJETA 1: QUIÉN HIZO EL PEDIDO (ORGANIZADOR) */}
+                      <div className="flex min-w-0 flex-col justify-between rounded-none border border-[#D4D8F8] bg-white p-3.5 sm:p-4">
+                        <div className="min-w-0">
+                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0FA] pb-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                              <User className="h-4 w-4 shrink-0" />
+                              <span>1. Datos del Organizador (Cliente)</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copiarTexto(
+                                  `${sol.nombre_contacto} | Tel: ${sol.telefono_organizador} | Correo: ${sol.correo_organizador} | Entrega: ${sol.direccion_entrega}`,
+                                  "Ficha del organizador"
+                                )
+                              }
+                              className="inline-flex cursor-pointer items-center gap-1 text-[10px] font-bold text-[#6D28D9] hover:underline"
+                            >
+                              <Copy className="h-3 w-3" />
+                              <span>Copiar datos</span>
+                            </button>
+                          </div>
+
+                          <div className="space-y-1.5 text-xs text-[#18192B]">
+                            <p>
+                              <strong className="text-[#68728D]">
+                                Nombre contacto:
+                              </strong>{" "}
+                              <strong className="text-[#18192B]">
+                                {sol.nombre_contacto || "Organizador"}
+                              </strong>
+                            </p>
+                            <p className="flex flex-wrap items-center gap-1.5">
+                              <Phone className="h-3.5 w-3.5 text-[#5433FF]" />
+                              <strong className="text-[#68728D]">
+                                WhatsApp / Tel:
+                              </strong>
+                              <strong>{sol.telefono_organizador || "—"}</strong>
+                            </p>
+                            <p className="flex flex-wrap items-center gap-1.5">
+                              <Mail className="h-3.5 w-3.5 shrink-0 text-[#5433FF]" />
+                              <strong className="text-[#68728D]">
+                                Correo cuenta:
+                              </strong>
+                              <span className="break-all">
+                                {sol.correo_organizador ||
+                                  sol.organizador_cuenta_correo ||
+                                  "—"}
+                              </span>
+                            </p>
+                            <p className="flex flex-wrap items-center gap-1.5">
+                              <Calendar className="h-3.5 w-3.5 text-[#5433FF]" />
+                              <strong className="text-[#68728D]">
+                                Evento y Fecha:
+                              </strong>
+                              <span>
+                                {sol.evento_nombre || "Sin nombre"} •{" "}
+                                <strong>{sol.fecha_evento || "Por definir"}</strong>
+                                {sol.invitados_estimados > 0
+                                  ? ` (${sol.invitados_estimados} inv.)`
+                                  : ""}
+                              </span>
+                            </p>
+                            <p className="flex flex-wrap items-start gap-1.5">
+                              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5433FF]" />
+                              <span>
+                                <strong className="text-[#68728D]">
+                                  Entrega / Lugar:
+                                </strong>{" "}
+                                {sol.direccion_entrega || "Por confirmar"}
+                                {sol.estado_evento &&
+                                sol.estado_evento !== "Ningúno"
+                                  ? ` (${
+                                      sol.municipio_evento &&
+                                      sol.municipio_evento !== "Ningúno"
+                                        ? `${sol.municipio_evento}, `
+                                        : ""
+                                    }${sol.estado_evento})`
+                                  : ""}
+                              </span>
+                            </p>
+
+                            {sol.mensaje_organizador && (
+                              <div className="mt-2 border-l-4 border-[#5433FF] bg-[#F4F5FD] p-2.5 text-[11px]">
+                                <strong>Especificaciones del cliente:</strong>{" "}
+                                {sol.mensaje_organizador}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-3 pt-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              abrirWhatsApp(
+                                sol.telefono_organizador,
+                                `¡Hola ${sol.nombre_contacto}! Te saludamos de Recuerdalo.com.mx respecto a tu pedido ${sol.folio} (${cant}x "${sol.paquete_titulo}" por ${formatMXN(sol.precio_publico_cotizado)}) para la fecha ${sol.fecha_evento || "indicada"}.`
+                              )
+                            }
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5B21B6]"
+                          >
+                            <MessageCircle className="h-4 w-4 shrink-0" />
+                            <span>Contactar Organizador por WhatsApp</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* TARJETA 2: PROVEEDOR ASIGNADO (CONFIDENCIAL PARA EL CLIENTE) */}
+                      <div className="flex min-w-0 flex-col justify-between rounded-none border border-[#D4D8F8] bg-white p-3.5 sm:p-4">
+                        <div className="min-w-0">
+                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0FA] pb-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0F9D65]">
+                              <Store className="h-4 w-4 shrink-0" />
+                              <span>
+                                2. Datos del Proveedor (Oculto al Organizador)
+                              </span>
+                            </span>
+                            <span className="bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-extrabold text-[#15803D]">
+                              {sol.proveedor_tipo_persona === "moral"
+                                ? "Persona Moral"
+                                : "Persona Física"}
+                            </span>
+                          </div>
+
+                          <div className="space-y-1.5 text-xs text-[#18192B]">
+                            <p className="flex items-center gap-1.5">
+                              <Building2 className="h-3.5 w-3.5 text-[#0F9D65]" />
+                              <strong className="text-[#68728D]">
+                                Proveedor:
+                              </strong>
+                              <strong className="text-[#18192B]">
+                                {sol.proveedor_nombre ||
+                                  "Combo Oficial Recuerdalo.com.mx"}
+                              </strong>
+                            </p>
+                            <p className="flex flex-wrap items-center gap-1.5">
+                              <Phone className="h-3.5 w-3.5 text-[#0F9D65]" />
+                              <strong className="text-[#68728D]">
+                                WhatsApp Proveedor:
+                              </strong>
+                              <strong>{sol.proveedor_whatsapp || "—"}</strong>
+                            </p>
+                            <p className="flex flex-wrap items-center gap-1.5">
+                              <Mail className="h-3.5 w-3.5 shrink-0 text-[#0F9D65]" />
+                              <strong className="text-[#68728D]">
+                                Correo Proveedor:
+                              </strong>
+                              <span className="break-all">
+                                {sol.proveedor_correo || "—"}
+                              </span>
+                            </p>
+                            <p className="flex flex-wrap items-center gap-1.5">
+                              <MapPin className="h-3.5 w-3.5 text-[#0F9D65]" />
+                              <strong className="text-[#68728D]">
+                                Cobertura Proveedor:
+                              </strong>
+                              <span>
+                                {sol.proveedor_estado &&
+                                sol.proveedor_estado !== "Ningúno"
+                                  ? `${
+                                      sol.proveedor_municipio &&
+                                      sol.proveedor_municipio !== "Ningúno"
+                                        ? `${sol.proveedor_municipio}, `
+                                        : ""
+                                    }${sol.proveedor_estado}`
+                                  : "Nacional / General"}
+                              </span>
+                            </p>
+                            {sol.proveedor_redes && (
+                              <p className="truncate">
+                                <strong className="text-[#68728D]">
+                                  Redes / Web:
+                                </strong>{" "}
+                                {sol.proveedor_redes}
+                              </p>
+                            )}
+                            {sol.paquete_incluye && (
+                              <div className="mt-2 border-l-4 border-[#16C784] bg-[#E8FBF3]/70 p-2.5 text-[11px] text-[#065F46]">
+                                <Package className="mr-1 inline h-3.5 w-3.5" />
+                                <strong>Incluye acordado:</strong>{" "}
+                                {sol.paquete_incluye}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-3 pt-2">
+                          <button
+                            type="button"
+                            disabled={!sol.proveedor_whatsapp}
+                            onClick={() =>
+                              abrirWhatsApp(
+                                sol.proveedor_whatsapp,
+                                `Hola ${sol.proveedor_nombre}, te escribimos de administración de Recuerdalo.com.mx para solicitar el pedido ${sol.folio}: ${cant}x "${sol.paquete_titulo}" (Neto acordado: ${formatMXN(sol.pago_neto_proveedor)}) requerido para el ${sol.fecha_evento || "próximo evento"}. ¿Confirmamos disponibilidad?`
+                              )
+                            }
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#059669] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <MessageCircle className="h-4 w-4 shrink-0" />
+                            <span>Levantar Pedido con el Proveedor (WhatsApp)</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* BARRA DE CONTROL DE ESTATUS, COBRO Y LIQUIDACIÓN */}
+                    <div className="mt-4 border-t border-[#DCE1F6] pt-3.5">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+                        <div className="lg:col-span-3">
+                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
+                            Estatus del Pedido
+                          </label>
+                          <select
+                            value={draft.estatus_solicitud}
+                            onChange={(e) =>
+                              setDrafts((p) => ({
+                                ...p,
+                                [sol.idsolicitud]: {
+                                  ...draft,
+                                  estatus_solicitud: e.target.value,
+                                },
+                              }))
+                            }
+                            className="w-full rounded-none border border-[#D4D8F8] bg-white px-3 py-2 text-xs font-extrabold text-[#18192B] outline-none focus:border-[#6D28D9]"
+                          >
+                            <option value="Nueva">Nueva (En Pedido)</option>
+                            <option value="En seguimiento">
+                              En Coordinación / Seguimiento
+                            </option>
+                            <option value="Venta cerrada">
+                              ✓ Compra Realizada / Cerrada
+                            </option>
+                            <option value="Descartada">
+                              Cancelada / Descartada
+                            </option>
+                          </select>
+                        </div>
+
+                        <div className="lg:col-span-3">
+                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
+                            Cobro al Organizador ($ MXN)
+                          </label>
+                          <div className="flex gap-1.5">
+                            <select
+                              value={draft.estatus_cobro_cliente}
+                              onChange={(e) =>
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [sol.idsolicitud]: {
+                                    ...draft,
+                                    estatus_cobro_cliente: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="min-w-0 flex-1 rounded-none border border-[#D4D8F8] bg-white px-2 py-2 text-[11px] font-semibold text-[#18192B]"
+                            >
+                              <option value="Pendiente">Pendiente</option>
+                              <option value="Anticipo recibido">Anticipo</option>
+                              <option value="Liquidado">Liquidado</option>
+                            </select>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={draft.monto_cobrado_cliente}
+                              onChange={(e) =>
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [sol.idsolicitud]: {
+                                    ...draft,
+                                    monto_cobrado_cliente: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="w-24 rounded-none border border-[#D4D8F8] bg-white px-2.5 py-2 text-xs font-bold text-[#18192B]"
+                              placeholder="$0"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="lg:col-span-4">
+                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
+                            Liquidación al Proveedor ($ MXN)
+                          </label>
+                          <div className="flex gap-1.5">
+                            <select
+                              value={draft.estatus_liquidacion_proveedor}
+                              onChange={(e) =>
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [sol.idsolicitud]: {
+                                    ...draft,
+                                    estatus_liquidacion_proveedor: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="min-w-0 flex-1 rounded-none border border-[#D4D8F8] bg-white px-2 py-2 text-[11px] font-semibold text-[#18192B]"
+                            >
+                              <option value="Pendiente">Pendiente</option>
+                              <option value="Anticipo enviado">Anticipo</option>
+                              <option value="Liquidado al proveedor">
+                                Liquidado
+                              </option>
+                            </select>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={draft.monto_pagado_proveedor}
+                              onChange={(e) =>
+                                setDrafts((p) => ({
+                                  ...p,
+                                  [sol.idsolicitud]: {
+                                    ...draft,
+                                    monto_pagado_proveedor: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="w-24 rounded-none border border-[#D4D8F8] bg-white px-2.5 py-2 text-xs font-bold text-[#0F9D65]"
+                              placeholder="$0"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-end lg:col-span-2">
+                          <button
+                            type="button"
+                            disabled={savingId === sol.idsolicitud}
+                            onClick={() => handleGuardarPedido(sol)}
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B21B6] disabled:opacity-50"
+                          >
+                            <Save className="h-3.5 w-3.5 shrink-0" />
+                            <span>
+                              {savingId === sol.idsolicitud
+                                ? "Guardando..."
+                                : "Guardar"}
+                            </span>
+                          </button>
+                        </div>
+
+                        <div className="sm:col-span-1 lg:col-span-5">
+                          <input
+                            type="text"
+                            value={draft.referencia_pago_proveedor}
+                            onChange={(e) =>
+                              setDrafts((p) => ({
+                                ...p,
+                                [sol.idsolicitud]: {
+                                  ...draft,
+                                  referencia_pago_proveedor: e.target.value,
+                                },
+                              }))
+                            }
+                            placeholder="Folio / referencia de pago al proveedor..."
+                            className="w-full rounded-none border border-[#D4D8F8] bg-white px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#6D28D9]"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-1 lg:col-span-7">
+                          <input
+                            type="text"
+                            value={draft.notas_seguimiento_admin}
+                            onChange={(e) =>
+                              setDrafts((p) => ({
+                                ...p,
+                                [sol.idsolicitud]: {
+                                  ...draft,
+                                  notas_seguimiento_admin: e.target.value,
+                                },
+                              }))
+                            }
+                            placeholder="Notas internas de seguimiento (solo visibles para SuperAdmin)..."
+                            className="w-full rounded-none border border-[#D4D8F8] bg-white px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#6D28D9]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,4 +1,21 @@
 import instanceAxios from "./axios.js";
+import { API_BASE_URL } from "./eventos.js";
+
+export const getDocumentoProveedorUrl = (idProveedor, tipoDoc) =>
+  `${API_BASE_URL}/proveedores/documentos/${idProveedor}/${tipoDoc}`;
+
+// Autenticación independiente de cuentas de Proveedor (cookie `token_proveedor`)
+export const registerProveedorAuthRequest = (payload) =>
+  instanceAxios.post("/proveedores/auth/register", payload);
+
+export const loginProveedorAuthRequest = (payload) =>
+  instanceAxios.post("/proveedores/auth/login", payload);
+
+export const verifyProveedorAuthRequest = () =>
+  instanceAxios.get("/proveedores/auth/verify");
+
+export const logoutProveedorAuthRequest = () =>
+  instanceAxios.post("/proveedores/auth/logout");
 
 // Endpoints de Cuenta Propia del Proveedor
 export const getMiPerfilProveedorRequest = () =>
@@ -32,7 +49,7 @@ export const registrarVistaPaqueteRequest = (idPaquete) =>
 export const crearSolicitudPaqueteOrganizadorRequest = (payload) =>
   instanceAxios.post("/proveedores/solicitudes", payload);
 
-// Endpoints Exclusivos de SuperAdmin (Configuración Global)
+// Endpoints Exclusivos de SuperAdmin (Configuración Global — Fases 1, 2 y 3)
 export const listarProveedoresAdminRequest = () =>
   instanceAxios.get("/admin/proveedores");
 
@@ -53,3 +70,15 @@ export const enviarPropuestaComisionPaqueteAdminRequest = (
 
 export const actualizarEstatusSolicitudAdminRequest = (idSolicitud, payload) =>
   instanceAxios.put(`/admin/proveedores/solicitudes/${idSolicitud}`, payload);
+
+export const crearComboOficialAdminRequest = (payload) =>
+  instanceAxios.post("/admin/proveedores/combos-oficiales", payload);
+
+export const actualizarComboOficialAdminRequest = (idPaquete, payload) =>
+  instanceAxios.put(
+    `/admin/proveedores/combos-oficiales/${idPaquete}`,
+    payload
+  );
+
+export const eliminarComboOficialAdminRequest = (idPaquete) =>
+  instanceAxios.delete(`/admin/proveedores/combos-oficiales/${idPaquete}`);

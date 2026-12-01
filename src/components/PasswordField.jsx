@@ -6,6 +6,8 @@ function PasswordField({
   placeholder = "Contraseña",
   minLength,
   autoComplete,
+  value,
+  onChange,
 }) {
   const [show, setShow] = useState(false);
 
@@ -17,6 +19,8 @@ function PasswordField({
         placeholder={placeholder}
         minLength={minLength}
         autoComplete={autoComplete}
+        {...(value !== undefined ? { value } : {})}
+        {...(onChange ? { onChange } : {})}
         className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-4 py-3 pr-11 text-sm text-[#2D3047] placeholder-[#8E94A9] outline-none transition focus:border-[#6C7EE1] focus:bg-white focus:ring-2 focus:ring-[#6C7EE1]/30"
         required
       />

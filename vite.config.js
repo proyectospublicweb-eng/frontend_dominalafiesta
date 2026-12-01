@@ -7,13 +7,15 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     host: true,
+    port: 5120,
+    strictPort: true,
     allowedHosts: true,
     proxy: {
       '/apiproyectoeventos': {
-        target: 'http://localhost:3000',
+        target: 'http://localhost:3010',
         changeOrigin: true,
         headers: {
-          origin: 'http://localhost:5173',
+          origin: 'http://localhost:5120',
         },
       },
     },

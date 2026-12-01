@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  Calendar,
   Camera,
+  ClipboardList,
   Film,
   Home,
   LogOut,
-  MailOpen,
   Menu,
   Plus,
   RefreshCw,
   Settings,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
-  Store,
+  ShoppingCart,
   Trash2,
   X,
 } from "lucide-react";
@@ -27,14 +25,14 @@ import {
   deleteEventoRequest,
 } from "../api/eventos.js";
 import {
-  getMiPerfilProveedorRequest,
   obtenerCatalogoOrganizadoresRequest,
+  listarProveedoresAdminRequest,
 } from "../api/proveedores.js";
 import WizardCrearEvento from "../components/dashboard/WizardCrearEvento.jsx";
 import GestorEvento from "../components/dashboard/GestorEvento.jsx";
 import CalendarioEventos from "../components/dashboard/CalendarioEventos.jsx";
 import PanelAdminGlobal from "../components/dashboard/PanelAdminGlobal.jsx";
-import PanelMiProveedor from "../components/dashboard/PanelMiProveedor.jsx";
+import PanelAdminPedidosEventos from "../components/dashboard/PanelAdminPedidosEventos.jsx";
 import CatalogoPaquetesEvento from "../components/dashboard/CatalogoPaquetesEvento.jsx";
 import DetalleInvitacionRecibida from "../components/dashboard/DetalleInvitacionRecibida.jsx";
 import {
@@ -87,26 +85,29 @@ function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(true);
 
-  // Navegación principal del Dashboard: "inicio" | "wizard" | "gestor" | "proveedor" | "catalogo-paquetes" | "admin"
+  // Navegación principal del Dashboard de Organizador: "inicio" | "wizard" | "gestor" | "catalogo-paquetes" | "admin-pedidos" | "admin"
   const [activeSection, setActiveSection] = useState(() => {
     if (routeEventoId) return "gestor";
-    if (sectionQuery === "proveedor") return "proveedor";
-    if (sectionQuery === "paquetes") return "catalogo-paquetes";
+    if (sectionQuery === "paquetes" || sectionQuery === "carrito")
+      return "catalogo-paquetes";
+    if (sectionQuery === "admin-pedidos") return "admin-pedidos";
     return "inicio";
   });
 
-  // Resumen de perfil de proveedor del usuario actual para el menú lateral
-  const [proveedorSidebarInfo, setProveedorSidebarInfo] = useState({
-    registrado: false,
-    propuestasPendientes: 0,
-  });
+  const [catalogoTabRequest, setCatalogoTabRequest] = useState(() =>
+    sectionQuery === "carrito" ? "carrito" : "menu"
+  );
+  const [catalogoTabSyncKey, setCatalogoTabSyncKey] = useState(0);
 
-  // Estado de visibilidad de la vitrina de Paquetes Fiesta para organizadores
+  // Estado de resumen de "Todo para tu Evento", Carrito y Pedidos
   const [catalogoSidebarInfo, setCatalogoSidebarInfo] = useState({
-    mostrarEnMenu: false,
+    mostrarEnMenu: true,
     isAdminPreview: false,
     totalPaquetes: 0,
+    cartCount: 0,
+    activeOrdersCount: 0,
   });
+  const [adminPedidosPendientes, setAdminPedidosPendientes] = useState(0);
 
   // Pestaña activa dentro del Gestor del Evento Activo
   const [gestorSubTab, setGestorSubTab] = useState(() =>
@@ -165,45 +166,91 @@ function HomePage() {
     }
   };
 
-  const fetchResumenProveedor = async () => {
+  const fetchResumenCatalogo = async () => {
     try {
-      const [provRes, catRes] = await Promise.all([
-        getMiPerfilProveedorRequest(),
-        obtenerCatalogoOrganizadoresRequest(),
-      ]);
-      setProveedorSidebarInfo({
-        registrado: Boolean(provRes.data?.registrado),
-        propuestasPendientes:
-          Number(provRes.data?.metricas?.propuestasPendientes) || 0,
-      });
+      let localCartUnits = 0;
+      try {
+        const rawCart = localStorage.getItem(
+          `recuerdalo_organizer_cart_${user?.id || "guest"}`
+        );
+        const parsedCart = JSON.parse(rawCart || "[]");
+        if (Array.isArray(parsedCart)) {
+          localCartUnits = parsedCart.reduce(
+            (acc, it) => acc + Math.max(1, Number(it.cantidad) || 1),
+            0
+          );
+        }
+      } catch {
+        localCartUnits = 0;
+      }
+
+      const catRes = await obtenerCatalogoOrganizadoresRequest();
       const hab = Boolean(catRes.data?.habilitado);
       const preview = Boolean(catRes.data?.isAdminPreview);
-      setCatalogoSidebarInfo({
+      const misSols = Array.isArray(catRes.data?.misSolicitudes)
+        ? catRes.data.misSolicitudes
+        : [];
+      const enProceso = misSols.filter(
+        (s) =>
+          s.estatus_solicitud === "Nueva" ||
+          s.estatus_solicitud === "En seguimiento"
+      ).length;
+
+      setCatalogoSidebarInfo((prev) => ({
+        ...prev,
         mostrarEnMenu: hab || preview,
         isAdminPreview: preview,
         totalPaquetes: Array.isArray(catRes.data?.paquetes)
           ? catRes.data.paquetes.length
           : 0,
-      });
+        cartCount: localCartUnits,
+        activeOrdersCount: enProceso,
+      }));
     } catch {
       // Silencioso si no está disponible aún
+    }
+  };
+
+  const fetchResumenAdminPedidos = async () => {
+    if (!user?.isAdmin) return;
+    try {
+      const { data } = await listarProveedoresAdminRequest();
+      const sols = Array.isArray(data?.solicitudes) ? data.solicitudes : [];
+      setAdminPedidosPendientes(
+        sols.filter(
+          (s) =>
+            s.estatus_solicitud === "Nueva" ||
+            s.estatus_solicitud === "En seguimiento"
+        ).length
+      );
+    } catch {
+      // Silencioso
     }
   };
 
   useEffect(() => {
     fetchEventos();
     fetchMisInvitaciones();
-    fetchResumenProveedor();
+    fetchResumenCatalogo();
+    fetchResumenAdminPedidos();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user?.id, user?.isAdmin]);
 
   useEffect(() => {
     if (sectionQuery === "proveedor") {
-      setActiveSection("proveedor");
+      navigate("/proveedores", { replace: true });
     } else if (sectionQuery === "paquetes") {
+      setCatalogoTabRequest("menu");
+      setCatalogoTabSyncKey((k) => k + 1);
       setActiveSection("catalogo-paquetes");
+    } else if (sectionQuery === "carrito") {
+      setCatalogoTabRequest("carrito");
+      setCatalogoTabSyncKey((k) => k + 1);
+      setActiveSection("catalogo-paquetes");
+    } else if (sectionQuery === "admin-pedidos" && user?.isAdmin) {
+      setActiveSection("admin-pedidos");
     }
-  }, [sectionQuery]);
+  }, [sectionQuery, navigate, user?.isAdmin]);
 
   // Sincronizar estado cuando cambia la URL (/events/:eventoId/:tab)
   useEffect(() => {
@@ -446,32 +493,11 @@ function HomePage() {
 
           {/* Navegación Principal */}
           <nav className="mt-2 space-y-1.5 px-4">
-            {/* 1. Crear Evento (Wizard) */}
+            {/* 1. Resumen / Mis Eventos */}
             <button
               type="button"
               onClick={() => {
-                setWizardInitialDate("");
-                setActiveSection("wizard");
-                setSidebarOpen(false);
-                navigate("/home");
-              }}
-              className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
-                activeSection === "wizard"
-                  ? "bg-[#23263A] font-bold text-white shadow-inner"
-                  : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <Sparkles className="h-4 w-4 shrink-0 stroke-[2]" />
-                <span>Crear Evento</span>
-              </span>
-              <Plus className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-[#4CE0B3]" />
-            </button>
-
-            {/* 2. Resumen / Mis Eventos */}
-            <button
-              type="button"
-              onClick={() => {
+                setSelectedInvitacionAlbum(null);
                 setActiveSection("inicio");
                 setSidebarOpen(false);
                 navigate("/home");
@@ -491,117 +517,100 @@ function HomePage() {
               </span>
             </button>
 
-            {/* 3. Mis Invitaciones (Invitaciones recibidas/confirmadas con el correo de la cuenta) */}
+            {/* 2. Todo para tu Evento (Menú visual de paquetes y servicios disponibles por Recuerdalo.com.mx) */}
             <button
               type="button"
               onClick={() => {
-                setSelectedInvitacionAlbum(null);
-                setActiveSection("mis-invitaciones");
+                setCatalogoTabRequest("menu");
+                setCatalogoTabSyncKey((k) => k + 1);
+                setActiveSection("catalogo-paquetes");
                 setSidebarOpen(false);
-                fetchMisInvitaciones();
-                navigate("/home");
+                navigate("/home?section=paquetes");
               }}
               className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
-                activeSection === "mis-invitaciones"
+                activeSection === "catalogo-paquetes" &&
+                catalogoTabRequest === "menu"
                   ? "bg-[#23263A] font-bold text-white shadow-inner"
                   : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
               }`}
             >
               <span className="flex items-center gap-3">
-                <MailOpen className="h-4 w-4 shrink-0 stroke-[2]" />
-                <span>Mis Invitaciones</span>
+                <ShoppingBag className="h-4 w-4 shrink-0 stroke-[2]" />
+                <span>Todo para tu Evento</span>
               </span>
-              <span className="rounded-full bg-[#4CE0B3]/25 px-2 py-0.5 text-[10px] font-bold text-[#4CE0B3]">
-                {misInvitaciones.length}
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  catalogoSidebarInfo.isAdminPreview
+                    ? "bg-amber-400/20 text-amber-300"
+                    : "bg-[#4CE0B3]/20 text-[#4CE0B3]"
+                }`}
+              >
+                {catalogoSidebarInfo.isAdminPreview
+                  ? "Preview"
+                  : catalogoSidebarInfo.totalPaquetes > 0
+                  ? catalogoSidebarInfo.totalPaquetes
+                  : "Menú"}
               </span>
             </button>
 
-            {/* 3. Calendario de Eventos */}
+            {/* 3. Carrito de Compras y Mis Pedidos del Organizador */}
             <button
               type="button"
               onClick={() => {
-                setActiveSection("calendario");
+                const targetTab =
+                  catalogoSidebarInfo.cartCount > 0 ||
+                  catalogoSidebarInfo.activeOrdersCount === 0
+                    ? "carrito"
+                    : "en-pedido";
+                setCatalogoTabRequest(targetTab);
+                setCatalogoTabSyncKey((k) => k + 1);
+                setActiveSection("catalogo-paquetes");
                 setSidebarOpen(false);
-                navigate("/home");
+                navigate("/home?section=carrito");
               }}
               className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
-                activeSection === "calendario"
+                activeSection === "catalogo-paquetes" &&
+                catalogoTabRequest !== "menu"
                   ? "bg-[#23263A] font-bold text-white shadow-inner"
                   : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
               }`}
             >
               <span className="flex items-center gap-3">
-                <Calendar className="h-4 w-4 shrink-0 stroke-[2]" />
-                <span>Calendario</span>
+                <ShoppingCart className="h-4 w-4 shrink-0 stroke-[2]" />
+                <span>Carrito y Pedidos</span>
               </span>
-              <span className="rounded-full bg-[#FF8086]/25 px-2 py-0.5 text-[10px] font-bold text-[#FF8086]">
-                Mes
+              <span className="rounded-full bg-[#6D28D9]/35 px-2 py-0.5 text-[10px] font-bold text-[#C4B5FD]">
+                {catalogoSidebarInfo.cartCount +
+                  catalogoSidebarInfo.activeOrdersCount}
               </span>
             </button>
 
-            {/* 4. Vitrina Inteligente de Paquetes para tu Fiesta (Visible para clientes solo cuando SuperAdmin la enciende; siempre en Vista Previa para Admin) */}
-            {(catalogoSidebarInfo.mostrarEnMenu || user?.isAdmin) && (
+            {/* 4. Central de Pedidos de Organizadores y Proveedores (Exclusivo SuperAdmin) */}
+            {user?.isAdmin && (
               <button
                 type="button"
                 onClick={() => {
-                  setActiveSection("catalogo-paquetes");
+                  setActiveSection("admin-pedidos");
                   setSidebarOpen(false);
-                  navigate("/home?section=paquetes");
+                  navigate("/home?section=admin-pedidos");
                 }}
                 className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
-                  activeSection === "catalogo-paquetes"
-                    ? "bg-[#23263A] font-bold text-white shadow-inner"
-                    : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                  activeSection === "admin-pedidos"
+                    ? "bg-[#23263A] font-bold text-white shadow-inner ring-1 ring-amber-400/40"
+                    : "text-amber-300 hover:bg-[#23263A]/50 hover:text-white"
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <ShoppingBag className="h-4 w-4 shrink-0 stroke-[2]" />
-                  <span>Paquetes Fiesta</span>
+                  <ClipboardList className="h-4 w-4 shrink-0 stroke-[2]" />
+                  <span>Pedidos Eventos</span>
                 </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    catalogoSidebarInfo.isAdminPreview
-                      ? "bg-amber-400/20 text-amber-300"
-                      : "bg-[#4CE0B3]/20 text-[#4CE0B3]"
-                  }`}
-                >
-                  {catalogoSidebarInfo.isAdminPreview
-                    ? "Preview"
-                    : catalogoSidebarInfo.totalPaquetes}
+                <span className="rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
+                  {adminPedidosPendientes > 0
+                    ? adminPedidosPendientes
+                    : "Admin"}
                 </span>
               </button>
             )}
-
-            {/* 5. Soy Proveedor / Mi Negocio (Registro y Gestión de Paquetes) */}
-            <button
-              type="button"
-              onClick={() => {
-                setActiveSection("proveedor");
-                setSidebarOpen(false);
-                navigate("/home?section=proveedor");
-              }}
-              className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
-                activeSection === "proveedor"
-                  ? "bg-[#23263A] font-bold text-white shadow-inner"
-                  : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <Store className="h-4 w-4 shrink-0 stroke-[2]" />
-                <span>
-                  {proveedorSidebarInfo.registrado ? "Mi Negocio" : "Soy Proveedor"}
-                </span>
-              </span>
-              {proveedorSidebarInfo.propuestasPendientes > 0 ? (
-                <span className="rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
-                  {proveedorSidebarInfo.propuestasPendientes} %
-                </span>
-              ) : (
-                <span className="rounded-full bg-[#C996FF]/20 px-2 py-0.5 text-[10px] font-bold text-[#D9B8FF]">
-                  {proveedorSidebarInfo.registrado ? "Activo" : "Unirme"}
-                </span>
-              )}
-            </button>
 
             {/* 5. Configuración Global (Exclusivo Cuentas Administradoras) */}
             {user?.isAdmin && (
@@ -705,6 +714,26 @@ function HomePage() {
               </>
             )}
 
+            {/* Acceso rápido superior al Carrito de Compras del Organizador */}
+            <button
+              type="button"
+              onClick={() => {
+                setCatalogoTabRequest("carrito");
+                setCatalogoTabSyncKey((k) => k + 1);
+                setActiveSection("catalogo-paquetes");
+                navigate("/home?section=carrito");
+              }}
+              title="Ver mi Carrito y Pedidos"
+              className="relative flex aspect-square h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#6D28D9] text-xs text-white shadow-[0_6px_16px_rgba(109,40,217,0.28)] transition hover:bg-[#5B21B6] active:scale-95 sm:h-9 sm:w-9"
+            >
+              <ShoppingCart className="h-4 w-4 stroke-[2]" />
+              {catalogoSidebarInfo.cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF4D6D] px-1 text-[9px] font-extrabold text-white ring-2 ring-white">
+                  {catalogoSidebarInfo.cartCount}
+                </span>
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => openEventManager(selectedEventoId, "settings")}
@@ -736,26 +765,43 @@ function HomePage() {
             <div className="space-y-6 text-[#1E2235]">
               {/* PESTAÑAS TIPO CARPETA CURVA + CONTENEDOR BLANCO GENERAL */}
               <div>
-                {/* Pestañas Superiores Estilo Carpeta (Activa en Blanco #FFFFFF, Inactivas en Azul Pastel #DCE5F2 / #CBD7EB / #C1CEE6) */}
+                {/* Pestañas Superiores Estilo Carpeta (Activa en Blanco #FFFFFF, Inactivas en Azul Pastel) */}
                 <div className="flex flex-nowrap items-end gap-0">
                   {[
                     {
                       id: "all",
                       label: `Mis Eventos (${eventos.length})`,
+                      mobileLabel: `Eventos (${eventos.length})`,
                       inactiveBg: "#DCE5F2",
                       zIndexBase: "z-10",
                     },
                     {
                       id: "active",
                       label: "Eventos Activos/En Curso",
+                      mobileLabel: "Activos",
                       inactiveBg: "#CBD7EB",
                       zIndexBase: "z-[9]",
                     },
                     {
                       id: "paused",
                       label: "Eventos Pausados",
+                      mobileLabel: "Pausados",
                       inactiveBg: "#C1CEE6",
                       zIndexBase: "z-[8]",
+                    },
+                    {
+                      id: "calendar",
+                      label: "Calendario",
+                      mobileLabel: "Calendario",
+                      inactiveBg: "#B6C5E0",
+                      zIndexBase: "z-[7]",
+                    },
+                    {
+                      id: "invitations",
+                      label: `Mis Invitaciones (${misInvitaciones.length})`,
+                      mobileLabel: `Invitaciones (${misInvitaciones.length})`,
+                      inactiveBg: "#ACBCD9",
+                      zIndexBase: "z-[6]",
                     },
                   ].map((tab, idx) => {
                     const isTabActive = folderTab === tab.id;
@@ -764,9 +810,15 @@ function HomePage() {
                       <button
                         key={tab.id}
                         type="button"
-                        onClick={() => setFolderTab(tab.id)}
+                        onClick={() => {
+                          setFolderTab(tab.id);
+                          if (tab.id === "invitations") {
+                            setSelectedInvitacionAlbum(null);
+                            fetchMisInvitaciones();
+                          }
+                        }}
                         style={{ backgroundColor: fillHex }}
-                        className={`group relative min-w-0 cursor-pointer rounded-t-[14px] rounded-b-none px-2.5 py-2.5 text-[10px] tracking-tight transition sm:rounded-t-[18px] sm:px-5 sm:py-3 sm:text-xs md:px-7 md:py-3.5 md:text-[13px] lg:px-8 ${
+                        className={`group relative min-w-0 flex-1 cursor-pointer rounded-t-[14px] rounded-b-none px-1.5 py-2.5 text-center text-[9.5px] tracking-tight transition sm:flex-initial sm:rounded-t-[18px] sm:px-4 sm:py-3 sm:text-[11px] md:px-5 md:py-3.5 md:text-xs xl:px-7 xl:text-[13px] ${
                           idx > 0 ? "-ml-1.5 sm:-ml-2" : ""
                         } ${
                           isTabActive
@@ -787,7 +839,12 @@ function HomePage() {
                             />
                           </svg>
                         )}
-                        <span className="block truncate">{tab.label}</span>
+                        <span className="block truncate sm:hidden">
+                          {tab.mobileLabel}
+                        </span>
+                        <span className="hidden truncate sm:block">
+                          {tab.label}
+                        </span>
                         {/* Curva cóncava derecha estilo pestaña de carpeta */}
                         <svg
                           viewBox="0 0 12 12"
@@ -812,7 +869,283 @@ function HomePage() {
                       : "rounded-tl-[16px] sm:rounded-tl-[20px]"
                   }`}
                 >
-                  {/* Barra de Búsqueda, Filtro y Botón "+ Crear Evento" (mismos colores y estilos que la imagen de referencia) */}
+                  {folderTab === "calendar" ? (
+                    <CalendarioEventos
+                      eventos={eventos}
+                      onOpenEvento={(id) => openEventManager(id, "invitation")}
+                      onCreateNew={(dateStr) => {
+                        setWizardInitialDate(
+                          typeof dateStr === "string" ? dateStr : ""
+                        );
+                        setActiveSection("wizard");
+                      }}
+                    />
+                  ) : folderTab === "invitations" ? (
+                    selectedInvitacionAlbum ? (
+                      <DetalleInvitacionRecibida
+                        invitacionInicial={selectedInvitacionAlbum}
+                        onBack={() => setSelectedInvitacionAlbum(null)}
+                        onInvitacionUpdated={fetchMisInvitaciones}
+                      />
+                    ) : (
+                      <div>
+                        {/* Filtros rápidos de estado RSVP dentro de Mis Invitaciones */}
+                        <div className="mb-4 flex flex-wrap items-center gap-2">
+                          {[
+                            {
+                              id: "all",
+                              label: `Todas (${misInvitaciones.length})`,
+                            },
+                            {
+                              id: "confirmed",
+                              label: "Asistencia Confirmada",
+                            },
+                            {
+                              id: "pending",
+                              label: "Pendientes / Por Confirmar",
+                            },
+                          ].map((subTab) => {
+                            const active = invFolderTab === subTab.id;
+                            return (
+                              <button
+                                key={subTab.id}
+                                type="button"
+                                onClick={() => setInvFolderTab(subTab.id)}
+                                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                                  active
+                                    ? "bg-[#2B7FFF] text-white shadow-[0_4px_10px_rgba(43,127,255,0.25)]"
+                                    : "bg-[#EEF2F9] text-[#55617C] hover:bg-[#DCE5F2] hover:text-[#1E2235]"
+                                }`}
+                              >
+                                {subTab.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Barra de Búsqueda, Filtro y Botón Actualizar */}
+                        <div className="flex flex-col justify-between gap-4 pb-6 lg:flex-row lg:items-center">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
+                            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                              <label className="text-xs font-bold text-[#1E2235] sm:text-[13px]">
+                                Nombre del Evento
+                              </label>
+                              <input
+                                type="text"
+                                value={invSearchKeyword}
+                                onChange={(e) =>
+                                  setInvSearchKeyword(e.target.value)
+                                }
+                                placeholder="Buscar por evento o lugar..."
+                                className="w-full rounded-lg border border-[#DCE0E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2235] placeholder:text-[#B4BAC8] outline-none transition focus:border-[#2B7FFF] focus:ring-2 focus:ring-[#2B7FFF]/15 sm:w-56"
+                              />
+                            </div>
+
+                            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                              <label className="text-xs font-bold text-[#1E2235] sm:text-[13px]">
+                                Categoría
+                              </label>
+                              <select
+                                value={invTypeFilter}
+                                onChange={(e) =>
+                                  setInvTypeFilter(e.target.value)
+                                }
+                                className="w-full rounded-lg border border-[#DCE0E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2235] outline-none transition focus:border-[#2B7FFF] focus:ring-2 focus:ring-[#2B7FFF]/15 sm:w-48"
+                              >
+                                {invitacionTypes.map((t) => (
+                                  <option key={t} value={t}>
+                                    {t}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInvSearchKeyword("");
+                                setInvTypeFilter("Todos");
+                                setInvFolderTab("all");
+                              }}
+                              className="w-fit cursor-pointer self-start rounded-lg border border-[#2B7FFF] bg-white px-5 py-2 text-xs font-semibold text-[#2B7FFF] transition hover:bg-[#2B7FFF]/8 sm:self-auto"
+                            >
+                              Ver Todas
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={fetchMisInvitaciones}
+                            className="inline-flex w-fit cursor-pointer items-center justify-center gap-1.5 self-start rounded-lg bg-[#2B7FFF] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-[0_4px_12px_rgba(43,127,255,0.28)] transition hover:bg-[#1A6FEF] lg:self-auto"
+                          >
+                            <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+                            <span>Actualizar Invitaciones</span>
+                          </button>
+                        </div>
+
+                        {/* Cuadrícula de Tarjetas de Invitaciones */}
+                        {loadingMisInvitaciones ? (
+                          <p className="py-12 text-center text-sm font-medium text-[#55617C]">
+                            Cargando tus invitaciones vinculadas a{" "}
+                            <strong>{user?.correoRegistro}</strong>...
+                          </p>
+                        ) : filteredMisInvitaciones.length === 0 ? (
+                          <div className="py-12 text-center">
+                            <h3 className="text-lg font-bold text-[#1E2235]">
+                              Aún no tienes invitaciones registradas en esta
+                              vista
+                            </h3>
+                            <p className="mx-auto mt-1 max-w-lg text-xs font-medium text-[#55617C]">
+                              Cuando alguien te envíe una invitación y confirmes
+                              tu asistencia usando tu correo{" "}
+                              <strong>{user?.correoRegistro}</strong>, aparecerá
+                              automáticamente aquí con tu pase y código QR.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-2xl bg-[#EAECF3] p-2.5 sm:gap-5 sm:rounded-3xl sm:p-5 lg:gap-6 lg:p-6 xl:grid-cols-3">
+                            {filteredMisInvitaciones.map((inv) => {
+                              const fechaStr = String(
+                                inv.fecha_evento || ""
+                              ).slice(0, 10);
+                              const coverThumb =
+                                String(inv.imagen_portada || "").trim() ||
+                                DEFAULT_INVITACION_THUMB;
+                              const puedeVerAlbum = Boolean(
+                                inv.compartir_album_invitados
+                              );
+                              const numFotos = Number(
+                                inv.total_fotos_evento || 0
+                              );
+                              const numReels = Number(
+                                inv.total_reels_evento || 0
+                              );
+                              const statusDotColor =
+                                inv.estado_rsvp === "Confirmado"
+                                  ? "bg-[#4ADE80]"
+                                  : inv.estado_rsvp === "Rechazado"
+                                  ? "bg-[#F87171]"
+                                  : "bg-[#FBBF24]";
+
+                              return (
+                                <div
+                                  key={`${inv.idevento}-${inv.idinvitado}`}
+                                  onClick={() =>
+                                    setSelectedInvitacionAlbum(inv)
+                                  }
+                                  className="group relative flex w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_10px_28px_rgba(20,24,45,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(20,24,45,0.14)] sm:rounded-[22px]"
+                                >
+                                  {/* Imagen superior del evento */}
+                                  <div className="relative h-28 w-full overflow-hidden bg-[#181B2C] sm:h-48 xl:h-52">
+                                    <img
+                                      src={coverThumb}
+                                      alt={`Invitación de ${inv.nombre}`}
+                                      loading="lazy"
+                                      onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src =
+                                          DEFAULT_INVITACION_THUMB;
+                                      }}
+                                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                    />
+                                  </div>
+
+                                  {/* Cuerpo inferior blanco estilo tarjeta de referencia */}
+                                  <div className="relative -mt-3.5 flex flex-1 flex-col justify-between rounded-t-[14px] bg-white px-2.5 pt-2.5 pb-3 text-left sm:-mt-4 sm:rounded-t-[18px] sm:px-5 sm:pt-4 sm:pb-5">
+                                    {/* Avatar circular superpuesto en el borde derecho */}
+                                    <div className="absolute -top-4 right-2.5 h-8 w-8 overflow-hidden rounded-full border-2 border-white bg-[#2D3047] shadow-md sm:-top-6 sm:right-5 sm:h-12 sm:w-12 sm:border-[3px]">
+                                      <img
+                                        src={coverThumb}
+                                        alt={inv.nombre}
+                                        onError={(e) => {
+                                          e.currentTarget.onerror = null;
+                                          e.currentTarget.src =
+                                            DEFAULT_INVITACION_THUMB;
+                                        }}
+                                        className="h-full w-full object-cover"
+                                      />
+                                    </div>
+
+                                    <div>
+                                      {/* Subtítulo superior + punto verde/ámbar/rojo de estado */}
+                                      <div className="flex items-center gap-1 pr-9 sm:gap-1.5 sm:pr-14">
+                                        <span className="truncate text-[9px] font-medium text-[#7B819A] sm:text-xs">
+                                          {inv.tipo_evento || "Evento"} •{" "}
+                                          {inv.estado_rsvp === "Confirmado"
+                                            ? `Confirmado (${inv.pases})`
+                                            : inv.estado_rsvp === "Rechazado"
+                                            ? "No asistiré"
+                                            : "Pendiente"}
+                                        </span>
+                                        <span
+                                          className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2 ${statusDotColor}`}
+                                        />
+                                      </div>
+
+                                      {/* Título principal en negro/carbón oscuro */}
+                                      <h3 className="mt-1 truncate pr-1 text-[12px] font-extrabold tracking-tight text-[#1E2029] sm:mt-1.5 sm:pr-2 sm:text-[17px]">
+                                        {inv.nombre}
+                                      </h3>
+                                    </div>
+
+                                    {/* Fila inferior de 2 columnas con etiquetas grises y valores en negrita */}
+                                    <div className="mt-2 grid grid-cols-2 gap-1.5 pt-0.5 sm:mt-4 sm:gap-3 sm:pt-1">
+                                      <div className="min-w-0">
+                                        <span className="block truncate text-[8px] font-medium text-[#8C92A8] sm:text-[11px]">
+                                          Fecha del Evento
+                                        </span>
+                                        <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1E2029] sm:text-[15px]">
+                                          {fechaStr || "Por definir"}
+                                        </span>
+                                      </div>
+                                      <div className="min-w-0">
+                                        <span className="block truncate text-[8px] font-medium text-[#8C92A8] sm:text-[11px]">
+                                          Hora / Pase QR
+                                        </span>
+                                        <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1E2029] sm:text-[15px]">
+                                          {inv.hora_evento || "20:00"} hrs ↗
+                                        </span>
+                                      </div>
+                                    </div>
+
+                                    {puedeVerAlbum && (
+                                      <div className="mt-2 border-t border-[#ECEFF6] pt-2 sm:mt-3.5 sm:pt-3">
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedInvitacionAlbum(inv);
+                                          }}
+                                          className="flex w-full cursor-pointer flex-wrap items-center justify-center gap-1 rounded-lg bg-[#1E2029] px-2 py-1.5 text-center text-[9px] font-extrabold text-white shadow-sm transition hover:bg-[#2D3047] sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-2 sm:text-[11px]"
+                                          title="El anfitrión compartió las fotos y reels de este evento contigo"
+                                        >
+                                          <Camera className="h-3 w-3 shrink-0 text-[#4ADE80] sm:h-3.5 sm:w-3.5" />
+                                          <span className="truncate">
+                                            Ver Fotos y Reels
+                                          </span>
+                                          {(numFotos > 0 || numReels > 0) && (
+                                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/15 px-1 py-0.5 text-[8px] text-[#4ADE80] sm:px-1.5 sm:text-[9px]">
+                                              <span>{numFotos}</span>
+                                              <Camera className="h-2.5 w-2.5 shrink-0" />
+                                              <span>·</span>
+                                              <span>{numReels}</span>
+                                              <Film className="h-2.5 w-2.5 shrink-0" />
+                                            </span>
+                                          )}
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  ) : (
+                    <>
+                      {/* Barra de Búsqueda, Filtro y Botón "+ Crear Evento" (mismos colores y estilos que la imagen de referencia) */}
                   <div className="flex flex-col justify-between gap-4 pb-6 lg:flex-row lg:items-center">
                     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
                       <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
@@ -1021,311 +1354,10 @@ function HomePage() {
                       })}
                     </div>
                   )}
+                    </>
+                  )}
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* =================================================================
-              SECCIÓN 1.B: MIS INVITACIONES (INVITACIONES RECIBIDAS / CONFIRMADAS CON EL CORREO DEL USUARIO)
-             ================================================================= */}
-          {activeSection === "mis-invitaciones" && (
-            <div className="space-y-6 text-[#1E2235]">
-              {selectedInvitacionAlbum ? (
-                <DetalleInvitacionRecibida
-                  invitacionInicial={selectedInvitacionAlbum}
-                  onBack={() => setSelectedInvitacionAlbum(null)}
-                  onInvitacionUpdated={fetchMisInvitaciones}
-                />
-              ) : (
-                <div>
-                  {/* Pestañas Superiores Estilo Carpeta Curva (Activa en Blanco #FFFFFF, Inactivas en Azul Pastel #DCE5F2 / #CBD7EB / #C1CEE6) */}
-                  <div className="flex flex-nowrap items-end gap-0">
-                    {[
-                      {
-                        id: "all",
-                        label: `Mis Invitaciones (${misInvitaciones.length})`,
-                        inactiveBg: "#DCE5F2",
-                        zIndexBase: "z-10",
-                      },
-                      {
-                        id: "confirmed",
-                        label: "Asistencia Confirmada",
-                        inactiveBg: "#CBD7EB",
-                        zIndexBase: "z-[9]",
-                      },
-                      {
-                        id: "pending",
-                        label: "Pendientes / Por Confirmar",
-                        inactiveBg: "#C1CEE6",
-                        zIndexBase: "z-[8]",
-                      },
-                    ].map((tab, idx) => {
-                      const isTabActive = invFolderTab === tab.id;
-                      const fillHex = isTabActive ? "#FFFFFF" : tab.inactiveBg;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setInvFolderTab(tab.id)}
-                          style={{ backgroundColor: fillHex }}
-                          className={`group relative min-w-0 cursor-pointer rounded-t-[14px] rounded-b-none px-2 py-2.5 text-[9.5px] tracking-tight transition sm:rounded-t-[18px] sm:px-5 sm:py-3 sm:text-xs md:px-7 md:py-3.5 md:text-[13px] lg:px-8 ${
-                            idx > 0 ? "-ml-1.5 sm:-ml-2" : ""
-                          } ${
-                            isTabActive
-                              ? "z-20 -mb-px font-extrabold text-[#1E2235] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
-                              : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1E2235]`
-                          }`}
-                        >
-                          {/* Curva cóncava izquierda estilo pestaña de carpeta */}
-                          {idx > 0 && (
-                            <svg
-                              viewBox="0 0 12 12"
-                              className="pointer-events-none absolute bottom-0 -left-2.5 h-2.5 w-2.5 sm:-left-3 sm:h-3 sm:w-3"
-                              fill="none"
-                            >
-                              <path
-                                d="M12 0C12 6.62742 6.62742 12 0 12H12V0Z"
-                                fill={fillHex}
-                              />
-                            </svg>
-                          )}
-                          <span className="block truncate">{tab.label}</span>
-                          {/* Curva cóncava derecha estilo pestaña de carpeta */}
-                          <svg
-                            viewBox="0 0 12 12"
-                            className="pointer-events-none absolute -right-2.5 bottom-0 h-2.5 w-2.5 sm:-right-3 sm:h-3 sm:w-3"
-                            fill="none"
-                          >
-                            <path
-                              d="M0 0C0 6.62742 5.37258 12 12 12H0V0Z"
-                              fill={fillHex}
-                            />
-                          </svg>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Contenedor General Blanco de "Mis Invitaciones" */}
-                  <div
-                    className={`rounded-b-[20px] rounded-tr-[20px] bg-white p-3 text-[#1E2235] shadow-[0_10px_30px_rgba(30,42,70,0.04)] sm:p-7 lg:p-8 ${
-                      invFolderTab === "all"
-                        ? "rounded-tl-none"
-                        : "rounded-tl-[16px] sm:rounded-tl-[20px]"
-                    }`}
-                  >
-                    {/* Barra de Búsqueda, Filtro y Botón Actualizar */}
-                    <div className="flex flex-col justify-between gap-4 pb-6 lg:flex-row lg:items-center">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
-                        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                          <label className="text-xs font-bold text-[#1E2235] sm:text-[13px]">
-                            Nombre del Evento
-                          </label>
-                          <input
-                            type="text"
-                            value={invSearchKeyword}
-                            onChange={(e) => setInvSearchKeyword(e.target.value)}
-                            placeholder="Buscar por evento o lugar..."
-                            className="w-full rounded-lg border border-[#DCE0E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2235] placeholder:text-[#B4BAC8] outline-none transition focus:border-[#2B7FFF] focus:ring-2 focus:ring-[#2B7FFF]/15 sm:w-56"
-                          />
-                        </div>
-
-                        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                          <label className="text-xs font-bold text-[#1E2235] sm:text-[13px]">
-                            Categoría
-                          </label>
-                          <select
-                            value={invTypeFilter}
-                            onChange={(e) => setInvTypeFilter(e.target.value)}
-                            className="w-full rounded-lg border border-[#DCE0E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2235] outline-none transition focus:border-[#2B7FFF] focus:ring-2 focus:ring-[#2B7FFF]/15 sm:w-48"
-                          >
-                            {invitacionTypes.map((t) => (
-                              <option key={t} value={t}>
-                                {t}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setInvSearchKeyword("");
-                            setInvTypeFilter("Todos");
-                            setInvFolderTab("all");
-                          }}
-                          className="w-fit cursor-pointer self-start rounded-lg border border-[#2B7FFF] bg-white px-5 py-2 text-xs font-semibold text-[#2B7FFF] transition hover:bg-[#2B7FFF]/8 sm:self-auto"
-                        >
-                          Ver Todas
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={fetchMisInvitaciones}
-                        className="inline-flex w-fit cursor-pointer items-center justify-center gap-1.5 self-start rounded-lg bg-[#2B7FFF] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-[0_4px_12px_rgba(43,127,255,0.28)] transition hover:bg-[#1A6FEF] lg:self-auto"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5 shrink-0" />
-                        <span>Actualizar Invitaciones</span>
-                      </button>
-                    </div>
-
-                    {/* Cuadrícula de Tarjetas de Invitaciones */}
-                    {loadingMisInvitaciones ? (
-                      <p className="py-12 text-center text-sm font-medium text-[#55617C]">
-                        Cargando tus invitaciones vinculadas a{" "}
-                        <strong>{user?.correoRegistro}</strong>...
-                      </p>
-                    ) : filteredMisInvitaciones.length === 0 ? (
-                      <div className="py-12 text-center">
-                        <h3 className="text-lg font-bold text-[#1E2235]">
-                          Aún no tienes invitaciones registradas en esta vista
-                        </h3>
-                        <p className="mx-auto mt-1 max-w-lg text-xs font-medium text-[#55617C]">
-                          Cuando alguien te envíe una invitación y confirmes tu
-                          asistencia usando tu correo{" "}
-                          <strong>{user?.correoRegistro}</strong>, aparecerá
-                          automáticamente aquí con tu pase y código QR.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-2xl bg-[#EAECF3] p-2.5 sm:gap-5 sm:rounded-3xl sm:p-5 lg:gap-6 lg:p-6 xl:grid-cols-3">
-                        {filteredMisInvitaciones.map((inv) => {
-                          const fechaStr = String(inv.fecha_evento || "").slice(
-                            0,
-                            10
-                          );
-                          const coverThumb =
-                            String(inv.imagen_portada || "").trim() ||
-                            DEFAULT_INVITACION_THUMB;
-                          const puedeVerAlbum = Boolean(
-                            inv.compartir_album_invitados
-                          );
-                          const numFotos = Number(inv.total_fotos_evento || 0);
-                          const numReels = Number(inv.total_reels_evento || 0);
-                          const statusDotColor =
-                            inv.estado_rsvp === "Confirmado"
-                              ? "bg-[#4ADE80]"
-                              : inv.estado_rsvp === "Rechazado"
-                              ? "bg-[#F87171]"
-                              : "bg-[#FBBF24]";
-
-                          return (
-                            <div
-                              key={`${inv.idevento}-${inv.idinvitado}`}
-                              onClick={() => setSelectedInvitacionAlbum(inv)}
-                              className="group relative flex w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_10px_28px_rgba(20,24,45,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(20,24,45,0.14)] sm:rounded-[22px]"
-                            >
-                              {/* Imagen superior del evento */}
-                              <div className="relative h-28 w-full overflow-hidden bg-[#181B2C] sm:h-48 xl:h-52">
-                                <img
-                                  src={coverThumb}
-                                  alt={`Invitación de ${inv.nombre}`}
-                                  loading="lazy"
-                                  onError={(e) => {
-                                    e.currentTarget.onerror = null;
-                                    e.currentTarget.src =
-                                      DEFAULT_INVITACION_THUMB;
-                                  }}
-                                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                />
-                              </div>
-
-                              {/* Cuerpo inferior blanco estilo tarjeta de referencia */}
-                              <div className="relative -mt-3.5 flex flex-1 flex-col justify-between rounded-t-[14px] bg-white px-2.5 pt-2.5 pb-3 text-left sm:-mt-4 sm:rounded-t-[18px] sm:px-5 sm:pt-4 sm:pb-5">
-                                {/* Avatar circular superpuesto en el borde derecho */}
-                                <div className="absolute -top-4 right-2.5 h-8 w-8 overflow-hidden rounded-full border-2 border-white bg-[#2D3047] shadow-md sm:-top-6 sm:right-5 sm:h-12 sm:w-12 sm:border-[3px]">
-                                  <img
-                                    src={coverThumb}
-                                    alt={inv.nombre}
-                                    onError={(e) => {
-                                      e.currentTarget.onerror = null;
-                                      e.currentTarget.src =
-                                        DEFAULT_INVITACION_THUMB;
-                                    }}
-                                    className="h-full w-full object-cover"
-                                  />
-                                </div>
-
-                                <div>
-                                  {/* Subtítulo superior + punto verde/ámbar/rojo de estado */}
-                                  <div className="flex items-center gap-1 pr-9 sm:gap-1.5 sm:pr-14">
-                                    <span className="truncate text-[9px] font-medium text-[#7B819A] sm:text-xs">
-                                      {inv.tipo_evento || "Evento"} •{" "}
-                                      {inv.estado_rsvp === "Confirmado"
-                                        ? `Confirmado (${inv.pases})`
-                                        : inv.estado_rsvp === "Rechazado"
-                                        ? "No asistiré"
-                                        : "Pendiente"}
-                                    </span>
-                                    <span
-                                      className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2 ${statusDotColor}`}
-                                    />
-                                  </div>
-
-                                  {/* Título principal en negro/carbón oscuro */}
-                                  <h3 className="mt-1 truncate pr-1 text-[12px] font-extrabold tracking-tight text-[#1E2029] sm:mt-1.5 sm:pr-2 sm:text-[17px]">
-                                    {inv.nombre}
-                                  </h3>
-                                </div>
-
-                                {/* Fila inferior de 2 columnas con etiquetas grises y valores en negrita */}
-                                <div className="mt-2 grid grid-cols-2 gap-1.5 pt-0.5 sm:mt-4 sm:gap-3 sm:pt-1">
-                                  <div className="min-w-0">
-                                    <span className="block truncate text-[8px] font-medium text-[#8C92A8] sm:text-[11px]">
-                                      Fecha del Evento
-                                    </span>
-                                    <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1E2029] sm:text-[15px]">
-                                      {fechaStr || "Por definir"}
-                                    </span>
-                                  </div>
-                                  <div className="min-w-0">
-                                    <span className="block truncate text-[8px] font-medium text-[#8C92A8] sm:text-[11px]">
-                                      Hora / Pase QR
-                                    </span>
-                                    <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1E2029] sm:text-[15px]">
-                                      {inv.hora_evento || "20:00"} hrs ↗
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {puedeVerAlbum && (
-                                  <div className="mt-2 border-t border-[#ECEFF6] pt-2 sm:mt-3.5 sm:pt-3">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setSelectedInvitacionAlbum(inv);
-                                      }}
-                                      className="flex w-full cursor-pointer flex-wrap items-center justify-center gap-1 rounded-lg bg-[#1E2029] px-2 py-1.5 text-center text-[9px] font-extrabold text-white shadow-sm transition hover:bg-[#2D3047] sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-2 sm:text-[11px]"
-                                      title="El anfitrión compartió las fotos y reels de este evento contigo"
-                                    >
-                                      <Camera className="h-3 w-3 shrink-0 text-[#4ADE80] sm:h-3.5 sm:w-3.5" />
-                                      <span className="truncate">
-                                        Ver Fotos y Reels
-                                      </span>
-                                      {(numFotos > 0 || numReels > 0) && (
-                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/15 px-1 py-0.5 text-[8px] text-[#4ADE80] sm:px-1.5 sm:text-[9px]">
-                                          <span>{numFotos}</span>
-                                          <Camera className="h-2.5 w-2.5 shrink-0" />
-                                          <span>·</span>
-                                          <span>{numReels}</span>
-                                          <Film className="h-2.5 w-2.5 shrink-0" />
-                                        </span>
-                                      )}
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
@@ -1345,23 +1377,7 @@ function HomePage() {
           )}
 
           {/* =================================================================
-              SECCIÓN 3: CALENDARIO COMPLETO DE EVENTOS
-             ================================================================= */}
-          {activeSection === "calendario" && (
-            <CalendarioEventos
-              eventos={eventos}
-              onOpenEvento={(id) => openEventManager(id, "invitation")}
-              onCreateNew={(dateStr) => {
-                setWizardInitialDate(
-                  typeof dateStr === "string" ? dateStr : ""
-                );
-                setActiveSection("wizard");
-              }}
-            />
-          )}
-
-          {/* =================================================================
-              SECCIÓN 4: GESTOR DEL EVENTO ACTIVO (/events/[id]/[tab])
+              SECCIÓN 3: GESTOR DEL EVENTO ACTIVO (/events/[id]/[tab])
              ================================================================= */}
           {activeSection === "gestor" && (
             <GestorEvento
@@ -1382,38 +1398,56 @@ function HomePage() {
                 setEventoToDelete(ev);
               }}
               onGoToWizard={() => setActiveSection("wizard")}
+              mostrarAccesoPaquetes={
+                catalogoSidebarInfo.mostrarEnMenu || Boolean(user?.isAdmin)
+              }
+              onOpenCatalogoPaquetes={() => {
+                setCatalogoTabRequest("menu");
+                setCatalogoTabSyncKey((k) => k + 1);
+                setActiveSection("catalogo-paquetes");
+                navigate("/home?section=paquetes");
+              }}
               memoriesShortcutAction={memoriesShortcutAction}
               onConsumeMemoriesShortcut={() => setMemoriesShortcutAction(null)}
             />
           )}
 
           {/* =================================================================
-              SECCIÓN 4.5: VITRINA INTELIGENTE DE PAQUETES Y SERVICIOS PARA FIESTAS
+              SECCIÓN 4.5: TODO PARA TU EVENTO + CARRITO Y PEDIDOS DEL ORGANIZADOR
              ================================================================= */}
           {activeSection === "catalogo-paquetes" && (
             <CatalogoPaquetesEvento
               eventos={eventos}
               selectedEventoId={selectedEventoId}
+              user={user}
+              initialTab={catalogoTabRequest}
+              tabSyncKey={catalogoTabSyncKey}
+              onCountsChange={({
+                cartCount,
+                activeOrdersCount,
+                totalPackages,
+              }) => {
+                setCatalogoSidebarInfo((prev) => ({
+                  ...prev,
+                  cartCount,
+                  activeOrdersCount,
+                  totalPaquetes: totalPackages,
+                }));
+              }}
             />
           )}
 
           {/* =================================================================
-              SECCIÓN 5: PANEL PROPIO DEL PROVEEDOR (MI NEGOCIO Y PAQUETES)
+              SECCIÓN 4.8: CENTRAL DE PEDIDOS DE ORGANIZADORES Y PROVEEDORES (SOLO ADMINS)
              ================================================================= */}
-          {activeSection === "proveedor" && (
-            <PanelMiProveedor
-              onDataChanged={(data) =>
-                setProveedorSidebarInfo({
-                  registrado: Boolean(data?.registrado),
-                  propuestasPendientes:
-                    Number(data?.metricas?.propuestasPendientes) || 0,
-                })
-              }
+          {activeSection === "admin-pedidos" && user?.isAdmin && (
+            <PanelAdminPedidosEventos
+              onPendingCountChange={(cnt) => setAdminPedidosPendientes(cnt)}
             />
           )}
 
           {/* =================================================================
-              SECCIÓN 6: CONFIGURACIÓN GLOBAL DE PLATAFORMA (SOLO ADMINS)
+              SECCIÓN 5: CONFIGURACIÓN GLOBAL DE PLATAFORMA (SOLO ADMINS)
              ================================================================= */}
           {activeSection === "admin" && user?.isAdmin && <PanelAdminGlobal />}
         </main>
