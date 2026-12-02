@@ -266,7 +266,7 @@ export default function ProveedoresRegistroPage() {
 
         {/* PANEL IZQUIERDO (SIDEBAR) DEL DASHBOARD DE PROVEEDORES */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col justify-between overflow-hidden bg-[#2D3047] text-white shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:max-w-none lg:translate-x-0 ${
+          className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col justify-between overflow-hidden bg-[#17162E] text-white shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:max-w-none lg:translate-x-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -440,7 +440,7 @@ export default function ProveedoresRegistroPage() {
           </div>
 
           {/* Pie fijo del Sidebar: Botón Cerrar Sesión */}
-          <div className="shrink-0 border-t border-white/10 bg-[#2D3047] p-4">
+          <div className="shrink-0 border-t border-white/10 bg-[#17162E] p-4">
             <button
               type="button"
               onClick={handleCerrarSesionProveedor}

@@ -483,13 +483,13 @@ export default function AdminProveedoresModulo({ onNotify }) {
   return (
     <div className="min-w-0 max-w-full rounded-3xl border border-[#6C7EE1]/35 bg-white p-3.5 shadow-xs sm:p-6">
       {/* Cabecera Módulo 5 */}
-      <div className="mb-4 flex flex-col justify-between gap-3 border-b border-[#E6E9F4] pb-4 lg:flex-row lg:items-center">
+      <div className="mb-4 flex flex-col justify-between gap-3 border-b border-[#E6E9F4] pb-4 xl:flex-row xl:items-center">
         <div className="min-w-0">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#5C4EE5]">
             MÓDULO 5 • MARKETPLACE ADMINISTRADO, COMISIONES (%), COMBOS Y LIQUIDACIONES
           </span>
-          <h3 className="mt-0.5 flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-[#2D3047] sm:text-xl lg:text-2xl">
-            <Store className="h-5 w-5 shrink-0 text-[#5C4EE5]" />
+          <h3 className="mt-0.5 flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#2D3047] sm:items-center sm:text-xl lg:text-2xl">
+            <Store className="mt-0.5 h-5 w-5 shrink-0 text-[#5C4EE5] sm:mt-0" />
             <span>Proveedores, Combos Oficiales y Control de Ventas</span>
           </h3>
           <p className="mt-0.5 text-xs text-[#8E94A9]">
@@ -507,7 +507,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                 "✓ Link de registro para proveedores copiado al portapapeles."
               );
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#5C4EE5]/40 bg-[#F5F7FF] px-3.5 py-2 text-xs font-extrabold text-[#5C4EE5] transition hover:bg-[#ECEFFA]"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#5C4EE5]/40 bg-[#F5F7FF] px-3.5 py-2 text-xs font-extrabold text-[#5C4EE5] transition hover:bg-[#ECEFFA] sm:flex-initial"
           >
             <Copy className="h-3.5 w-3.5 shrink-0" />
             <span>Copiar Link /proveedores</span>
@@ -517,7 +517,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             href="/proveedores"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0F0] bg-white px-3 py-2 text-xs font-bold text-[#2D3047] transition hover:bg-[#F7F8FC]"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#DCE0F0] bg-white px-3 py-2 text-xs font-bold text-[#2D3047] transition hover:bg-[#F7F8FC] sm:flex-initial"
           >
             <ExternalLink className="h-3.5 w-3.5 shrink-0" />
             <span>Ver /proveedores</span>
@@ -527,7 +527,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             type="button"
             disabled={refreshing}
             onClick={() => fetchProveedores(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#2D3047] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#1E2135] disabled:opacity-50"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#2D3047] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#1E2135] disabled:opacity-50 sm:flex-initial"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`}
@@ -538,9 +538,9 @@ export default function AdminProveedoresModulo({ onNotify }) {
       </div>
 
       {/* PANEL DE CONTROL DE LA VITRINA PÚBLICA */}
-      <div className="mb-5 rounded-2xl border border-[#DCE0F0] bg-[#F7F8FC] p-4">
-        <div className="grid grid-cols-1 items-end gap-3.5 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+      <div className="mb-5 rounded-2xl border border-[#DCE0F0] bg-[#F7F8FC] p-3.5 sm:p-4">
+        <div className="grid grid-cols-1 items-end gap-3.5 md:grid-cols-2 xl:grid-cols-12">
+          <div className="md:col-span-2 xl:col-span-5">
             <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#2D3047]">
               Visibilidad de «Paquetes Fiesta» para Organizadores
             </span>
@@ -555,13 +555,13 @@ export default function AdminProveedoresModulo({ onNotify }) {
                 }));
                 handleGuardarConfigVitrina(nextVal);
               }}
-              className={`mt-1.5 inline-flex w-full cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-extrabold transition ${
+              className={`mt-1.5 inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-extrabold transition ${
                 configVitrina.catalogoProveedoresVisible
                   ? "border-emerald-400 bg-emerald-50 text-emerald-800"
                   : "border-amber-300 bg-amber-50 text-amber-900"
               }`}
             >
-              <span className="inline-flex items-center gap-2">
+              <span className="inline-flex min-w-0 items-center gap-2">
                 {configVitrina.catalogoProveedoresVisible ? (
                   <>
                     <Eye className="h-4 w-4 shrink-0 text-[#059669]" />
@@ -574,7 +574,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                   </>
                 )}
               </span>
-              <span className="rounded-md bg-white px-2 py-0.5 text-[10px] shadow-2xs">
+              <span className="shrink-0 rounded-md bg-white px-2 py-0.5 text-[10px] shadow-2xs">
                 {configVitrina.catalogoProveedoresVisible
                   ? "Apagar"
                   : "Encender"}
@@ -582,7 +582,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             </button>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="md:col-span-1 xl:col-span-5">
             <label className="mb-1 block text-xs font-bold text-[#2D3047]">
               Tu WhatsApp Oficial de Ventas Recuérdalo (para recibir folios de clientes)
             </label>
@@ -600,7 +600,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             />
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="md:col-span-1 xl:col-span-2">
             <button
               type="button"
               disabled={savingVitrina}
@@ -615,8 +615,8 @@ export default function AdminProveedoresModulo({ onNotify }) {
       </div>
 
       {/* Tarjetas de métricas globales + financieras Fase 3 */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-7">
-        <div className="rounded-2xl border border-[#E6E9F4] bg-[#F7F8FC] p-3">
+      <div className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
+        <div className="min-w-0 rounded-2xl border border-[#E6E9F4] bg-[#F7F8FC] p-3">
           <span className="text-[10px] font-extrabold uppercase text-[#6E748A]">
             Proveedores
           </span>
@@ -624,7 +624,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             {resumen.totalProveedores}
           </p>
         </div>
-        <div className="rounded-2xl border border-amber-300/60 bg-amber-50/60 p-3">
+        <div className="min-w-0 rounded-2xl border border-amber-300/60 bg-amber-50/60 p-3">
           <span className="text-[10px] font-extrabold uppercase text-amber-800">
             Por Revisar
           </span>
@@ -632,7 +632,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             {resumen.paquetesPorRevisar}
           </p>
         </div>
-        <div className="rounded-2xl border border-emerald-300/60 bg-emerald-50/60 p-3">
+        <div className="min-w-0 rounded-2xl border border-emerald-300/60 bg-emerald-50/60 p-3">
           <span className="text-[10px] font-extrabold uppercase text-emerald-800">
             Paq. Activos
           </span>
@@ -640,7 +640,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             {resumen.paquetesAcordados}
           </p>
         </div>
-        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-3">
+        <div className="min-w-0 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-3">
           <span className="text-[10px] font-extrabold uppercase text-indigo-800">
             Solicitudes Nuevas
           </span>
@@ -648,7 +648,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             {resumen.solicitudesNuevas}
           </p>
         </div>
-        <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-3">
+        <div className="min-w-0 rounded-2xl border border-teal-200 bg-teal-50/60 p-3">
           <span className="text-[10px] font-extrabold uppercase text-teal-800">
             Cobrado Clientes
           </span>
@@ -656,7 +656,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             {formatMXN(resumen.totalCobradoClientes)}
           </p>
         </div>
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-3">
+        <div className="min-w-0 rounded-2xl border border-rose-200 bg-rose-50/60 p-3">
           <span className="text-[10px] font-extrabold uppercase text-rose-800">
             Por Pagar Prov.
           </span>
@@ -664,7 +664,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             {formatMXN(resumen.pendienteLiquidarProveedores)}
           </p>
         </div>
-        <div className="col-span-2 rounded-2xl border border-[#5C4EE5]/30 bg-[#F5F7FF] p-3 sm:col-span-2 xl:col-span-1">
+        <div className="min-w-0 rounded-2xl border border-[#5C4EE5]/30 bg-[#F5F7FF] p-3 min-[380px]:col-span-2 sm:col-span-3 lg:col-span-2 2xl:col-span-1">
           <span className="text-[10px] font-extrabold uppercase text-[#5C4EE5]">
             Tu Ganancia
           </span>
@@ -675,11 +675,11 @@ export default function AdminProveedoresModulo({ onNotify }) {
       </div>
 
       {/* Selector de 3 Sub-pestañas */}
-      <div className="mt-5 flex flex-wrap gap-2 border-b border-[#E6E9F4] pb-3">
+      <div className="mt-5 flex flex-col gap-2 border-b border-[#E6E9F4] pb-3 sm:flex-row sm:flex-wrap">
         <button
           type="button"
           onClick={() => setSubVista("proveedores")}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
+          className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:w-auto sm:justify-start ${
             subVista === "proveedores"
               ? "bg-[#2D3047] text-white shadow-xs"
               : "bg-[#F7F8FC] text-[#5B617A] hover:bg-[#ECEFFA]"
@@ -692,7 +692,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
         <button
           type="button"
           onClick={() => setSubVista("combos")}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
+          className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:w-auto sm:justify-start ${
             subVista === "combos"
               ? "bg-amber-500 text-[#17162E] shadow-xs"
               : "bg-[#F7F8FC] text-[#5B617A] hover:bg-[#ECEFFA]"
@@ -705,7 +705,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
         <button
           type="button"
           onClick={() => setSubVista("solicitudes")}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
+          className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:w-auto sm:justify-start ${
             subVista === "solicitudes"
               ? "bg-[#5C4EE5] text-white shadow-xs"
               : "bg-[#F7F8FC] text-[#5B617A] hover:bg-[#ECEFFA]"
@@ -821,9 +821,12 @@ export default function AdminProveedoresModulo({ onNotify }) {
                             </span>
                           </div>
 
-                          <p className="mt-1 text-[11px] text-[#5B617A]">
-                            Cuenta: <strong>{prov.correoregistro}</strong> •
-                            WhatsApp:{" "}
+                          <p className="mt-1 break-words text-[11px] text-[#5B617A]">
+                            Cuenta:{" "}
+                            <strong className="break-all">
+                              {prov.correoregistro}
+                            </strong>{" "}
+                            • WhatsApp:{" "}
                             <strong>{prov.telefono_whatsapp || "—"}</strong> •
                             Cobertura:{" "}
                             <strong>
@@ -853,7 +856,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                               `Hola ${prov.nombre_comercial}, te escribimos del equipo de administración de Recuerdalo.com.mx respecto a tus paquetes registrados como proveedor.`
                             )
                           }
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#059669] px-3 py-2 text-[11px] font-bold text-white transition hover:bg-[#047857]"
+                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl bg-[#059669] px-3 py-2 text-[11px] font-bold text-white transition hover:bg-[#047857] sm:flex-initial"
                         >
                           <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                           <span>WhatsApp</span>
@@ -866,7 +869,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                             onClick={() =>
                               handleCambiarEstatusProveedor(prov, "Aprobado")
                             }
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-2 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-100"
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-2 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-100 sm:flex-initial"
                           >
                             <Check className="h-3.5 w-3.5 shrink-0" />
                             <span>Aprobar Perfil</span>
@@ -880,7 +883,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                               isOpen ? null : prov.idproveedor
                             )
                           }
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#DCE0F0] bg-white px-3.5 py-2 text-xs font-extrabold text-[#2D3047] transition hover:bg-[#ECEFFA]"
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#DCE0F0] bg-white px-3.5 py-2 text-xs font-extrabold text-[#2D3047] transition hover:bg-[#ECEFFA] sm:w-auto"
                         >
                           <Package className="h-3.5 w-3.5 shrink-0 text-[#5C4EE5]" />
                           <span>
@@ -981,13 +984,15 @@ export default function AdminProveedoresModulo({ onNotify }) {
                                   <strong className="text-[#1E2235]">
                                     {r.nombre_empresa || "Sin registrar"}
                                   </strong>
-                                  <p className="mt-0.5 text-[#5B617A]">
+                                  <p className="mt-0.5 break-words text-[#5B617A]">
                                     Contacto:{" "}
                                     <strong>{r.nombre_contacto || "—"}</strong>{" "}
                                     • Tel:{" "}
                                     <strong>{r.numero_contacto || "—"}</strong>{" "}
                                     • Correo:{" "}
-                                    <strong>{r.correo_contacto || "—"}</strong>
+                                    <strong className="break-all">
+                                      {r.correo_contacto || "—"}
+                                    </strong>
                                   </p>
                                 </div>
                               ))}
@@ -1132,7 +1137,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                                       </div>
                                     </div>
 
-                                    <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-xl bg-[#F5F7FF] p-2.5 text-center">
+                                    <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-xl bg-[#F5F7FF] p-2.5 text-center min-[420px]:grid-cols-3">
                                       <div>
                                         <span className="block text-[10px] font-semibold text-[#6E748A]">
                                           Precio Cliente
@@ -1297,7 +1302,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                       </p>
                     )}
 
-                    <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-[#F7F8FC] p-2.5 text-center">
+                    <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-[#F7F8FC] p-2.5 text-center min-[420px]:grid-cols-3">
                       <div>
                         <span className="block text-[10px] text-[#6E748A]">
                           Precio Público
@@ -1397,10 +1402,10 @@ export default function AdminProveedoresModulo({ onNotify }) {
                           {sol.proveedor_correo ? ` (${sol.proveedor_correo})` : ""}
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-[#5B617A]">
+                      <p className="mt-1 break-words text-[11px] text-[#5B617A]">
                         Cliente:{" "}
                         <strong>{sol.nombre_contacto || "Organizador"}</strong>{" "}
-                        ({sol.correo_organizador}) • Tel Cliente:{" "}
+                        (<span className="break-all">{sol.correo_organizador}</span>) • Tel Cliente:{" "}
                         <strong>{sol.telefono_organizador}</strong> • Evento:{" "}
                         <strong>{sol.evento_nombre || "Por definir"}</strong> (
                         {sol.fecha_evento || "Sin fecha"} •{" "}
@@ -1451,7 +1456,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                   </div>
 
                   {/* Resumen pactado de la operación */}
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-white p-2.5 text-center">
+                  <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-white p-2.5 text-center min-[420px]:grid-cols-3">
                     <div>
                       <span className="block text-[10px] text-[#6E748A]">
                         Precio Cliente
@@ -1479,8 +1484,8 @@ export default function AdminProveedoresModulo({ onNotify }) {
                   </div>
 
                   {/* Controles Fase 3: Estatus Venta + Cobro Cliente + Liquidación Proveedor */}
-                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
-                    <div className="lg:col-span-3">
+                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-12">
+                    <div className="xl:col-span-3">
                       <label className="mb-1 block text-[10px] font-bold text-[#6E748A]">
                         Estatus de la Operación
                       </label>
@@ -1504,7 +1509,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                       </select>
                     </div>
 
-                    <div className="lg:col-span-3">
+                    <div className="xl:col-span-3">
                       <label className="mb-1 block text-[10px] font-bold text-[#6E748A]">
                         Cobro al Cliente ($ MXN)
                       </label>
@@ -1546,7 +1551,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                       </div>
                     </div>
 
-                    <div className="lg:col-span-4">
+                    <div className="xl:col-span-4">
                       <label className="mb-1 block text-[10px] font-bold text-[#6E748A]">
                         Liquidación al Proveedor ($ MXN)
                       </label>
@@ -1590,7 +1595,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                       </div>
                     </div>
 
-                    <div className="flex items-end lg:col-span-2">
+                    <div className="flex items-end xl:col-span-2">
                       <button
                         type="button"
                         disabled={savingSolicitudId === sol.idsolicitud}
@@ -1602,7 +1607,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                       </button>
                     </div>
 
-                    <div className="sm:col-span-1 lg:col-span-5">
+                    <div className="sm:col-span-1 xl:col-span-5">
                       <input
                         type="text"
                         value={draft.referencia_pago_proveedor}
@@ -1620,7 +1625,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                       />
                     </div>
 
-                    <div className="sm:col-span-1 lg:col-span-7">
+                    <div className="sm:col-span-1 xl:col-span-7">
                       <input
                         type="text"
                         value={draft.notas_seguimiento_admin}

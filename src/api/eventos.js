@@ -116,6 +116,12 @@ export const getPlatformConfigAdminRequest = () =>
 export const updatePlatformConfigAdminRequest = (payload = {}) =>
   instanceAxios.put("/admin/config", payload);
 
+export const upsertCuentaAdminRequest = (payload = {}) =>
+  instanceAxios.post("/admin/cuentas-admin", payload);
+
+export const deleteCuentaAdminRequest = (correo) =>
+  instanceAxios.delete("/admin/cuentas-admin", { data: { correo } });
+
 export const listarPlantillasPlatformAdminRequest = (payload = {}) =>
   instanceAxios.post("/admin/whatsapp-plantillas", payload);
 

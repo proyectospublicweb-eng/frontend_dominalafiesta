@@ -332,11 +332,11 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
       {/* CABECERA EXCLUSIVA ADMINISTRADOR */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 bg-[#EEF0FF] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+          <span className="inline-flex flex-wrap items-center gap-1.5 bg-[#EEF0FF] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF] sm:px-3">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
             <span>Panel Exclusivo SuperAdmin • Recuerdalo.com.mx</span>
           </span>
-          <h2 className="mt-1.5 truncate text-lg font-extrabold tracking-tight text-[#18192B] sm:text-2xl">
+          <h2 className="mt-1.5 text-base font-extrabold leading-snug tracking-tight text-[#18192B] sm:text-xl xl:text-2xl">
             Central de Pedidos de Organizadores y Proveedores
           </h2>
           <p className="mt-0.5 text-xs font-medium text-[#68728D]">
@@ -349,7 +349,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
           type="button"
           disabled={refreshing}
           onClick={() => fetchPedidos(true)}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-50 sm:w-fit"
+          className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-50 sm:w-fit"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`}
@@ -360,9 +360,9 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
 
       {/* TARJETAS KPI ESTILO PROVEEDORES */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="relative flex items-center justify-between overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
           <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#FF4D6D]" />
-          <div>
+          <div className="min-w-0">
             <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
               PEDIDOS NUEVOS POR ATENDER
             </span>
@@ -384,9 +384,9 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
           />
         </div>
 
-        <div className="relative flex items-center justify-between overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
           <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#F59E0B]" />
-          <div>
+          <div className="min-w-0">
             <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
               EN COORDINACIÓN
             </span>
@@ -410,13 +410,13 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
           />
         </div>
 
-        <div className="relative flex items-center justify-between overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
           <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#5246F5]" />
-          <div>
+          <div className="min-w-0">
             <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
               VALOR COMERCIAL ACTIVO
             </span>
-            <p className="mt-1 text-lg font-black text-[#18192B]">
+            <p className="mt-1 truncate text-lg font-black text-[#18192B]">
               {formatMXN(valorTotalPedidos)}
             </p>
             <span className="text-[11px] font-semibold text-[#5433FF]">
@@ -426,13 +426,13 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
           <MetricRing percent={100} color="#5246F5" labelText="$" />
         </div>
 
-        <div className="relative flex items-center justify-between overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
           <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#16C784]" />
-          <div>
+          <div className="min-w-0">
             <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
               COMISIÓN RECUERDALO.COM.MX
             </span>
-            <p className="mt-1 text-lg font-black text-[#0F9D65]">
+            <p className="mt-1 truncate text-lg font-black text-[#0F9D65]">
               {formatMXN(gananciaTotalEstimada)}
             </p>
             <span className="text-[11px] font-semibold text-[#0F9D65]">
@@ -444,18 +444,19 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
       </div>
 
       {/* PESTAÑAS CURVAS TIPO CARPETA + CONTENEDOR BLANCO */}
-      <div>
+      <div className="min-w-0 max-w-full">
         <div className="flex flex-nowrap items-end gap-0">
           {TABS_ADMIN_PEDIDOS.map((tab, idx) => {
             const isTabActive = activeTab === tab.id;
             const fillHex = isTabActive ? "#FFFFFF" : tab.inactiveBg;
+            const isLastTab = idx === TABS_ADMIN_PEDIDOS.length - 1;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 style={{ backgroundColor: fillHex }}
-                className={`group relative min-w-0 flex-1 cursor-pointer rounded-t-[14px] rounded-b-none px-2 py-2.5 text-center text-[9.5px] tracking-tight transition sm:flex-initial sm:rounded-t-[18px] sm:px-5 sm:py-3 sm:text-xs md:px-6 md:py-3.5 md:text-[13px] lg:px-8 ${
+                className={`group relative min-w-0 flex-1 cursor-pointer rounded-t-[14px] rounded-b-none px-1.5 py-2.5 text-center text-[9.5px] tracking-tight transition sm:rounded-t-[18px] sm:px-3 sm:py-3 sm:text-xs md:px-4 md:py-3.5 xl:flex-initial xl:px-7 xl:text-[13px] ${
                   idx > 0 ? "-ml-1.5 sm:-ml-2" : ""
                 } ${
                   isTabActive
@@ -476,9 +477,9 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                   </svg>
                 )}
 
-                <span className="inline-flex max-w-full items-center gap-1.5 truncate">
-                  <span className="truncate sm:hidden">{tab.mobileLabel}</span>
-                  <span className="hidden truncate sm:inline">{tab.label}</span>
+                <span className="inline-flex max-w-full items-center justify-center gap-1 truncate sm:gap-1.5">
+                  <span className="truncate md:hidden">{tab.mobileLabel}</span>
+                  <span className="hidden truncate md:inline">{tab.label}</span>
                   {tab.hasAlert && (
                     <span className="h-2 w-2 shrink-0 rounded-full bg-[#FF4D6D]" />
                   )}
@@ -486,7 +487,9 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
 
                 <svg
                   viewBox="0 0 12 12"
-                  className="pointer-events-none absolute -right-2.5 bottom-0 h-2.5 w-2.5 sm:-right-3 sm:h-3 sm:w-3"
+                  className={`pointer-events-none absolute -right-2.5 bottom-0 h-2.5 w-2.5 sm:-right-3 sm:h-3 sm:w-3 ${
+                    isLastTab ? "hidden xl:block" : ""
+                  }`}
                   fill="none"
                 >
                   <path
@@ -500,10 +503,14 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
         </div>
 
         <div
-          className={`rounded-b-[24px] rounded-tr-[24px] bg-white p-3.5 text-[#18192B] shadow-[0_10px_30px_rgba(30,42,70,0.05)] sm:p-6 lg:p-8 ${
+          className={`min-w-0 max-w-full rounded-b-[24px] border border-[#E6EAF6] bg-white p-3.5 text-[#18192B] shadow-[0_10px_30px_rgba(30,42,70,0.05)] sm:p-5 lg:p-6 ${
             activeTab === "nuevos"
               ? "rounded-tl-none"
               : "rounded-tl-[16px] sm:rounded-tl-[20px]"
+          } ${
+            activeTab === "todos"
+              ? "rounded-tr-none xl:rounded-tr-[24px]"
+              : "rounded-tr-[16px] sm:rounded-tr-[24px]"
           }`}
         >
           {/* Barra de búsqueda */}
@@ -591,7 +598,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                       </div>
 
                       {/* Desglose Financiero Inmediato */}
-                      <div className="grid grid-cols-1 gap-2 bg-white p-2.5 text-center shadow-2xs min-[420px]:grid-cols-3 sm:min-w-[340px]">
+                      <div className="grid w-full grid-cols-1 gap-2 bg-white p-2.5 text-center shadow-2xs min-[420px]:grid-cols-3 lg:w-auto lg:min-w-[340px]">
                         <div className="px-2">
                           <span className="block text-[10px] font-bold uppercase text-[#68728D]">
                             Valor Pedido
@@ -752,12 +759,12 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                           </div>
 
                           <div className="space-y-1.5 text-xs text-[#18192B]">
-                            <p className="flex items-center gap-1.5">
-                              <Building2 className="h-3.5 w-3.5 text-[#0F9D65]" />
+                            <p className="flex flex-wrap items-center gap-1.5">
+                              <Building2 className="h-3.5 w-3.5 shrink-0 text-[#0F9D65]" />
                               <strong className="text-[#68728D]">
                                 Proveedor:
                               </strong>
-                              <strong className="text-[#18192B]">
+                              <strong className="break-words text-[#18192B]">
                                 {sol.proveedor_nombre ||
                                   "Combo Oficial Recuerdalo.com.mx"}
                               </strong>
@@ -834,8 +841,8 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
 
                     {/* BARRA DE CONTROL DE ESTATUS, COBRO Y LIQUIDACIÓN */}
                     <div className="mt-4 border-t border-[#DCE1F6] pt-3.5">
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
-                        <div className="lg:col-span-3">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-12">
+                        <div className="xl:col-span-3">
                           <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
                             Estatus del Pedido
                           </label>
@@ -865,7 +872,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                           </select>
                         </div>
 
-                        <div className="lg:col-span-3">
+                        <div className="xl:col-span-3">
                           <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
                             Cobro al Organizador ($ MXN)
                           </label>
@@ -907,7 +914,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                           </div>
                         </div>
 
-                        <div className="lg:col-span-4">
+                        <div className="xl:col-span-4">
                           <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
                             Liquidación al Proveedor ($ MXN)
                           </label>
@@ -951,7 +958,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                           </div>
                         </div>
 
-                        <div className="flex items-end lg:col-span-2">
+                        <div className="flex items-end xl:col-span-2">
                           <button
                             type="button"
                             disabled={savingId === sol.idsolicitud}
@@ -967,7 +974,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                           </button>
                         </div>
 
-                        <div className="sm:col-span-1 lg:col-span-5">
+                        <div className="sm:col-span-1 xl:col-span-5">
                           <input
                             type="text"
                             value={draft.referencia_pago_proveedor}
@@ -985,7 +992,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                           />
                         </div>
 
-                        <div className="sm:col-span-1 lg:col-span-7">
+                        <div className="sm:col-span-1 xl:col-span-7">
                           <input
                             type="text"
                             value={draft.notas_seguimiento_admin}

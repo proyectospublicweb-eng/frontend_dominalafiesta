@@ -5,6 +5,7 @@ import LandingPage from "./pages/LandingPage";
 import HomePage from "./pages/HomePage";
 import InvitacionPublicaPage from "./pages/InvitacionPublicaPage";
 import ProveedoresRegistroPage from "./pages/ProveedoresRegistroPage";
+import AdministracionRecPage from "./pages/AdministracionRecPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -23,13 +24,28 @@ function App() {
             element={<LandingPage initialModal="register" />}
           />
 
-          {/* Página pública de captación e inscripción de Proveedores */}
+          {/* Página y Dashboard independiente de Proveedores */}
           <Route path="/proveedores" element={<ProveedoresRegistroPage />} />
+
+          {/* Portal y Dashboard independiente de Administración (con y sin tilde / codificado) */}
+          <Route
+            path="/Administracionrec"
+            element={<AdministracionRecPage />}
+          />
+          <Route
+            path="/Administraciónrec"
+            element={<AdministracionRecPage />}
+          />
+          <Route
+            path="/Administraci%C3%B3nrec"
+            element={<AdministracionRecPage />}
+          />
 
           {/* Rutas públicas de Invitación Virtual y Confirmación RSVP */}
           <Route path="/rsvp/:id" element={<InvitacionPublicaPage />} />
           <Route path="/invitacion/:id" element={<InvitacionPublicaPage />} />
 
+          {/* Rutas exclusivas del Organizador */}
           <Route element={<ProtectedRoute />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/events/:id" element={<HomePage />} />

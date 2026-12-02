@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   Camera,
-  ClipboardList,
   Film,
   Home,
   LogOut,
@@ -10,7 +9,6 @@ import {
   Plus,
   RefreshCw,
   Settings,
-  ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   Trash2,
@@ -24,15 +22,10 @@ import {
   updateEventoRequest,
   deleteEventoRequest,
 } from "../api/eventos.js";
-import {
-  obtenerCatalogoOrganizadoresRequest,
-  listarProveedoresAdminRequest,
-} from "../api/proveedores.js";
+import { obtenerCatalogoOrganizadoresRequest } from "../api/proveedores.js";
 import WizardCrearEvento from "../components/dashboard/WizardCrearEvento.jsx";
 import GestorEvento from "../components/dashboard/GestorEvento.jsx";
 import CalendarioEventos from "../components/dashboard/CalendarioEventos.jsx";
-import PanelAdminGlobal from "../components/dashboard/PanelAdminGlobal.jsx";
-import PanelAdminPedidosEventos from "../components/dashboard/PanelAdminPedidosEventos.jsx";
 import CatalogoPaquetesEvento from "../components/dashboard/CatalogoPaquetesEvento.jsx";
 import DetalleInvitacionRecibida from "../components/dashboard/DetalleInvitacionRecibida.jsx";
 import {
@@ -85,12 +78,11 @@ function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(true);
 
-  // Navegación principal del Dashboard de Organizador: "inicio" | "wizard" | "gestor" | "catalogo-paquetes" | "admin-pedidos" | "admin"
+  // Navegación principal del Dashboard de Organizador: "inicio" | "wizard" | "gestor" | "catalogo-paquetes"
   const [activeSection, setActiveSection] = useState(() => {
     if (routeEventoId) return "gestor";
     if (sectionQuery === "paquetes" || sectionQuery === "carrito")
       return "catalogo-paquetes";
-    if (sectionQuery === "admin-pedidos") return "admin-pedidos";
     return "inicio";
   });
 
@@ -102,12 +94,10 @@ function HomePage() {
   // Estado de resumen de "Todo para tu Evento", Carrito y Pedidos
   const [catalogoSidebarInfo, setCatalogoSidebarInfo] = useState({
     mostrarEnMenu: true,
-    isAdminPreview: false,
     totalPaquetes: 0,
     cartCount: 0,
     activeOrdersCount: 0,
   });
-  const [adminPedidosPendientes, setAdminPedidosPendientes] = useState(0);
 
   // Pestaña activa dentro del Gestor del Evento Activo
   const [gestorSubTab, setGestorSubTab] = useState(() =>
@@ -186,7 +176,6 @@ function HomePage() {
 
       const catRes = await obtenerCatalogoOrganizadoresRequest();
       const hab = Boolean(catRes.data?.habilitado);
-      const preview = Boolean(catRes.data?.isAdminPreview);
       const misSols = Array.isArray(catRes.data?.misSolicitudes)
         ? catRes.data.misSolicitudes
         : [];
@@ -198,8 +187,7 @@ function HomePage() {
 
       setCatalogoSidebarInfo((prev) => ({
         ...prev,
-        mostrarEnMenu: hab || preview,
-        isAdminPreview: preview,
+        mostrarEnMenu: hab,
         totalPaquetes: Array.isArray(catRes.data?.paquetes)
           ? catRes.data.paquetes.length
           : 0,
@@ -211,30 +199,12 @@ function HomePage() {
     }
   };
 
-  const fetchResumenAdminPedidos = async () => {
-    if (!user?.isAdmin) return;
-    try {
-      const { data } = await listarProveedoresAdminRequest();
-      const sols = Array.isArray(data?.solicitudes) ? data.solicitudes : [];
-      setAdminPedidosPendientes(
-        sols.filter(
-          (s) =>
-            s.estatus_solicitud === "Nueva" ||
-            s.estatus_solicitud === "En seguimiento"
-        ).length
-      );
-    } catch {
-      // Silencioso
-    }
-  };
-
   useEffect(() => {
     fetchEventos();
     fetchMisInvitaciones();
     fetchResumenCatalogo();
-    fetchResumenAdminPedidos();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, user?.isAdmin]);
+  }, [user?.id]);
 
   useEffect(() => {
     if (sectionQuery === "proveedor") {
@@ -247,10 +217,8 @@ function HomePage() {
       setCatalogoTabRequest("carrito");
       setCatalogoTabSyncKey((k) => k + 1);
       setActiveSection("catalogo-paquetes");
-    } else if (sectionQuery === "admin-pedidos" && user?.isAdmin) {
-      setActiveSection("admin-pedidos");
     }
-  }, [sectionQuery, navigate, user?.isAdmin]);
+  }, [sectionQuery, navigate]);
 
   // Sincronizar estado cuando cambia la URL (/events/:eventoId/:tab)
   useEffect(() => {
@@ -443,10 +411,10 @@ function HomePage() {
       )}
 
       {/* =====================================================================
-          SIDEBAR IZQUIERDO ESTILO "Tbk" (#2D3047 + BLOQUE SUPERIOR #6C7EE1)
+          SIDEBAR IZQUIERDO ESTILO "Tbk" (#17162E + BLOQUE SUPERIOR #6C7EE1)
          ===================================================================== */}
       <aside
-        className={`font-wallet fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col justify-between overflow-hidden bg-[#2D3047] text-white shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:max-w-none lg:translate-x-0 ${
+        className={`font-wallet fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col justify-between overflow-hidden bg-[#17162E] text-white shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:max-w-none lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -538,16 +506,8 @@ function HomePage() {
                 <ShoppingBag className="h-4 w-4 shrink-0 stroke-[2]" />
                 <span>Todo para tu Evento</span>
               </span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  catalogoSidebarInfo.isAdminPreview
-                    ? "bg-amber-400/20 text-amber-300"
-                    : "bg-[#4CE0B3]/20 text-[#4CE0B3]"
-                }`}
-              >
-                {catalogoSidebarInfo.isAdminPreview
-                  ? "Preview"
-                  : catalogoSidebarInfo.totalPaquetes > 0
+              <span className="rounded-full bg-[#4CE0B3]/20 px-2 py-0.5 text-[10px] font-bold text-[#4CE0B3]">
+                {catalogoSidebarInfo.totalPaquetes > 0
                   ? catalogoSidebarInfo.totalPaquetes
                   : "Menú"}
               </span>
@@ -584,63 +544,11 @@ function HomePage() {
                   catalogoSidebarInfo.activeOrdersCount}
               </span>
             </button>
-
-            {/* 4. Central de Pedidos de Organizadores y Proveedores (Exclusivo SuperAdmin) */}
-            {user?.isAdmin && (
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveSection("admin-pedidos");
-                  setSidebarOpen(false);
-                  navigate("/home?section=admin-pedidos");
-                }}
-                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
-                  activeSection === "admin-pedidos"
-                    ? "bg-[#23263A] font-bold text-white shadow-inner ring-1 ring-amber-400/40"
-                    : "text-amber-300 hover:bg-[#23263A]/50 hover:text-white"
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <ClipboardList className="h-4 w-4 shrink-0 stroke-[2]" />
-                  <span>Pedidos Eventos</span>
-                </span>
-                <span className="rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
-                  {adminPedidosPendientes > 0
-                    ? adminPedidosPendientes
-                    : "Admin"}
-                </span>
-              </button>
-            )}
-
-            {/* 5. Configuración Global (Exclusivo Cuentas Administradoras) */}
-            {user?.isAdmin && (
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveSection("admin");
-                  setSidebarOpen(false);
-                  navigate("/home");
-                }}
-                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
-                  activeSection === "admin"
-                    ? "bg-[#23263A] font-bold text-white shadow-inner ring-1 ring-[#4CE0B3]/40"
-                    : "text-[#4CE0B3] hover:bg-[#23263A]/50 hover:text-white"
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <ShieldCheck className="h-4 w-4 shrink-0 stroke-[2]" />
-                  <span>Config. Global</span>
-                </span>
-                <span className="rounded-full bg-[#4CE0B3]/20 px-2 py-0.5 text-[10px] font-extrabold text-[#4CE0B3]">
-                  Admin
-                </span>
-              </button>
-            )}
           </nav>
         </div>
 
         {/* Bloque Inferior del Sidebar: Botón de Cerrar Sesión */}
-        <div className="shrink-0 border-t border-white/10 bg-[#2D3047] p-4">
+        <div className="shrink-0 border-t border-white/10 bg-[#17162E] p-4">
           <button
             type="button"
             onClick={logout}
@@ -1398,9 +1306,7 @@ function HomePage() {
                 setEventoToDelete(ev);
               }}
               onGoToWizard={() => setActiveSection("wizard")}
-              mostrarAccesoPaquetes={
-                catalogoSidebarInfo.mostrarEnMenu || Boolean(user?.isAdmin)
-              }
+              mostrarAccesoPaquetes={catalogoSidebarInfo.mostrarEnMenu}
               onOpenCatalogoPaquetes={() => {
                 setCatalogoTabRequest("menu");
                 setCatalogoTabSyncKey((k) => k + 1);
@@ -1436,20 +1342,6 @@ function HomePage() {
               }}
             />
           )}
-
-          {/* =================================================================
-              SECCIÓN 4.8: CENTRAL DE PEDIDOS DE ORGANIZADORES Y PROVEEDORES (SOLO ADMINS)
-             ================================================================= */}
-          {activeSection === "admin-pedidos" && user?.isAdmin && (
-            <PanelAdminPedidosEventos
-              onPendingCountChange={(cnt) => setAdminPedidosPendientes(cnt)}
-            />
-          )}
-
-          {/* =================================================================
-              SECCIÓN 5: CONFIGURACIÓN GLOBAL DE PLATAFORMA (SOLO ADMINS)
-             ================================================================= */}
-          {activeSection === "admin" && user?.isAdmin && <PanelAdminGlobal />}
         </main>
       </div>
 

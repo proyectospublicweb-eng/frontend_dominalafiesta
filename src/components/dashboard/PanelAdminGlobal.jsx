@@ -35,25 +35,34 @@ import {
 import {
   getPlatformConfigAdminRequest,
   updatePlatformConfigAdminRequest,
+  upsertCuentaAdminRequest,
+  deleteCuentaAdminRequest,
   listarPlantillasPlatformAdminRequest,
   ejecutarVerificacionRecordatoriosAdminRequest,
   limpiarAlbumEventoAdminRequest,
   ejecutarAutolimpiezaAlbumesAdminRequest,
 } from "../../api/eventos.js";
+import PasswordField from "../PasswordField.jsx";
 import AdminProveedoresModulo from "./AdminProveedoresModulo.jsx";
 
-export default function PanelAdminGlobal() {
+export default function PanelAdminGlobal({
+  sectionMode = "all", // "all" | "usuarios" | "sistema"
+  onStatsLoaded,
+}) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingAdminAcc, setSavingAdminAcc] = useState(false);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
   const [runningCron, setRunningCron] = useState(false);
   const [runningAlbumCleanup, setRunningAlbumCleanup] = useState(false);
   const [cleaningEventId, setCleaningEventId] = useState(null);
   const [notice, setNotice] = useState("");
   const [templatesList, setTemplatesList] = useState([]);
+  const [cuentasAdmin, setCuentasAdmin] = useState([]);
   const [usuariosList, setUsuariosList] = useState([]);
   const [albumesEventos, setAlbumesEventos] = useState([]);
   const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newAdminPassword, setNewAdminPassword] = useState("");
   const [userSearchQuery, setUserSearchQuery] = useState("");
   const [userFilterType, setUserFilterType] = useState("all");
   const [userSortOrder, setUserSortOrder] = useState("newest");
@@ -112,11 +121,25 @@ export default function PanelAdminGlobal() {
           albumRetentionDays: Number(data.config.albumRetentionDays ?? 30) || 30,
         });
       }
+      if (Array.isArray(data?.cuentasAdmin)) {
+        setCuentasAdmin(data.cuentasAdmin);
+      }
       if (Array.isArray(data?.usuarios)) {
         setUsuariosList(data.usuarios);
       }
       if (Array.isArray(data?.albumesEventos)) {
         setAlbumesEventos(data.albumesEventos);
+      }
+      if (typeof onStatsLoaded === "function") {
+        onStatsLoaded({
+          totalUsuarios: Array.isArray(data?.usuarios)
+            ? data.usuarios.length
+            : 0,
+          totalAdmins: Array.isArray(data?.cuentasAdmin)
+            ? data.cuentasAdmin.length
+            : 0,
+          metaConfigured: Boolean(data?.config?.configured),
+        });
       }
     } catch (err) {
       showToast(
@@ -235,40 +258,63 @@ export default function PanelAdminGlobal() {
     }
   };
 
-  const handleToggleUserAdmin = async (usuario) => {
-    if (usuario.isPrimarySuperAdmin) {
-      showToast(
-        "ℹ️ La cuenta SuperAdmin principal no puede ser revocada."
-      );
-      return;
-    }
-    const emailLower = String(usuario.correoregistro || "")
-      .trim()
-      .toLowerCase();
-    const exists = form.adminEmails.includes(emailLower);
-    const updatedEmails = exists
-      ? form.adminEmails.filter((e) => e !== emailLower)
-      : [...form.adminEmails, emailLower];
-
-    setForm((prev) => ({ ...prev, adminEmails: updatedEmails }));
-    await handleSaveConfig(updatedEmails);
-  };
-
   const handleAddAdminByEmail = async (e) => {
     e.preventDefault();
     const emailLower = String(newAdminEmail || "").trim().toLowerCase();
+    const passClean = String(newAdminPassword || "");
     if (!emailLower || !emailLower.includes("@")) {
       showToast("⚠️ Ingresa un correo electrónico válido.");
       return;
     }
-    if (form.adminEmails.includes(emailLower)) {
-      showToast("ℹ️ Ese correo ya está en la lista de administradores.");
+    if (passClean.length < 8) {
+      showToast("⚠️ Asigna una contraseña de al menos 8 caracteres para el administrador.");
       return;
     }
-    const updatedEmails = [...form.adminEmails, emailLower];
-    setNewAdminEmail("");
-    setForm((prev) => ({ ...prev, adminEmails: updatedEmails }));
-    await handleSaveConfig(updatedEmails);
+    try {
+      setSavingAdminAcc(true);
+      const { data } = await upsertCuentaAdminRequest({
+        correo: emailLower,
+        password: passClean,
+      });
+      setNewAdminEmail("");
+      setNewAdminPassword("");
+      showToast(`✓ ${data?.message || "Cuenta administradora guardada."}`);
+      await fetchAdminData();
+    } catch (err) {
+      showToast(
+        `⚠️ ${
+          err.response?.data?.message ||
+          "No se pudo guardar la cuenta administradora."
+        }`
+      );
+    } finally {
+      setSavingAdminAcc(false);
+    }
+  };
+
+  const handleRevocarCuentaAdmin = async (correoRevocar) => {
+    if (
+      !window.confirm(
+        `¿Revocar y eliminar el acceso de administrador para "${correoRevocar}"?`
+      )
+    ) {
+      return;
+    }
+    try {
+      setSavingAdminAcc(true);
+      const { data } = await deleteCuentaAdminRequest(correoRevocar);
+      showToast(`✓ ${data?.message || "Acceso administrativo revocado."}`);
+      await fetchAdminData();
+    } catch (err) {
+      showToast(
+        `⚠️ ${
+          err.response?.data?.message ||
+          "No se pudo revocar la cuenta administradora."
+        }`
+      );
+    } finally {
+      setSavingAdminAcc(false);
+    }
   };
 
   const handleRunReminderCheckNow = async () => {
@@ -344,30 +390,29 @@ export default function PanelAdminGlobal() {
     );
   }
 
-  const registeredEmailsSet = new Set(
-    usuariosList.map((u) => String(u.correoregistro || "").trim().toLowerCase())
-  );
-  const preAuthorizedAdmins = (form.adminEmails || []).filter(
-    (email) => email && !registeredEmailsSet.has(email.toLowerCase())
-  );
-
-  const handleRemovePreAuthorizedEmail = async (emailToRemove) => {
-    const updatedEmails = form.adminEmails.filter(
-      (e) => e.toLowerCase() !== String(emailToRemove).toLowerCase()
-    );
-    setForm((prev) => ({ ...prev, adminEmails: updatedEmails }));
-    await handleSaveConfig(updatedEmails);
-  };
-
   const handleRefreshUsers = async () => {
     try {
       setRefreshingUsers(true);
       const { data } = await getPlatformConfigAdminRequest();
+      if (Array.isArray(data?.cuentasAdmin)) {
+        setCuentasAdmin(data.cuentasAdmin);
+      }
       if (Array.isArray(data?.usuarios)) {
         setUsuariosList(data.usuarios);
       }
       if (Array.isArray(data?.albumesEventos)) {
         setAlbumesEventos(data.albumesEventos);
+      }
+      if (typeof onStatsLoaded === "function") {
+        onStatsLoaded({
+          totalUsuarios: Array.isArray(data?.usuarios)
+            ? data.usuarios.length
+            : 0,
+          totalAdmins: Array.isArray(data?.cuentasAdmin)
+            ? data.cuentasAdmin.length
+            : 0,
+          metaConfigured: Boolean(data?.config?.configured),
+        });
       }
       showToast(
         `✓ Lista de usuarios actualizada (${
@@ -507,10 +552,6 @@ export default function PanelAdminGlobal() {
       return Number(b.idusuario) - Number(a.idusuario);
     });
 
-  const adminUsersOnly = usuariosList.filter(
-    (u) => u.isAdmin || u.isPrimarySuperAdmin
-  );
-
   return (
     <div className="min-w-0 max-w-full space-y-5 sm:space-y-6">
       {notice && (
@@ -519,58 +560,61 @@ export default function PanelAdminGlobal() {
         </div>
       )}
 
-      {/* Encabezado Exclusivo de Administradores */}
-      <div className="min-w-0 max-w-full rounded-3xl border border-[#6C7EE1]/30 bg-gradient-to-r from-[#2D3047] via-[#23263A] to-[#1E2135] p-4 text-white shadow-md sm:p-6 lg:p-7">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C7EE1]/25 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#9BA9FF]">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>Zona Exclusiva • SuperAdmin</span>
-            </span>
-            <h2 className="mt-2 font-display text-lg font-extrabold uppercase tracking-wide text-white sm:text-2xl lg:text-3xl">
-              Configuración Global de Recuerdalo.com.mx
-            </h2>
-            <p className="mt-1 text-xs text-[#8E94B2]">
-              Este apartado es invisible para los clientes. Todo lo que configures aquí aplica de forma centralizada para la plataforma.
-            </p>
-          </div>
-          <div className="grid shrink-0 grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
-            <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#6C7EE1]/40 bg-[#6C7EE1]/20 px-3.5 py-2 text-center text-xs font-extrabold text-[#B8C2FF] sm:w-auto">
-              <Users className="h-3.5 w-3.5 shrink-0" />
-              <span>{usuariosList.length} Usuario(s) Registrado(s)</span>
-            </span>
-            <span
-              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-center text-xs font-extrabold sm:w-auto ${
-                form.configured
-                  ? "bg-emerald-500/20 text-[#4CE0B3]"
-                  : "bg-amber-500/20 text-amber-300"
-              }`}
-            >
-              {form.configured ? (
-                <>
-                  <Check className="h-3.5 w-3.5 shrink-0" />
-                  <span>API Meta Global Activa</span>
-                </>
-              ) : (
-                <>
-                  <Settings className="h-3.5 w-3.5 shrink-0" />
-                  <span>API Meta Pendiente</span>
-                </>
-              )}
-            </span>
+      {/* Encabezado Exclusivo de Administradores (solo cuando se muestra completo) */}
+      {sectionMode === "all" && (
+        <div className="min-w-0 max-w-full rounded-3xl border border-[#6C7EE1]/30 bg-gradient-to-r from-[#2D3047] via-[#23263A] to-[#1E2135] p-4 text-white shadow-md sm:p-6 lg:p-7">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C7EE1]/25 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#9BA9FF]">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                <span>Zona Exclusiva • SuperAdmin</span>
+              </span>
+              <h2 className="mt-2 font-display text-lg font-extrabold uppercase tracking-wide text-white sm:text-2xl lg:text-3xl">
+                Configuración Global de Recuerdalo.com.mx
+              </h2>
+              <p className="mt-1 text-xs text-[#8E94B2]">
+                Este apartado es invisible para los clientes. Todo lo que configures aquí aplica de forma centralizada para la plataforma.
+              </p>
+            </div>
+            <div className="grid shrink-0 grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
+              <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#6C7EE1]/40 bg-[#6C7EE1]/20 px-3.5 py-2 text-center text-xs font-extrabold text-[#B8C2FF] sm:w-auto">
+                <Users className="h-3.5 w-3.5 shrink-0" />
+                <span>{usuariosList.length} Usuario(s) Registrado(s)</span>
+              </span>
+              <span
+                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-center text-xs font-extrabold sm:w-auto ${
+                  form.configured
+                    ? "bg-emerald-500/20 text-[#4CE0B3]"
+                    : "bg-amber-500/20 text-amber-300"
+                }`}
+              >
+                {form.configured ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 shrink-0" />
+                    <span>API Meta Global Activa</span>
+                  </>
+                ) : (
+                  <>
+                    <Settings className="h-3.5 w-3.5 shrink-0" />
+                    <span>API Meta Pendiente</span>
+                  </>
+                )}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Módulo 1: WhatsApp Business Cloud API (Meta) Global */}
-      <div className="min-w-0 max-w-full rounded-3xl border border-emerald-500/30 bg-white p-3.5 shadow-xs sm:p-6">
+      {(sectionMode === "all" || sectionMode === "sistema") && (
+      <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
         <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[#E6E9F4] pb-4 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="min-w-0">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#18A97E]">
               MÓDULO 1 • CONEXIÓN CENTRAL META CLOUD API
             </span>
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-[#2D3047] sm:text-xl lg:text-2xl">
-              <Smartphone className="h-5 w-5 shrink-0 text-[#18A97E]" />
+            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#2D3047] sm:items-center sm:text-xl lg:text-2xl">
+              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-[#18A97E] sm:mt-0" />
               <span>Credenciales Globales de WhatsApp Business API</span>
             </h3>
             <p className="text-xs text-[#8E94A9]">
@@ -746,7 +790,7 @@ export default function PanelAdminGlobal() {
 
         {templatesList.length > 0 && (
           <div className="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 p-3.5">
-            <div className="mb-2.5 flex items-center justify-between">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#18A97E]">
                 <FileText className="h-3.5 w-3.5 shrink-0" />
                 <span>
@@ -867,125 +911,163 @@ export default function PanelAdminGlobal() {
           </div>
         </div>
       </div>
+      )}
 
-      {/* Módulo 2: Cuentas Administradoras de Recuerdalo.com.mx */}
-      <div className="min-w-0 max-w-full rounded-3xl border border-[#E6E9F4] bg-white p-3.5 shadow-xs sm:p-6">
-        <div className="mb-4 flex flex-col justify-between gap-3 border-b border-[#E6E9F4] pb-4 xl:flex-row xl:items-center">
-          <div className="min-w-0">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#6C7EE1]">
-              MÓDULO 2 • CONTROL DE ACCESO ADMINISTRATIVO
-            </span>
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-[#2D3047] sm:text-xl lg:text-2xl">
-              <Users className="h-5 w-5 shrink-0 text-[#6C7EE1]" />
-              <span>Cuentas Administradoras de Recuerdalo.com.mx</span>
-            </h3>
-            <p className="text-xs text-[#8E94A9]">
-              Elige qué usuarios tienen permiso para ver y administrar este apartado de Configuración Global.
-            </p>
-          </div>
+      {/* Módulo 2: Cuentas Administradoras Independientes de Recuerdalo.com.mx */}
+      {(sectionMode === "all" || sectionMode === "usuarios") && (
+      <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
+        <div className="mb-4 border-b border-[#E6E9F4] pb-4">
+          <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#5433FF]">
+            CONTROL DE ACCESO ADMINISTRATIVO • /ADMINISTRACIONREC
+          </span>
+          <h3 className="mt-0.5 flex items-start gap-2 text-base font-extrabold text-[#18192B] sm:items-center sm:text-xl">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#6D28D9] sm:mt-0" />
+            <span>Cuentas Administradoras de Recuerdalo.com.mx</span>
+          </h3>
+          <p className="mt-0.5 text-xs text-[#68728D]">
+            El panel de administración no tiene registro público. Da de alta aquí
+            nuevos administradores asignándoles su correo y contraseña de acceso,
+            o actualiza la contraseña de una cuenta existente.
+          </p>
 
           <form
             onSubmit={handleAddAdminByEmail}
-            className="flex w-full flex-col gap-2 sm:flex-row sm:items-center xl:w-auto"
+            className="mt-4 grid grid-cols-1 gap-3 rounded-none border border-[#D4D8F8] bg-[#E5E8FB]/70 p-3.5 sm:p-4 md:grid-cols-2 xl:grid-cols-12 xl:items-end"
           >
-            <input
-              type="email"
-              value={newAdminEmail}
-              onChange={(e) => setNewAdminEmail(e.target.value)}
-              placeholder="correo@ejemplo.com"
-              className="w-full min-w-0 flex-1 rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-xs text-[#2D3047] outline-none focus:border-[#6C7EE1] focus:bg-white xl:w-64"
-            />
-            <button
-              type="submit"
-              className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#6C7EE1] px-4 py-2.5 text-center text-xs font-bold text-white transition hover:bg-[#5A6CD0] sm:w-auto"
-            >
-              <Plus className="h-3.5 w-3.5 shrink-0" />
-              <span>Agregar Admin</span>
-            </button>
+            <div className="md:col-span-1 xl:col-span-5">
+              <label className="mb-1 block text-xs font-bold text-[#18192B]">
+                Correo del Administrador *
+              </label>
+              <input
+                type="email"
+                required
+                value={newAdminEmail}
+                onChange={(e) => setNewAdminEmail(e.target.value)}
+                placeholder="admin@recuerdalo.com.mx"
+                className="w-full rounded-none border border-[#D4D8F8] bg-white px-3.5 py-2.5 text-xs text-[#18192B] outline-none focus:border-[#6D28D9]"
+              />
+            </div>
+
+            <div className="md:col-span-1 xl:col-span-4">
+              <label className="mb-1 block text-xs font-bold text-[#18192B]">
+                Contraseña de Acceso (mín. 8 caracteres) *
+              </label>
+              <PasswordField
+                value={newAdminPassword}
+                onChange={(e) => setNewAdminPassword(e.target.value)}
+                placeholder="Asignar contraseña..."
+                inputClassName="w-full rounded-none border border-[#D4D8F8] bg-white py-2.5 pr-10 pl-3.5 text-xs text-[#18192B] outline-none focus:border-[#6D28D9]"
+              />
+            </div>
+
+            <div className="md:col-span-2 xl:col-span-3">
+              <button
+                type="submit"
+                disabled={savingAdminAcc}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#5B21B6] disabled:opacity-50"
+              >
+                <Plus className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {savingAdminAcc ? "Guardando..." : "Guardar Cuenta Admin"}
+                </span>
+              </button>
+            </div>
           </form>
         </div>
 
         <div className="space-y-2.5">
-          {preAuthorizedAdmins.map((email) => (
-            <div
-              key={`pre-${email}`}
-              className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-[#6C7EE1]/35 bg-[#ECEFFA]/55 p-3.5 text-xs sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="break-all font-bold text-[#2D3047] sm:truncate">
-                    {email}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#6C7EE1]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#6C7EE1]">
-                    <ShieldCheck className="h-3 w-3 shrink-0" />
-                    <span>Administrador Autorizado</span>
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[10px] text-[#5B617A]">
-                  Correo autorizado en lista global (tendrá acceso Admin al iniciar sesión o registrarse)
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleRemovePreAuthorizedEmail(email)}
-                className="w-full shrink-0 cursor-pointer rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-center text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 sm:w-auto"
+          {cuentasAdmin.length === 0 ? (
+            <p className="rounded-none bg-[#F8F9FE] p-4 text-center text-xs text-[#68728D]">
+              Cargando cuentas administradoras...
+            </p>
+          ) : (
+            cuentasAdmin.map((adm) => (
+              <div
+                key={adm.correo}
+                className="relative flex flex-col items-stretch justify-between gap-3 rounded-none border border-[#D4D8F8] bg-[#F8F9FE] p-4 pr-5 text-xs md:flex-row md:items-center"
               >
-                Quitar Permiso Admin
-              </button>
-            </div>
-          ))}
+                <span
+                  className={`pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl ${
+                    adm.isPrimarySuperAdmin ? "bg-[#16C784]" : "bg-[#5246F5]"
+                  }`}
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="break-all font-extrabold text-[#18192B]">
+                      {adm.correo}
+                    </span>
+                    {adm.isPrimarySuperAdmin ? (
+                      <span className="inline-flex items-center gap-1 bg-[#18192B] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4CE0B3]">
+                        <Crown className="h-3 w-3 shrink-0" />
+                        <span>SuperAdmin Principal</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 bg-[#EEF0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5433FF]">
+                        <ShieldCheck className="h-3 w-3 shrink-0" />
+                        <span>Administrador</span>
+                      </span>
+                    )}
+                    <span
+                      className={`px-2 py-0.5 text-[10px] font-extrabold ${
+                        adm.tienePassword
+                          ? "bg-[#DCFCE7] text-[#15803D]"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {adm.tienePassword
+                        ? "✓ Contraseña Activa"
+                        : "⚠️ Asignar Contraseña"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#68728D]">
+                    {adm.creado_en
+                      ? `Cuenta activa desde: ${formatFechaRegistro(adm.creado_en)}`
+                      : "Asigna una contraseña arriba para habilitar su acceso directo en /Administracionrec"}
+                  </p>
+                </div>
 
-          {adminUsersOnly.map((u) => (
-            <div
-              key={u.idusuario}
-              className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-[#E6E9F4] bg-[#F7F8FC] p-3.5 text-xs sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="break-all font-bold text-[#2D3047] sm:truncate">
-                    {u.correoregistro}
-                  </span>
-                  {u.isPrimarySuperAdmin ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#2D3047] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4CE0B3]">
-                      <Crown className="h-3 w-3 shrink-0" />
-                      <span>SuperAdmin Principal</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#6C7EE1]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#6C7EE1]">
-                      <ShieldCheck className="h-3 w-3 shrink-0" />
-                      <span>Administrador</span>
-                    </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewAdminEmail(adm.correo);
+                      showToast(
+                        `ℹ️ Escribe la nueva contraseña para ${adm.correo} y haz clic en «Guardar Cuenta Admin».`
+                      );
+                    }}
+                    className="w-full cursor-pointer rounded-none border border-[#6D28D9] bg-white px-3.5 py-2 text-center text-[11px] font-semibold text-[#6D28D9] transition hover:bg-[#F3E8FF]/60 sm:w-auto"
+                  >
+                    Cambiar Contraseña
+                  </button>
+
+                  {!adm.isPrimarySuperAdmin && (
+                    <button
+                      type="button"
+                      disabled={savingAdminAcc}
+                      onClick={() => handleRevocarCuentaAdmin(adm.correo)}
+                      className="w-full cursor-pointer rounded-none border border-rose-300 bg-rose-50 px-3.5 py-2 text-center text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100 sm:w-auto"
+                    >
+                      Revocar Acceso
+                    </button>
                   )}
                 </div>
-                <p className="mt-0.5 text-[10px] text-[#8E94A9]">
-                  ID #{u.idusuario} • Registrado: {formatFechaRegistro(u.creado_en)} • {u.total_eventos} evento(s) creado(s)
-                </p>
               </div>
-
-              {!u.isPrimarySuperAdmin && (
-                <button
-                  type="button"
-                  onClick={() => handleToggleUserAdmin(u)}
-                  className="w-full shrink-0 cursor-pointer rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-center text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 sm:w-auto"
-                >
-                  Quitar Permiso Admin
-                </button>
-              )}
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
+      )}
 
-      {/* Módulo 3: Zona / Monitor de Usuarios Registrados en Recuerdalo.com.mx */}
-      <div className="min-w-0 max-w-full rounded-3xl border border-[#6C7EE1]/35 bg-white p-3.5 shadow-xs sm:p-6">
+      {/* Módulo 3: Zona / Monitor de Organizadores Registrados en Recuerdalo.com.mx */}
+      {(sectionMode === "all" || sectionMode === "usuarios") && (
+      <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
         <div className="mb-5 flex flex-col justify-between gap-3 border-b border-[#E6E9F4] pb-4 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="min-w-0">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#6C7EE1]">
               MÓDULO 3 • MONITOR DE REGISTROS DE PLATAFORMA
             </span>
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-[#2D3047] sm:text-xl lg:text-2xl">
-              <UserCheck className="h-5 w-5 shrink-0 text-[#6C7EE1]" />
+            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#2D3047] sm:items-center sm:text-xl lg:text-2xl">
+              <UserCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#6C7EE1] sm:mt-0" />
               <span>Usuarios Registrados en Recuerdalo.com.mx</span>
             </h3>
             <p className="text-xs text-[#8E94A9]">
@@ -1416,33 +1498,11 @@ export default function PanelAdminGlobal() {
                           )}
                         </td>
 
-                        {/* Columna 7: Acción */}
+                        {/* Columna 7: Acción rápida (copiar correo para alta admin si se requiere) */}
                         <td className="px-3.5 py-3 text-right whitespace-nowrap">
-                          {u.isPrimarySuperAdmin ? (
-                            <span className="inline-flex items-center gap-1 rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3 py-1.5 text-[10px] font-bold text-[#8E94A9]">
-                              <Lock className="h-3 w-3 shrink-0" />
-                              <span>Permanente</span>
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleUserAdmin(u)}
-                              className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-center text-[11px] font-bold transition ${
-                                u.isAdmin
-                                  ? "border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                                  : "border border-[#6C7EE1] bg-white text-[#6C7EE1] hover:bg-[#6C7EE1] hover:text-white"
-                              }`}
-                            >
-                              {u.isAdmin ? (
-                                "Quitar Permiso Admin"
-                              ) : (
-                                <>
-                                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-                                  <span>Hacer Administrador</span>
-                                </>
-                              )}
-                            </button>
-                          )}
+                          <span className="inline-flex items-center gap-1 bg-[#F4F5FD] px-2.5 py-1 text-[10px] font-bold text-[#5B617A]">
+                            Cuenta Organizador
+                          </span>
                         </td>
                       </tr>
                     );
@@ -1453,16 +1513,18 @@ export default function PanelAdminGlobal() {
           </div>
         )}
       </div>
+      )}
 
       {/* Módulo 4: Cámara en Vivo y Álbumes de Recuerdos HD por Evento */}
-      <div className="min-w-0 max-w-full rounded-3xl border border-[#6C7EE1]/30 bg-white p-3.5 shadow-xs sm:p-6">
+      {(sectionMode === "all" || sectionMode === "sistema") && (
+      <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
         <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[#E6E9F4] pb-4 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="min-w-0">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#6C7EE1]">
               MÓDULO 4 • CÁMARA EN VIVO Y ÁLBUMES DE RECUERDOS HD
             </span>
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-[#2D3047] sm:text-xl lg:text-2xl">
-              <Camera className="h-5 w-5 shrink-0 text-[#6C7EE1]" />
+            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#2D3047] sm:items-center sm:text-xl lg:text-2xl">
+              <Camera className="mt-0.5 h-5 w-5 shrink-0 text-[#6C7EE1] sm:mt-0" />
               <span>
                 Calidad Fotográfica Global y Autolimpieza de Álbumes (30 Días)
               </span>
@@ -1614,9 +1676,10 @@ export default function PanelAdminGlobal() {
                         </span>
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[10px] text-[#8E94A9]">
-                      Anfitrión: {ev.propietario_email || "—"} • Fecha evento:{" "}
-                      {String(ev.fecha_evento || "").slice(0, 10)}
+                    <p className="mt-0.5 break-words text-[10px] text-[#8E94A9]">
+                      Anfitrión:{" "}
+                      <span className="break-all">{ev.propietario_email || "—"}</span>{" "}
+                      • Fecha evento: {String(ev.fecha_evento || "").slice(0, 10)}
                     </p>
                   </div>
 
@@ -1648,9 +1711,10 @@ export default function PanelAdminGlobal() {
           )}
         </div>
       </div>
+      )}
 
       {/* Módulo 5: Red de Proveedores, Paquetes y Acuerdos de Porcentaje (%) */}
-      <AdminProveedoresModulo onNotify={showToast} />
+      {sectionMode === "all" && <AdminProveedoresModulo onNotify={showToast} />}
     </div>
   );
 }

@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Lock, ShieldCheck, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import AuthModal from "../components/AuthModal.jsx";
+import PasswordField from "../components/PasswordField.jsx";
+import {
+  loginAdminAuthRequest,
+  verifyAdminAuthRequest,
+} from "../api/admin.js";
 
 const SERVICES = [
   {
@@ -162,6 +168,56 @@ function LandingPage() {
   });
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [installNotice, setInstallNotice] = useState("");
+  const navigate = useNavigate();
+
+  // Formulario flotante exclusivo para acceso a Administración (/Administraciónrec)
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [adminCorreo, setAdminCorreo] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState("");
+
+  const handleOpenAdminAccess = async () => {
+    setAdminError("");
+    try {
+      const { data } = await verifyAdminAuthRequest();
+      if (data?.id) {
+        navigate("/Administraciónrec");
+        return;
+      }
+    } catch {
+      // Sin sesión activa: mostrar formulario flotante de login admin
+    }
+    setAdminModalOpen(true);
+  };
+
+  const handleAdminLoginSubmit = async (e) => {
+    e.preventDefault();
+    setAdminError("");
+    const emailClean = String(adminCorreo || "").trim().toLowerCase();
+    if (!emailClean || !adminPassword) {
+      setAdminError("Ingresa tu correo y contraseña de administrador.");
+      return;
+    }
+    try {
+      setAdminLoading(true);
+      await loginAdminAuthRequest({
+        correoRegistro: emailClean,
+        password: adminPassword,
+        remember: true,
+      });
+      setAdminPassword("");
+      setAdminModalOpen(false);
+      navigate("/Administraciónrec");
+    } catch (err) {
+      setAdminError(
+        err.response?.data?.message ||
+          "Credenciales incorrectas o cuenta sin permisos de administración."
+      );
+    } finally {
+      setAdminLoading(false);
+    }
+  };
 
   const [targetTime] = useState(() => Date.now() + 14 * 86400000 + 6 * 3600000);
   const [countdown, setCountdown] = useState(() => getTimeRemaining(targetTime));
@@ -1251,6 +1307,16 @@ function LandingPage() {
                     </button>
                   </li>
                   <li>Privacidad y Términos</li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={handleOpenAdminAccess}
+                      className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#4338CA] hover:underline"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                      <span>Administración</span>
+                    </button>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -1392,7 +1458,108 @@ function LandingPage() {
         </div>
       )}
 
-      {/* Modal de Autenticación */}
+      {/* Modal Flotante de Acceso Administrativo (Sin registro público • Cookie independiente `token_admin`) */}
+      {adminModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#17162E]/80 p-2.5 backdrop-blur-xs sm:items-center sm:p-4"
+          onClick={() => !adminLoading && setAdminModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-none border-2 border-white bg-white p-5 pr-6 text-[#18192B] shadow-2xl sm:p-7"
+          >
+            <span className="pointer-events-none absolute top-1/2 right-0 h-20 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#6D28D9]" />
+
+            <div className="flex items-start justify-between gap-3 border-b border-[#EEF0FA] pb-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-[#EEF0FF] text-[#5433FF]">
+                  <ShieldCheck className="h-5 w-5 stroke-[2.2]" />
+                </div>
+                <div>
+                  <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                    ACCESO RESTRINGIDO • RECUERDALO.COM.MX
+                  </span>
+                  <h3 className="text-base font-extrabold text-[#18192B] sm:text-lg">
+                    Panel de Administración
+                  </h3>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setAdminModalOpen(false)}
+                className="cursor-pointer border border-[#E2E6F5] p-1.5 text-[#68728D] hover:bg-[#F4F5FD] hover:text-[#18192B]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-[#68728D]">
+              Ingresa con tu cuenta administradora autorizada para acceder
+            </p>
+
+            {adminError && (
+              <div className="mt-3.5 border-l-4 border-rose-500 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+                ⚠️ {adminError}
+              </div>
+            )}
+
+            <form
+              onSubmit={handleAdminLoginSubmit}
+              className="mt-4 space-y-3.5 text-xs"
+            >
+              <div>
+                <label className="mb-1 block font-bold text-[#18192B]">
+                  Correo Administrativo *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={adminCorreo}
+                  onChange={(e) => setAdminCorreo(e.target.value)}
+                  placeholder="admin@recuerdalo.com.mx"
+                  className="w-full rounded-none border border-[#D4D8F8] bg-[#F8F9FE] px-3.5 py-2.5 text-[#18192B] outline-none focus:border-[#6D28D9] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block font-bold text-[#18192B]">
+                  Contraseña *
+                </label>
+                <PasswordField
+                  value={adminPassword}
+                  onChange={(e) => setAdminPassword(e.target.value)}
+                  placeholder="••••••••"
+                  inputClassName="w-full rounded-none border border-[#D4D8F8] bg-[#F8F9FE] py-2.5 pr-10 pl-3.5 text-xs text-[#18192B] outline-none focus:border-[#6D28D9] focus:bg-white"
+                />
+              </div>
+
+              <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  disabled={adminLoading}
+                  onClick={() => setAdminModalOpen(false)}
+                  className="w-full cursor-pointer rounded-none border border-[#D4D8F8] bg-white px-4 py-2.5 text-xs font-semibold text-[#18192B] sm:w-auto"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={adminLoading}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-60 sm:w-auto"
+                >
+                  <Lock className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {adminLoading ? "Ingresando..." : "Entrar a Administración"}
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Autenticación de Organizadores */}
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
