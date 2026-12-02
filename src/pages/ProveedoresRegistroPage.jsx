@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -82,8 +82,6 @@ const PASOS_PROVEEDOR = [
 ];
 
 export default function ProveedoresRegistroPage() {
-  const formSectionRef = useRef(null);
-
   // Sesión independiente de Proveedor (cookie `token_proveedor`)
   // No interfiere con la sesión de Organizador (`token`) abierta en otras pestañas.
   const [proveedorUser, setProveedorUser] = useState(null);
@@ -104,8 +102,9 @@ export default function ProveedoresRegistroPage() {
     totalVentas: 0,
   });
 
-  // Modal exclusivo de Inicio de Sesión de Proveedores
+  // Modal flotante exclusivo de Acceso / Registro de Proveedores
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState("login"); // "login" | "register"
   const [loginCorreo, setLoginCorreo] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginRemember, setLoginRemember] = useState(true);
@@ -136,18 +135,21 @@ export default function ProveedoresRegistroPage() {
   }, []);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     verificarSesionProveedor();
   }, [verificarSesionProveedor]);
 
-  const scrollToForm = () => {
-    formSectionRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
-
   const abrirModalLoginProveedor = () => {
     setLoginErrorMsg("");
+    setErrorMsg("");
+    setAuthModalMode("login");
+    setLoginModalOpen(true);
+  };
+
+  const abrirModalRegistroProveedor = () => {
+    setLoginErrorMsg("");
+    setErrorMsg("");
+    setAuthModalMode("register");
     setLoginModalOpen(true);
   };
 
@@ -220,6 +222,7 @@ export default function ProveedoresRegistroPage() {
       // para que dentro de su sesión registre todos los demás datos de su negocio.
       setPasswordCuenta("");
       setConfirmPasswordCuenta("");
+      setLoginModalOpen(false);
       setDashboardTab("perfil");
       setProveedorUser(authData);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -520,7 +523,7 @@ export default function ProveedoresRegistroPage() {
 
             <button
               type="button"
-              onClick={scrollToForm}
+              onClick={abrirModalRegistroProveedor}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] sm:px-5"
             >
               <span>Crear Cuenta</span>
@@ -551,7 +554,7 @@ export default function ProveedoresRegistroPage() {
           <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
             <button
               type="button"
-              onClick={scrollToForm}
+              onClick={abrirModalRegistroProveedor}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-6 py-3 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] sm:text-sm"
             >
               <Store className="h-4 w-4 shrink-0 text-white" />
@@ -625,120 +628,6 @@ export default function ProveedoresRegistroPage() {
         </div>
       </section>
 
-      {/* =====================================================================
-          REGISTRO INICIAL DE PROVEEDORES: ÚNICAMENTE CORREO Y CONTRASEÑA
-          (Los demás datos del perfil comercial y fiscal se registran ya dentro
-          de la sesión creada)
-         ===================================================================== */}
-      <section
-        ref={formSectionRef}
-        id="formulario-registro"
-        className="mx-auto max-w-xl px-4 pt-6 pb-12 sm:px-8"
-      >
-        <div className="rounded-[28px] border border-white bg-white p-6 text-[#18192B] shadow-[0_18px_46px_rgba(84,92,175,0.12)] sm:p-8">
-          <div className="border-b border-[#EEF0FA] pb-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF0FF] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
-              <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>Paso Inicial • Cuenta de Proveedor</span>
-            </span>
-            <h2 className="mt-2 text-xl font-extrabold text-[#18192B] sm:text-2xl">
-              Crea tu Cuenta de Proveedor
-            </h2>
-            <p className="mt-1 text-xs text-[#7E849E]">
-              Comienza registrando únicamente tu correo y creando tu contraseña. Una vez dentro de tu sesión podrás completar los datos de tu negocio, régimen fiscal y paquetes.
-            </p>
-          </div>
-
-          <form onSubmit={handleCrearCuentaProveedor} className="mt-5 space-y-4 text-xs">
-            <div>
-              <label className="mb-1.5 block font-bold text-[#18192B]">
-                Correo electrónico
-              </label>
-              <input
-                type="email"
-                required
-                value={correoCuenta}
-                onChange={(e) => setCorreoCuenta(e.target.value)}
-                placeholder="negocio@correo.com"
-                className="w-full rounded-2xl border border-[#DCE0F4] bg-[#F6F7FE] px-3.5 py-2.5 text-xs text-[#18192B] outline-none transition focus:border-[#6D28D9] focus:bg-white"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
-                  Crear contraseña (mín. 8 caracteres)
-                </label>
-                <PasswordField
-                  name="passwordProveedor"
-                  value={passwordCuenta}
-                  onChange={(e) => setPasswordCuenta(e.target.value)}
-                  placeholder="Mínimo 8 caracteres"
-                  required
-                  minLength={8}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
-                  Confirmar contraseña
-                </label>
-                <PasswordField
-                  name="confirmPasswordProveedor"
-                  value={confirmPasswordCuenta}
-                  onChange={(e) => setConfirmPasswordCuenta(e.target.value)}
-                  placeholder="Repite tu contraseña"
-                  required
-                  minLength={8}
-                />
-              </div>
-            </div>
-
-            {errorMsg && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 p-3.5 text-xs font-bold text-rose-800">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <div className="space-y-2.5 pt-2">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-6 py-3 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-60 sm:text-sm"
-              >
-                {submitting ? (
-                  <>
-                    <Hourglass className="h-4 w-4 shrink-0 animate-pulse" />
-                    <span>Creando tu sesión de proveedor...</span>
-                  </>
-                ) : (
-                  <>
-                    <BadgeCheck className="h-4 w-4 shrink-0 text-white" />
-                    <span>Crear Cuenta y Entrar a mi Panel</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={abrirModalLoginProveedor}
-                className="w-full cursor-pointer rounded-none border border-[#E5E7EB] bg-[#F4F5F8] py-2 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#F3E8FF]/60"
-              >
-                ¿Ya tienes cuenta de Proveedor? Inicia sesión aquí
-              </button>
-            </div>
-
-            <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-[11px] text-[#7E849E]">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
-              <span>
-                Cuenta independiente para proveedores (puedes usar el mismo correo que en tu cuenta de organizador).
-              </span>
-            </p>
-          </form>
-        </div>
-      </section>
-
       {/* CÓMO FUNCIONA EL ESQUEMA DE PROVEEDORES */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-8">
         <div className="rounded-[30px] border border-white/80 bg-[#E2E5FA]/85 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_14px_34px_rgba(84,92,175,0.09)] sm:p-10">
@@ -791,7 +680,7 @@ export default function ProveedoresRegistroPage() {
             </div>
             <button
               type="button"
-              onClick={scrollToForm}
+              onClick={abrirModalRegistroProveedor}
               className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none border border-white/80 bg-[#6D28D9] px-6 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] sm:w-auto"
             >
               <BadgeCheck className="h-4 w-4 shrink-0" />
@@ -802,116 +691,248 @@ export default function ProveedoresRegistroPage() {
       </section>
 
       {/* =====================================================================
-          MODAL EXCLUSIVO DE INICIO DE SESIÓN DE PROVEEDOR (`/proveedores`)
+          MODAL FLOTANTE DE INICIO DE SESIÓN Y REGISTRO DE PROVEEDOR (`/proveedores`)
          ===================================================================== */}
       {loginModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#18192B]/60 p-4 backdrop-blur-xs"
-          onClick={() => !loggingIn && setLoginModalOpen(false)}
+          onClick={() =>
+            !loggingIn && !submitting && setLoginModalOpen(false)
+          }
         >
-          <form
-            onSubmit={handleLoginProveedor}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-[28px] border border-white bg-white p-6 text-[#18192B] shadow-[0_24px_60px_rgba(24,25,43,0.32)] sm:p-7"
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-[#EEF0FA] pb-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#5433FF]">
-                  <Store className="h-5 w-5" />
+          {authModalMode === "login" ? (
+            <form
+              onSubmit={handleLoginProveedor}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border border-white bg-white p-6 text-[#18192B] shadow-[0_24px_60px_rgba(24,25,43,0.32)] sm:p-7"
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-[#EEF0FA] pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#5433FF]">
+                    <Store className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                      PORTAL DE PROVEEDORES
+                    </span>
+                    <h3 className="text-base font-extrabold text-[#18192B] sm:text-lg">
+                      Iniciar Sesión como Proveedor
+                    </h3>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setLoginModalOpen(false)}
+                  className="rounded-xl p-1.5 text-[#8C91A7] hover:bg-[#F4F5FD] hover:text-[#18192B]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <p className="mt-3 text-xs text-[#6E748A]">
+                Ingresa las credenciales de tu cuenta de{" "}
+                <strong>Proveedor</strong> para abrir tu panel aquí mismo en{" "}
+                <strong>/proveedores</strong>.
+              </p>
+
+              <div className="mt-4 space-y-3.5 text-xs">
                 <div>
-                  <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
-                    PORTAL DE PROVEEDORES
+                  <label className="mb-1.5 block font-bold text-[#18192B]">
+                    Correo electrónico de Proveedor *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={loginCorreo}
+                    onChange={(e) => setLoginCorreo(e.target.value)}
+                    placeholder="negocio@correo.com"
+                    className="w-full rounded-2xl border border-[#DCE0F4] bg-[#F6F7FE] px-3.5 py-2.5 text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block font-bold text-[#18192B]">
+                    Contraseña *
+                  </label>
+                  <PasswordField
+                    name="loginPasswordProveedor"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="Tu contraseña de proveedor"
+                    required
+                  />
+                </div>
+
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#6E748A]">
+                  <input
+                    type="checkbox"
+                    checked={loginRemember}
+                    onChange={(e) => setLoginRemember(e.target.checked)}
+                    className="h-4 w-4 rounded accent-[#5433FF]"
+                  />
+                  <span>Mantener sesión de proveedor activa</span>
+                </label>
+
+                {loginErrorMsg && (
+                  <div className="flex items-start gap-2 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-xs font-bold text-rose-800">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                    <span>{loginErrorMsg}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-5 space-y-2.5">
+                <button
+                  type="submit"
+                  disabled={loggingIn}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-60 sm:text-sm"
+                >
+                  <LogIn className="h-4 w-4 shrink-0" />
+                  <span>
+                    {loggingIn
+                      ? "Ingresando..."
+                      : "Entrar a mi Panel de Proveedor"}
                   </span>
-                  <h3 className="text-base font-extrabold text-[#18192B] sm:text-lg">
-                    Iniciar Sesión como Proveedor
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginErrorMsg("");
+                    setErrorMsg("");
+                    setAuthModalMode("register");
+                  }}
+                  className="w-full cursor-pointer rounded-none border border-[#E5E7EB] bg-[#F4F5F8] py-2 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#F3E8FF]/60"
+                >
+                  ¿Aún no eres proveedor? Crear cuenta con correo y contraseña
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form
+              onSubmit={handleCrearCuentaProveedor}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-white bg-white p-6 text-[#18192B] shadow-[0_24px_60px_rgba(24,25,43,0.32)] sm:p-7"
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-[#EEF0FA] pb-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF0FF] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                    <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
+                    <span>Paso Inicial • Cuenta de Proveedor</span>
+                  </span>
+                  <h3 className="mt-2 text-lg font-extrabold text-[#18192B] sm:text-xl">
+                    Crea tu Cuenta de Proveedor
                   </h3>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLoginModalOpen(false)}
-                className="rounded-xl p-1.5 text-[#8C91A7] hover:bg-[#F4F5FD] hover:text-[#18192B]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <p className="mt-3 text-xs text-[#6E748A]">
-              Ingresa las credenciales de tu cuenta de <strong>Proveedor</strong>{" "}
-              para abrir tu panel aquí mismo en <strong>/proveedores</strong>.
-            </p>
-
-            <div className="mt-4 space-y-3.5 text-xs">
-              <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
-                  Correo electrónico de Proveedor *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={loginCorreo}
-                  onChange={(e) => setLoginCorreo(e.target.value)}
-                  placeholder="negocio@correo.com"
-                  className="w-full rounded-2xl border border-[#DCE0F4] bg-[#F6F7FE] px-3.5 py-2.5 text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
-                />
+                <button
+                  type="button"
+                  onClick={() => setLoginModalOpen(false)}
+                  className="rounded-xl p-1.5 text-[#8C91A7] hover:bg-[#F4F5FD] hover:text-[#18192B]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
 
-              <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
-                  Contraseña *
-                </label>
-                <PasswordField
-                  name="loginPasswordProveedor"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Tu contraseña de proveedor"
-                  required
-                />
-              </div>
+              <p className="mt-3 text-xs text-[#7E849E]">
+                Comienza registrando únicamente tu correo y creando tu
+                contraseña. Una vez dentro de tu sesión podrás completar los
+                datos de tu negocio, régimen fiscal y paquetes.
+              </p>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#6E748A]">
-                <input
-                  type="checkbox"
-                  checked={loginRemember}
-                  onChange={(e) => setLoginRemember(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#5433FF]"
-                />
-                <span>Mantener sesión de proveedor activa</span>
-              </label>
-
-              {loginErrorMsg && (
-                <div className="flex items-start gap-2 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-xs font-bold text-rose-800">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-                  <span>{loginErrorMsg}</span>
+              <div className="mt-4 space-y-3.5 text-xs">
+                <div>
+                  <label className="mb-1.5 block font-bold text-[#18192B]">
+                    Correo electrónico
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={correoCuenta}
+                    onChange={(e) => setCorreoCuenta(e.target.value)}
+                    placeholder="negocio@correo.com"
+                    className="w-full rounded-2xl border border-[#DCE0F4] bg-[#F6F7FE] px-3.5 py-2.5 text-xs text-[#18192B] outline-none transition focus:border-[#6D28D9] focus:bg-white"
+                  />
                 </div>
-              )}
-            </div>
 
-            <div className="mt-5 space-y-2.5">
-              <button
-                type="submit"
-                disabled={loggingIn}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-60 sm:text-sm"
-              >
-                <LogIn className="h-4 w-4 shrink-0" />
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block font-bold text-[#18192B]">
+                      Crear contraseña (mín. 8 caracteres)
+                    </label>
+                    <PasswordField
+                      name="passwordProveedor"
+                      value={passwordCuenta}
+                      onChange={(e) => setPasswordCuenta(e.target.value)}
+                      placeholder="Mínimo 8 caracteres"
+                      required
+                      minLength={8}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block font-bold text-[#18192B]">
+                      Confirmar contraseña
+                    </label>
+                    <PasswordField
+                      name="confirmPasswordProveedor"
+                      value={confirmPasswordCuenta}
+                      onChange={(e) => setConfirmPasswordCuenta(e.target.value)}
+                      placeholder="Repite tu contraseña"
+                      required
+                      minLength={8}
+                    />
+                  </div>
+                </div>
+
+                {errorMsg && (
+                  <div className="flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 p-3.5 text-xs font-bold text-rose-800">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-5 space-y-2.5">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-6 py-3 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:opacity-60 sm:text-sm"
+                >
+                  {submitting ? (
+                    <>
+                      <Hourglass className="h-4 w-4 shrink-0 animate-pulse" />
+                      <span>Creando tu sesión de proveedor...</span>
+                    </>
+                  ) : (
+                    <>
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-white" />
+                      <span>Crear Cuenta y Entrar a mi Panel</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginErrorMsg("");
+                    setErrorMsg("");
+                    setAuthModalMode("login");
+                  }}
+                  className="w-full cursor-pointer rounded-none border border-[#E5E7EB] bg-[#F4F5F8] py-2 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#F3E8FF]/60"
+                >
+                  ¿Ya tienes cuenta de Proveedor? Inicia sesión aquí
+                </button>
+              </div>
+
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] text-[#7E849E]">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                 <span>
-                  {loggingIn ? "Ingresando..." : "Entrar a mi Panel de Proveedor"}
+                  Cuenta independiente para proveedores (puedes usar el mismo
+                  correo que en tu cuenta de organizador).
                 </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginModalOpen(false);
-                  scrollToForm();
-                }}
-                className="w-full cursor-pointer rounded-none border border-[#E5E7EB] bg-[#F4F5F8] py-2 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#F3E8FF]/60"
-              >
-                ¿Aún no eres proveedor? Crear cuenta con correo y contraseña
-              </button>
-            </div>
-          </form>
+              </p>
+            </form>
+          )}
         </div>
       )}
     </div>

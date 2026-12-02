@@ -1,4 +1,4 @@
-const CACHE_NAME = "recuerdalo-pwa-v8";
+const CACHE_NAME = "recuerdalo-pwa-v9";
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",

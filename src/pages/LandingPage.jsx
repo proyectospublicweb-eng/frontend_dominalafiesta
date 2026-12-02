@@ -170,7 +170,7 @@ function LandingPage() {
   const [installNotice, setInstallNotice] = useState("");
   const navigate = useNavigate();
 
-  // Formulario flotante exclusivo para acceso a Administración (/Administraciónrec)
+  // Formulario flotante exclusivo para acceso a Administración (/Admin-Recuerdalo)
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [adminCorreo, setAdminCorreo] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
@@ -182,7 +182,7 @@ function LandingPage() {
     try {
       const { data } = await verifyAdminAuthRequest();
       if (data?.id) {
-        navigate("/Administraciónrec");
+        navigate("/Admin-Recuerdalo");
         return;
       }
     } catch {
@@ -208,7 +208,7 @@ function LandingPage() {
       });
       setAdminPassword("");
       setAdminModalOpen(false);
-      navigate("/Administraciónrec");
+      navigate("/Admin-Recuerdalo");
     } catch (err) {
       setAdminError(
         err.response?.data?.message ||
@@ -349,12 +349,12 @@ function LandingPage() {
                 Garantía
               </a>
               <span className="text-[#5C4EE5]">•</span>
-              <a
-                href="#proveedores"
+              <Link
+                to="/proveedores"
                 className="font-extrabold text-[#4338CA] transition hover:text-[#17162E]"
               >
                 Proveedores
-              </a>
+              </Link>
             </nav>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
@@ -416,12 +416,12 @@ function LandingPage() {
               Garantía
             </a>
             <span className="text-[#5C4EE5]">•</span>
-            <a
-              href="#proveedores"
+            <Link
+              to="/proveedores"
               className="font-extrabold text-[#4338CA] hover:text-[#17162E]"
             >
               Proveedores
-            </a>
+            </Link>
           </nav>
         </header>
 

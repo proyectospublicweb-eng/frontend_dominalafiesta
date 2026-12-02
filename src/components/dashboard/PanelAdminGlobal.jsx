@@ -918,7 +918,7 @@ export default function PanelAdminGlobal({
       <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
         <div className="mb-4 border-b border-[#E6E9F4] pb-4">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#5433FF]">
-            CONTROL DE ACCESO ADMINISTRATIVO • /ADMINISTRACIONREC
+            CONTROL DE ACCESO ADMINISTRATIVO • /ADMIN-RECUERDALO
           </span>
           <h3 className="mt-0.5 flex items-start gap-2 text-base font-extrabold text-[#18192B] sm:items-center sm:text-xl">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#6D28D9] sm:mt-0" />
@@ -1022,7 +1022,7 @@ export default function PanelAdminGlobal({
                   <p className="mt-1 text-[11px] text-[#68728D]">
                     {adm.creado_en
                       ? `Cuenta activa desde: ${formatFechaRegistro(adm.creado_en)}`
-                      : "Asigna una contraseña arriba para habilitar su acceso directo en /Administracionrec"}
+                      : "Asigna una contraseña arriba para habilitar su acceso directo en /Admin-Recuerdalo"}
                   </p>
                 </div>
 

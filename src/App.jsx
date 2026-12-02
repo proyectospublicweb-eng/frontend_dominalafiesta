@@ -27,17 +27,9 @@ function App() {
           {/* Página y Dashboard independiente de Proveedores */}
           <Route path="/proveedores" element={<ProveedoresRegistroPage />} />
 
-          {/* Portal y Dashboard independiente de Administración (con y sin tilde / codificado) */}
+          {/* Portal y Dashboard independiente de Administración */}
           <Route
-            path="/Administracionrec"
-            element={<AdministracionRecPage />}
-          />
-          <Route
-            path="/Administraciónrec"
-            element={<AdministracionRecPage />}
-          />
-          <Route
-            path="/Administraci%C3%B3nrec"
+            path="/Admin-Recuerdalo"
             element={<AdministracionRecPage />}
           />
 

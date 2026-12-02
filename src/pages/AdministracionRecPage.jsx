@@ -170,7 +170,7 @@ export default function AdministracionRecPage() {
   }
 
   // =========================================================================
-  // PANTALLA DE ACCESO EXCLUSIVO (CUANDO ENTRA DIRECTO A /Administracionrec SIN SESIÓN)
+  // PANTALLA DE ACCESO EXCLUSIVO (CUANDO ENTRA DIRECTO A /Admin-Recuerdalo SIN SESIÓN)
   // =========================================================================
   if (!adminUser) {
     return (

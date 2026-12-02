@@ -28,7 +28,7 @@
   RewriteRule ^ - [L]
 
   # 3. Rutas del panel y autenticación van directo a la SPA
-  RewriteRule ^(home|login|register|events|proveedores)(/.*)?$ index.html [L]
+  RewriteRule ^(home|login|register|events|proveedores|Admin-Recuerdalo)(/.*)?$ index.html [NC,L]
 
   # 4. Rutas públicas de invitación (/rsvp/:id, /invitacion/:id y /:eventoSlug/e:id):
   #    Inyecta etiquetas Open Graph (miniatura para WhatsApp, título y descripción) y entrega la SPA
