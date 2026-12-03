@@ -323,31 +323,43 @@ export default function AdministracionRecPage() {
         }`}
       >
         <div className="min-h-0 flex-1 overflow-y-auto pb-4">
-          {/* Identidad Superior */}
-          <div className="flex items-center justify-between px-6 pt-6 pb-5">
-            <Link to="/" className="flex items-center gap-2.5">
-              <img
-                src="/logo-recuerdalo.png?v=6"
-                alt="Recuérdalo"
-                className="h-9 w-9 shrink-0 rounded-xl border border-white/25 object-cover shadow-xs"
-              />
-              <div className="min-w-0">
-                <span className="block truncate text-sm font-extrabold tracking-tight text-white">
-                  Recuérdalo
-                </span>
-                <span className="block truncate text-[10px] font-bold text-[#9BA9FF]">
-                  Administración Central
-                </span>
-              </div>
-            </Link>
-
+          {/* Botón para cerrar el panel en vista móvil/tablet */}
+          <div className="flex justify-end px-4 pt-3 lg:hidden">
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="rounded-lg p-1 text-gray-400 hover:bg-white/10 hover:text-white lg:hidden"
+              className="flex items-center justify-center rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+              aria-label="Cerrar menú"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4 stroke-[2.2]" />
             </button>
+          </div>
+
+          {/* Tarjeta superior con logo Recuérdalo y etiqueta de sesión Administración */}
+          <div className="mx-3.5 mt-2 mb-4 rounded-2xl bg-[#23263A] p-3 sm:mx-4 sm:p-3.5 lg:mt-4">
+            <div className="flex items-center gap-2.5">
+              <Link to="/" className="shrink-0" title="Ir a Recuerdalo.com.mx">
+                <img
+                  src="/logo-recuerdalo.png?v=6"
+                  alt="Recuérdalo"
+                  className="h-9 w-9 rounded-xl object-cover"
+                />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <p className="truncate text-[11px] font-bold text-white sm:text-xs">
+                    Recuerdalo.com.mx
+                  </p>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-300">
+                    <span>Administración</span>
+                  </span>
+                </div>
+                <p className="truncate text-[10px] text-[#8E94B2]">
+                  {adminUser.correoRegistro}
+                </p>
+              </div>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#4CE0B3]" />
+            </div>
           </div>
 
           {/* Menú Lateral Administrativo (Cero opciones de Organizador) */}

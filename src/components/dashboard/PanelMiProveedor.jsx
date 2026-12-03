@@ -17,6 +17,8 @@ import {
   Hourglass,
   Image as ImageIcon,
   Info,
+  Lock,
+  MapPin,
   Menu,
   MessageSquare,
   Package,
@@ -137,6 +139,17 @@ const EMPTY_REFERENCIAS = [
   },
 ];
 
+function createEmptySucursal(index = 0) {
+  return {
+    idsucursal: null,
+    nombre_sucursal: index === 0 ? "Sucursal Principal" : `Sucursal ${index + 1}`,
+    estado: "Ningúno",
+    municipio: "Ningúno",
+    ubicacion_mapa: "",
+    direccion: "",
+  };
+}
+
 function formatMXN(amount) {
   const num = Number(amount) || 0;
   return num.toLocaleString("es-MX", {
@@ -230,9 +243,11 @@ export default function PanelMiProveedor({
   };
 
   const [registrado, setRegistrado] = useState(false);
+  const [sucursalesGuardadas, setSucursalesGuardadas] = useState([]);
   const [categorias, setCategorias] = useState(DEFAULT_CATEGORIAS);
   const [paquetes, setPaquetes] = useState([]);
   const [ventasAsignadas, setVentasAsignadas] = useState([]);
+  const puedeCrearPaquetes = registrado && sucursalesGuardadas.length > 0;
   const [metricas, setMetricas] = useState({
     totalPaquetes: 0,
     paquetesAcordados: 0,
@@ -259,6 +274,7 @@ export default function PanelMiProveedor({
     estatus_perfil: "En revisión",
     notas_admin: "",
     activo_proveedor: true,
+    sucursales: [createEmptySucursal(0)],
     referencias_comerciales: EMPTY_REFERENCIAS.map((r) => ({ ...r })),
   });
 
@@ -279,6 +295,7 @@ export default function PanelMiProveedor({
   const [paqueteForm, setPaqueteForm] = useState({
     titulo: "",
     categoria: DEFAULT_CATEGORIAS[0],
+    sucursal_seleccion: "ALL",
     capacidad_sugerida: "",
     precio_base_proveedor: "",
     incluye: "",
@@ -313,10 +330,32 @@ export default function PanelMiProveedor({
         setCategorias(data.categoriasDisponibles);
       }
       setRegistrado(Boolean(data?.registrado));
+      const sucsApi = Array.isArray(data?.sucursales) ? data.sucursales : [];
+      setSucursalesGuardadas(sucsApi);
       if (data?.perfil) {
         const refsApi = Array.isArray(data.perfil.referencias_comerciales)
           ? data.perfil.referencias_comerciales
           : [];
+        const sucursalesIniciales =
+          sucsApi.length > 0
+            ? sucsApi.map((s, idx) => ({
+                idsucursal: s.idsucursal || null,
+                nombre_sucursal:
+                  s.nombre_sucursal ||
+                  (idx === 0 ? "Sucursal Principal" : `Sucursal ${idx + 1}`),
+                estado: s.estado || "Ningúno",
+                municipio: s.municipio || "Ningúno",
+                ubicacion_mapa: s.ubicacion_mapa || "",
+                direccion: s.direccion || "",
+              }))
+            : [
+                {
+                  ...createEmptySucursal(0),
+                  estado: data.perfil.estado_cobertura || "Ningúno",
+                  municipio: data.perfil.municipio_cobertura || "Ningúno",
+                },
+              ];
+
         setPerfilForm({
           idproveedor: data.perfil.idproveedor || null,
           tipo_persona:
@@ -334,6 +373,7 @@ export default function PanelMiProveedor({
           estatus_perfil: data.perfil.estatus_perfil || "En revisión",
           notas_admin: data.perfil.notas_admin || "",
           activo_proveedor: data.perfil.activo_proveedor !== false,
+          sucursales: sucursalesIniciales,
           referencias_comerciales: [0, 1].map((idx) => ({
             nombre_contacto: refsApi[idx]?.nombre_contacto || "",
             numero_contacto: refsApi[idx]?.numero_contacto || "",
@@ -382,10 +422,10 @@ export default function PanelMiProveedor({
 
   useEffect(() => {
     if (!triggerNuevoPaquete || loading) return;
-    if (!registrado) {
+    if (!puedeCrearPaquetes) {
       setActiveTab("perfil");
       showToast(
-        "Primero completa y guarda el perfil de tu negocio en Perfil para agregar paquetes.",
+        "Para crear paquetes de servicios o productos primero debes completar tu Perfil y registrar por lo menos una sucursal (Estado/Municipio, Ubicación Link Map y Dirección).",
         true
       );
       return;
@@ -401,11 +441,10 @@ export default function PanelMiProveedor({
     []
   );
 
-  const municipiosDisponibles = useMemo(() => {
-    const est = perfilForm.estado_cobertura;
-    if (!est || est === "Ningúno") return [];
-    return catalogosMexico?.municipiosPorEstado?.[est] || [];
-  }, [perfilForm.estado_cobertura]);
+  const getMunicipiosPorEstado = (estadoNombre) => {
+    if (!estadoNombre || estadoNombre === "Ningúno") return [];
+    return catalogosMexico?.municipiosPorEstado?.[estadoNombre] || [];
+  };
 
   const paquetesFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -552,8 +591,82 @@ export default function PanelMiProveedor({
     });
   };
 
+  const handleActualizarSucursal = (idx, field, value) => {
+    setPerfilForm((prev) => {
+      const nextSucs = Array.isArray(prev.sucursales)
+        ? [...prev.sucursales]
+        : [createEmptySucursal(0)];
+      const updated = {
+        ...nextSucs[idx],
+        [field]: value,
+      };
+      if (field === "estado") {
+        updated.municipio = "Ningúno";
+      }
+      nextSucs[idx] = updated;
+      return {
+        ...prev,
+        sucursales: nextSucs,
+      };
+    });
+  };
+
+  const handleAgregarSucursal = () => {
+    setPerfilForm((prev) => {
+      const curr = Array.isArray(prev.sucursales) ? prev.sucursales : [];
+      return {
+        ...prev,
+        sucursales: [...curr, createEmptySucursal(curr.length)],
+      };
+    });
+  };
+
+  const handleEliminarSucursal = (idx) => {
+    setPerfilForm((prev) => {
+      const curr = Array.isArray(prev.sucursales) ? prev.sucursales : [];
+      if (curr.length <= 1) return prev;
+      return {
+        ...prev,
+        sucursales: curr.filter((_, i) => i !== idx),
+      };
+    });
+  };
+
   const handleGuardarPerfil = async (e) => {
     e.preventDefault();
+    const sucs = Array.isArray(perfilForm.sucursales)
+      ? perfilForm.sucursales
+      : [];
+    if (sucs.length === 0) {
+      showToast(
+        "Es obligatorio registrar por lo menos una sucursal de tu negocio.",
+        true
+      );
+      return;
+    }
+    for (let i = 0; i < sucs.length; i++) {
+      const s = sucs[i];
+      const tag = sucs.length > 1 ? ` #${i + 1}` : "";
+      if (!s.estado || s.estado === "Ningúno") {
+        showToast(`Selecciona el Estado de tu Sucursal${tag}.`, true);
+        return;
+      }
+      if (!s.municipio || s.municipio === "Ningúno") {
+        showToast(`Selecciona el Municipio de tu Sucursal${tag}.`, true);
+        return;
+      }
+      if (!String(s.ubicacion_mapa || "").trim()) {
+        showToast(
+          `Ingresa la Ubicación (Link Map) de tu Sucursal${tag}.`,
+          true
+        );
+        return;
+      }
+      if (!String(s.direccion || "").trim()) {
+        showToast(`Ingresa la Dirección completa de tu Sucursal${tag}.`, true);
+        return;
+      }
+    }
     try {
       setSavingPerfil(true);
       setErrorMsg("");
@@ -579,10 +692,19 @@ export default function PanelMiProveedor({
   };
 
   const abrirNuevoPaquete = () => {
+    if (!puedeCrearPaquetes) {
+      setActiveTab("perfil");
+      showToast(
+        "Debes completar tu Perfil y guardar por lo menos una sucursal (Estado/Municipio, Ubicación Link Map y Dirección) antes de crear paquetes.",
+        true
+      );
+      return;
+    }
     setEditingPaqueteId(null);
     setPaqueteForm({
       titulo: "",
       categoria: perfilForm.categoria_principal || categorias[0],
+      sucursal_seleccion: "ALL",
       capacidad_sugerida: "",
       precio_base_proveedor: "",
       incluye: "",
@@ -593,10 +715,22 @@ export default function PanelMiProveedor({
   };
 
   const abrirEditarPaquete = (paq) => {
+    if (!puedeCrearPaquetes) {
+      setActiveTab("perfil");
+      showToast(
+        "Registra y guarda por lo menos una sucursal en tu Perfil para administrar tus paquetes.",
+        true
+      );
+      return;
+    }
     setEditingPaqueteId(paq.idpaquete);
     setPaqueteForm({
       titulo: paq.titulo || "",
       categoria: paq.categoria || perfilForm.categoria_principal || categorias[0],
+      sucursal_seleccion:
+        paq.aplica_todas_sucursales === false && paq.idsucursal
+          ? String(paq.idsucursal)
+          : "ALL",
       capacidad_sugerida: paq.capacidad_sugerida || "",
       precio_base_proveedor: String(paq.precio_base_proveedor || ""),
       incluye: paq.incluye || "",
@@ -819,6 +953,34 @@ export default function PanelMiProveedor({
           </button>
         </div>
       </div>
+
+      {/* AVISO OBLIGATORIO DE SUCURSAL CUANDO AÚN NO TIENE SUCURSAL GUARDADA */}
+      {!puedeCrearPaquetes && (
+        <div className="flex flex-col justify-between gap-3 rounded-none border-2 border-[#C7CEFA] border-l-4 border-l-[#6D28D9] bg-white p-4 shadow-[0_10px_24px_rgba(84,92,175,0.08)] sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#EEF0FF] text-[#6D28D9]">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-[#18192B] sm:text-sm">
+                Requisito obligatorio para crear paquetes: Registra al menos 1 sucursal
+              </p>
+              <p className="mt-0.5 text-xs text-[#68728D]">
+                Las opciones para crear paquetes de servicios o productos permanecerán bloqueadas hasta que completes tu perfil y guardes por lo menos una sucursal (Estado/Municipio, Ubicación Link Map y Dirección).
+              </p>
+            </div>
+          </div>
+          {activeTab !== "perfil" && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("perfil")}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
+            >
+              <span>Registrar Sucursal en Perfil</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* BANNER DE PROPUESTAS PENDIENTES (SI EXISTEN) */}
       {metricas.propuestasPendientes > 0 && activeTab !== "paquetes" && (
@@ -1302,60 +1464,6 @@ export default function PanelMiProveedor({
 
                 <div className="sm:col-span-1 lg:col-span-4">
                   <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
-                    Estado donde Ofreces Servicio
-                  </label>
-                  <select
-                    value={perfilForm.estado_cobertura}
-                    onChange={(e) =>
-                      setPerfilForm((p) => ({
-                        ...p,
-                        estado_cobertura: e.target.value,
-                        municipio_cobertura: "Ningúno",
-                      }))
-                    }
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-xs font-semibold text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white"
-                  >
-                    <option value="Ningúno">Ningúno / Nacional</option>
-                    {estadosLista.map((est) => (
-                      <option key={est.key} value={est.nombre}>
-                        {est.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-1 lg:col-span-4">
-                  <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
-                    Municipio Base
-                  </label>
-                  <select
-                    disabled={
-                      !perfilForm.estado_cobertura ||
-                      perfilForm.estado_cobertura === "Ningúno"
-                    }
-                    value={perfilForm.municipio_cobertura}
-                    onChange={(e) =>
-                      setPerfilForm((p) => ({
-                        ...p,
-                        municipio_cobertura: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-xs font-semibold text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white disabled:opacity-60"
-                  >
-                    <option value="Ningúno">Todos / Seleccionar</option>
-                    {municipiosDisponibles.map((mun) => (
-                      <option
-                        key={typeof mun === "string" ? mun : mun.nombre}
-                        value={typeof mun === "string" ? mun : mun.nombre}
-                      >
-                        {typeof mun === "string" ? mun : mun.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-1 lg:col-span-6">
-                  <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
                     Zonas de Cobertura o Modalidad de Entrega
                   </label>
                   <input
@@ -1372,7 +1480,7 @@ export default function PanelMiProveedor({
                   />
                 </div>
 
-                <div className="sm:col-span-2 lg:col-span-6">
+                <div className="sm:col-span-2 lg:col-span-4">
                   <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
                     Página de Facebook / Instagram / Catálogo (Privado para verificación)
                   </label>
@@ -1406,6 +1514,219 @@ export default function PanelMiProveedor({
                     placeholder="Describe qué ofreces, experiencia, horarios o detalles clave de tu negocio..."
                     className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] p-3.5 text-xs font-medium text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white"
                   />
+                </div>
+              </div>
+
+              {/* SUCURSALES OBLIGATORIAS DEL PROVEEDOR (MÍNIMO 1 SUCURSAL) */}
+              <div className="mt-6 rounded-[24px] border-2 border-[#D4D8F8] bg-[#EEF0FC]/80 p-4 sm:p-5">
+                <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF] shadow-2xs">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                      <span>Requisito Obligatorio • Cobertura por Zona</span>
+                    </span>
+                    <h4 className="mt-2 text-sm font-extrabold text-[#18192B] sm:text-base">
+                      Sucursales de tu Negocio (Mínimo 1 sucursal obligatoria) *
+                    </h4>
+                    <p className="mt-0.5 text-[11px] text-[#5B617D]">
+                      Registra por lo menos una sucursal con Estado, Municipio, Ubicación (Link Map) y Dirección para habilitar la creación de paquetes y mostrar tus servicios automáticamente a los organizadores de tu misma zona.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleAgregarSucursal}
+                    className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] sm:w-auto"
+                  >
+                    <Plus className="h-4 w-4 shrink-0" />
+                    <span>Agregar otra Sucursal</span>
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {(perfilForm.sucursales || []).map((suc, idx) => {
+                    const munsSuc = getMunicipiosPorEstado(suc.estado);
+                    const rawMap = String(suc.ubicacion_mapa || "").trim();
+                    const isHttpMap = /^https?:\/\//i.test(rawMap);
+
+                    return (
+                      <div
+                        key={suc.idsucursal ? `suc-${suc.idsucursal}` : `suc-new-${idx}`}
+                        className="relative overflow-hidden rounded-none border-2 border-white bg-white p-4 pr-6 text-xs shadow-[0_10px_24px_rgba(84,92,175,0.08)] sm:p-5"
+                      >
+                        <span
+                          className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl"
+                          style={{
+                            backgroundColor:
+                              idx % 2 === 0 ? "#5246F5" : "#16C784",
+                          }}
+                        />
+
+                        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0FA] pb-2.5">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 bg-[#EEF0FF] px-3 py-1 text-[11px] font-extrabold text-[#5433FF]">
+                              <MapPin className="h-3.5 w-3.5 shrink-0" />
+                              <span>Sucursal #{idx + 1} *</span>
+                            </span>
+                            {suc.idsucursal && (
+                              <span className="bg-[#DCFCE7] px-2.5 py-0.5 text-[10px] font-extrabold text-[#15803D]">
+                                ✓ Guardada
+                              </span>
+                            )}
+                          </div>
+
+                          {(perfilForm.sucursales || []).length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleEliminarSucursal(idx)}
+                              className="inline-flex cursor-pointer items-center gap-1 border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100"
+                            >
+                              <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                              <span>Quitar sucursal</span>
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+                          <div className="sm:col-span-2 lg:col-span-4">
+                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                              Nombre o Alias de Sucursal *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={suc.nombre_sucursal}
+                              onChange={(e) =>
+                                handleActualizarSucursal(
+                                  idx,
+                                  "nombre_sucursal",
+                                  e.target.value
+                                )
+                              }
+                              placeholder="Ej. Sucursal Matriz / Bodega Norte"
+                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                            />
+                          </div>
+
+                          <div className="sm:col-span-1 lg:col-span-4">
+                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                              Estado *
+                            </label>
+                            <select
+                              required
+                              value={
+                                suc.estado === "Ningúno" ? "" : suc.estado || ""
+                              }
+                              onChange={(e) =>
+                                handleActualizarSucursal(
+                                  idx,
+                                  "estado",
+                                  e.target.value || "Ningúno"
+                                )
+                              }
+                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                            >
+                              <option value="">Seleccionar Estado...</option>
+                              {estadosLista.map((est) => (
+                                <option key={est.key} value={est.nombre}>
+                                  {est.nombre}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="sm:col-span-1 lg:col-span-4">
+                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                              Municipio *
+                            </label>
+                            <select
+                              required
+                              disabled={
+                                !suc.estado || suc.estado === "Ningúno"
+                              }
+                              value={
+                                suc.municipio === "Ningúno"
+                                  ? ""
+                                  : suc.municipio || ""
+                              }
+                              onChange={(e) =>
+                                handleActualizarSucursal(
+                                  idx,
+                                  "municipio",
+                                  e.target.value || "Ningúno"
+                                )
+                              }
+                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white disabled:opacity-60"
+                            >
+                              <option value="">Seleccionar Municipio...</option>
+                              {munsSuc.map((mun) => {
+                                const mName =
+                                  typeof mun === "string" ? mun : mun.nombre;
+                                return (
+                                  <option key={mName} value={mName}>
+                                    {mName}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          </div>
+
+                          <div className="sm:col-span-1 lg:col-span-6">
+                            <div className="mb-1 flex items-center justify-between gap-2">
+                              <label className="block text-[11px] font-bold text-[#18192B]">
+                                Ubicación (Link Map) *
+                              </label>
+                              {isHttpMap && (
+                                <a
+                                  href={rawMap}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#5433FF] hover:underline"
+                                >
+                                  <span>Ver Mapa</span>
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              )}
+                            </div>
+                            <input
+                              type="url"
+                              required
+                              value={suc.ubicacion_mapa}
+                              onChange={(e) =>
+                                handleActualizarSucursal(
+                                  idx,
+                                  "ubicacion_mapa",
+                                  e.target.value
+                                )
+                              }
+                              placeholder="https://maps.app.goo.gl/... o https://www.google.com/maps/..."
+                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                            />
+                          </div>
+
+                          <div className="sm:col-span-1 lg:col-span-6">
+                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                              Dirección *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={suc.direccion}
+                              onChange={(e) =>
+                                handleActualizarSucursal(
+                                  idx,
+                                  "direccion",
+                                  e.target.value
+                                )
+                              }
+                              placeholder="Calle, número, colonia y código postal..."
+                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1735,36 +2056,51 @@ export default function PanelMiProveedor({
 
                   <button
                     type="button"
-                    disabled={!registrado}
+                    disabled={!puedeCrearPaquetes}
                     onClick={abrirNuevoPaquete}
                     title={
-                      registrado
+                      puedeCrearPaquetes
                         ? "Agregar un nuevo paquete o servicio"
-                        : "Primero guarda los datos de tu negocio en la pestaña Perfil"
+                        : "Bloqueado: completa tu Perfil y registra al menos 1 sucursal para habilitar esta opción"
                     }
                     className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <Plus className="h-4 w-4 shrink-0 stroke-[2.5]" />
+                    {puedeCrearPaquetes ? (
+                      <Plus className="h-4 w-4 shrink-0 stroke-[2.5]" />
+                    ) : (
+                      <Lock className="h-4 w-4 shrink-0" />
+                    )}
                     <span>Agregar Paquete</span>
                   </button>
                 </div>
               </div>
 
-              {!registrado ? (
-                <div className="rounded-[24px] border border-dashed border-[#C7CCF0] bg-[#F6F7FE] p-8 text-center text-xs text-[#6E748A]">
-                  <p>
-                    Completa y guarda primero tu{" "}
+              {!puedeCrearPaquetes ? (
+                <div className="rounded-none border-2 border-dashed border-[#C7CCF0] bg-[#F6F7FE] p-8 text-center text-xs text-[#6E748A]">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-none bg-[#EEF0FF] text-[#6D28D9]">
+                    <Lock className="h-6 w-6" />
+                  </div>
+                  <p className="text-sm font-extrabold text-[#18192B]">
+                    Creación de paquetes bloqueada temporalmente
+                  </p>
+                  <p className="mx-auto mt-1.5 max-w-lg leading-relaxed">
+                    Para poder crear paquetes de servicios o productos es obligatorio completar tu{" "}
                     <strong className="text-[#18192B]">
-                      Perfil Comercial y Expediente Fiscal
+                      Perfil Comercial
                     </strong>{" "}
-                    para habilitar el registro de paquetes, fotografías y precios.
+                    y registrar{" "}
+                    <strong className="text-[#18192B]">
+                      por lo menos una sucursal
+                    </strong>{" "}
+                    con Estado/Municipio, Ubicación (Link Map) y Dirección.
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab("perfil")}
-                    className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
+                    className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
                   >
-                    <span>Ir a Perfil</span>
+                    <MapPin className="h-4 w-4 shrink-0" />
+                    <span>Ir a Perfil para registrar Sucursal</span>
                   </button>
                 </div>
               ) : paquetesFiltrados.length === 0 ? (
@@ -1830,9 +2166,18 @@ export default function PanelMiProveedor({
                           <div>
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div className="min-w-0 flex-1">
-                                <span className="inline-block rounded-lg bg-[#EEF0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5433FF]">
-                                  {paq.categoria}
-                                </span>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="inline-block rounded-lg bg-[#EEF0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5433FF]">
+                                    {paq.categoria}
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 rounded-lg bg-[#E8FBF3] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0F9D65]">
+                                    <MapPin className="h-3 w-3 shrink-0" />
+                                    <span>
+                                      {paq.sucursal_etiqueta ||
+                                        "Todas las sucursales"}
+                                    </span>
+                                  </span>
+                                </div>
                                 <h4 className="mt-1.5 text-sm font-extrabold text-[#18192B] sm:text-base">
                                   {paq.titulo}
                                 </h4>
@@ -2480,6 +2825,36 @@ export default function PanelMiProveedor({
                     className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 font-bold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-bold text-[#18192B]">
+                  Sucursal a la que pertenece este servicio o producto *
+                </label>
+                <select
+                  required
+                  value={paqueteForm.sucursal_seleccion || "ALL"}
+                  onChange={(e) =>
+                    setPaqueteForm((p) => ({
+                      ...p,
+                      sucursal_seleccion: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                >
+                  <option value="ALL">
+                    Todas las sucursales ({sucursalesGuardadas.length})
+                  </option>
+                  {sucursalesGuardadas.map((suc) => (
+                    <option key={suc.idsucursal} value={String(suc.idsucursal)}>
+                      {suc.nombre_sucursal} — {suc.municipio}, {suc.estado} (
+                      {suc.direccion})
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-[#7E849E]">
+                  Los organizadores verán este paquete automáticamente cuando su evento coincida con el Estado y Municipio de la(s) sucursal(es) seleccionada(s).
+                </p>
               </div>
 
               <div>

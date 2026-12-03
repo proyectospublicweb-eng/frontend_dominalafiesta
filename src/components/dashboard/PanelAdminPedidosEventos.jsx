@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Copy,
+  ExternalLink,
   Hourglass,
   Mail,
   MapPin,
@@ -802,6 +803,70 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                   : "Nacional / General"}
                               </span>
                             </p>
+
+                            {/* Sucursal asignada al paquete o sucursales del proveedor */}
+                            {sol.sucursal_asignada ? (
+                              <div className="mt-1.5 rounded-none border border-[#B7F0D8] bg-[#F0FDF7] p-2 text-[11px] text-[#065F46]">
+                                <p className="font-extrabold">
+                                  Sucursal del paquete:{" "}
+                                  {sol.sucursal_asignada.nombre_sucursal ||
+                                    "Sucursal específica"}{" "}
+                                  ({sol.sucursal_asignada.municipio},{" "}
+                                  {sol.sucursal_asignada.estado})
+                                </p>
+                                <p className="mt-0.5 break-words text-[#18192B]">
+                                  <strong>Dirección:</strong>{" "}
+                                  {sol.sucursal_asignada.direccion || "—"}
+                                </p>
+                                {sol.sucursal_asignada.ubicacion_mapa && (
+                                  <a
+                                    href={sol.sucursal_asignada.ubicacion_mapa}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-1 inline-flex items-center gap-1 font-bold text-[#059669] underline hover:text-[#047857]"
+                                  >
+                                    <span>Ver Mapa de Sucursal</span>
+                                    <ExternalLink className="h-3 w-3 shrink-0" />
+                                  </a>
+                                )}
+                              </div>
+                            ) : Array.isArray(sol.proveedor_sucursales) &&
+                              sol.proveedor_sucursales.length > 0 ? (
+                              <div className="mt-1.5 rounded-none border border-[#D4D8F8] bg-[#F8F9FE] p-2 text-[11px] text-[#2B2D42]">
+                                <p className="font-extrabold text-[#5C4EE5]">
+                                  Aplica en todas sus sucursales (
+                                  {sol.proveedor_sucursales.length}):
+                                </p>
+                                <div className="mt-1 space-y-1">
+                                  {sol.proveedor_sucursales.map((s, idxS) => (
+                                    <div
+                                      key={s.idsucursal || idxS}
+                                      className="border-t border-[#E2E6F3] pt-1 first:border-t-0 first:pt-0"
+                                    >
+                                      <strong>
+                                        {s.nombre_sucursal ||
+                                          `Sucursal #${idxS + 1}`}
+                                      </strong>{" "}
+                                      ({s.municipio}, {s.estado}) —{" "}
+                                      <span className="text-[#5B617A]">
+                                        {s.direccion}
+                                      </span>
+                                      {s.ubicacion_mapa && (
+                                        <a
+                                          href={s.ubicacion_mapa}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="ml-1.5 inline-flex items-center gap-0.5 font-bold text-[#059669] underline"
+                                        >
+                                          <span>Mapa</span>
+                                          <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                                        </a>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : null}
                             {sol.proveedor_redes && (
                               <p className="truncate">
                                 <strong className="text-[#68728D]">

@@ -315,16 +315,16 @@ function DetalleInvitacionRecibida({
   };
 
   return (
-    <div className="space-y-6 text-[#1E2235]">
+    <div className="space-y-6 text-[#1B254B]">
       {/* =====================================================================
-          BARRA SUPERIOR DE NAVEGACIÓN INTERNA (VOLVER + ATAJOS A LAS 3 ZONAS)
+          BARRA SUPERIOR DE NAVEGACIÓN INTERNA EN ACRÍLICO
          ===================================================================== */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#DCE0E8] bg-white p-3 shadow-[0_8px_24px_rgba(30,42,70,0.05)] sm:flex-row sm:items-center sm:justify-between sm:p-4">
+      <div className="flex flex-col gap-3 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_30px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2D3047] px-3 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#1E2029] sm:flex-initial sm:px-3.5"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] sm:flex-initial"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
             <span className="truncate">Volver a Mis Invitaciones</span>
@@ -334,7 +334,7 @@ function DetalleInvitacionRecibida({
             type="button"
             onClick={fetchDetalleActualizado}
             disabled={loadingDetalle}
-            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#DCE0E8] bg-[#F8FAFC] px-3 py-2 text-xs font-bold text-[#55617C] transition hover:border-[#2B7FFF] hover:text-[#2B7FFF] disabled:opacity-50"
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] disabled:opacity-50"
             title="Sincronizar información más reciente del evento"
           >
             <RefreshCw
@@ -351,7 +351,7 @@ function DetalleInvitacionRecibida({
           <button
             type="button"
             onClick={() => scrollToZone(detalleZoneRef)}
-            className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#2B7FFF]/30 bg-[#2B7FFF]/10 px-2 py-2 text-[10px] font-extrabold text-[#2B7FFF] transition hover:bg-[#2B7FFF] hover:text-white min-[400px]:gap-1.5 min-[400px]:text-[11px] sm:px-3.5 sm:text-xs"
+            className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-2 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] min-[400px]:gap-1.5 min-[400px]:text-[11px] sm:px-3.5 sm:text-xs"
           >
             <Ticket className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">1. Detalle</span>
@@ -360,7 +360,7 @@ function DetalleInvitacionRecibida({
           <button
             type="button"
             onClick={() => scrollToZone(fotosZoneRef)}
-            className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#10B981]/35 bg-[#10B981]/10 px-2 py-2 text-[10px] font-extrabold text-[#059669] transition hover:bg-[#10B981] hover:text-white min-[400px]:gap-1.5 min-[400px]:text-[11px] sm:px-3.5 sm:text-xs"
+            className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-2 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] min-[400px]:gap-1.5 min-[400px]:text-[11px] sm:px-3.5 sm:text-xs"
           >
             <Camera className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">2. Fotos y Reels</span>
@@ -369,7 +369,7 @@ function DetalleInvitacionRecibida({
           <button
             type="button"
             onClick={() => scrollToZone(itinerarioZoneRef)}
-            className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#6D28D9]/30 bg-[#6D28D9]/10 px-2 py-2 text-[10px] font-extrabold text-[#6D28D9] transition hover:bg-[#6D28D9] hover:text-white min-[400px]:gap-1.5 min-[400px]:text-[11px] sm:px-3.5 sm:text-xs"
+            className="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-2 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] min-[400px]:gap-1.5 min-[400px]:text-[11px] sm:px-3.5 sm:text-xs"
           >
             <Clock className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">3. Itinerario</span>
@@ -378,11 +378,11 @@ function DetalleInvitacionRecibida({
       </div>
 
       {/* =====================================================================
-          ZONA 1: DETALLE DE LA INVITACIÓN (INFORMACIÓN, UBICACIÓN Y PASE QR)
+          ZONA 1: DETALLE DE LA INVITACIÓN EN TRANSPARENCIA ACRÍLICA
          ===================================================================== */}
       <section
         ref={detalleZoneRef}
-        className="overflow-hidden rounded-[22px] border border-[#DCE0E8] bg-white shadow-[0_12px_32px_rgba(30,42,70,0.06)]"
+        className="overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_16px_38px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85]"
       >
         {/* Banner Superior con Imagen de Portada y Resumen Principal (expansible sin recortar texto en móvil) */}
         <div className="relative flex min-h-[13.5rem] w-full flex-col justify-end overflow-hidden bg-[#181B2C] sm:min-h-[16rem] lg:min-h-[18.5rem]">
@@ -475,17 +475,17 @@ function DetalleInvitacionRecibida({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Columna Izquierda: Datos del Evento, Mapa y Mesa de Regalos */}
             <div className="space-y-5 lg:col-span-7">
-              {/* Tarjetas de datos clave */}
+              {/* Tarjetas de datos clave en Acrílico */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex items-start gap-3 rounded-2xl border border-[#E5E9F2] bg-[#F8FAFC] p-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2B7FFF]/15 text-[#2B7FFF]">
+                <div className="flex items-start gap-3 rounded-2xl border border-white/80 bg-white/58 p-3.5 backdrop-blur-md">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/70 text-[#1652F0]">
                     <Calendar className="h-4 w-4 shrink-0" />
                   </span>
                   <div className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#7B819A]">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5E6B8A]">
                       Fecha y Hora del Evento
                     </span>
-                    <p className="mt-0.5 text-xs font-extrabold text-[#1E2235] sm:text-sm">
+                    <p className="mt-0.5 text-xs font-extrabold text-[#1B254B] sm:text-sm">
                       {fechaEventoStr || "Por confirmar"} •{" "}
                       {eventoData?.hora_evento || "20:00"} hrs
                     </p>
@@ -501,43 +501,43 @@ function DetalleInvitacionRecibida({
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#E5E9F2] bg-[#F8FAFC] p-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#6D28D9]/12 text-[#6D28D9]">
+                <div className="flex items-start gap-3 rounded-2xl border border-white/80 bg-white/58 p-3.5 backdrop-blur-md">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/70 text-[#6D28D9]">
                     <Shirt className="h-4 w-4 shrink-0" />
                   </span>
                   <div className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#7B819A]">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5E6B8A]">
                       Código de Vestimenta y Modalidad
                     </span>
-                    <p className="mt-0.5 text-xs font-extrabold text-[#1E2235] sm:text-sm">
+                    <p className="mt-0.5 text-xs font-extrabold text-[#1B254B] sm:text-sm">
                       {eventoData?.codigo_vestimenta || "Formal / Libre"}
                     </p>
-                    <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#55617C]">
+                    <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#4E5A78]">
                       <Users className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                       <span>Modalidad: {modalidadEvento}</span>
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#E5E9F2] bg-[#F8FAFC] p-3.5 sm:col-span-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#10B981]/15 text-[#059669]">
+                <div className="flex items-start gap-3 rounded-2xl border border-white/80 bg-white/58 p-3.5 backdrop-blur-md sm:col-span-2">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/70 text-[#17875D]">
                     <MapPin className="h-4 w-4 shrink-0" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#7B819A]">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5E6B8A]">
                       Lugar y Dirección
                     </span>
-                    <p className="mt-0.5 text-xs font-extrabold text-[#1E2235] sm:text-sm">
+                    <p className="mt-0.5 text-xs font-extrabold text-[#1B254B] sm:text-sm">
                       {eventoData?.lugar || "Lugar por confirmar"}
                     </p>
                     {eventoData?.direccion && (
-                      <p className="mt-0.5 break-words text-xs text-[#55617C]">
+                      <p className="mt-0.5 break-words text-xs text-[#4E5A78]">
                         {eventoData.direccion}
                       </p>
                     )}
                     {eventoData?.estado_evento &&
                       !/^ning[uú]no$/i.test(eventoData.estado_evento) && (
-                        <p className="mt-0.5 text-[11px] font-semibold text-[#7B819A]">
+                        <p className="mt-0.5 text-[11px] font-semibold text-[#5E6B8A]">
                           {eventoData.estado_evento}
                           {eventoData?.municipio &&
                           !/^ning[uú]no$/i.test(eventoData.municipio)
@@ -550,7 +550,7 @@ function DetalleInvitacionRecibida({
               </div>
 
               {/* Mapa Interactivo de Ubicación */}
-              <div className="overflow-hidden rounded-2xl border border-[#DCE0E8] bg-[#F8FAFC]">
+              <div className="overflow-hidden rounded-2xl border border-white/80 bg-white/60 backdrop-blur-md">
                 <iframe
                   title="Mapa de ubicación del evento"
                   src={mapLocation.embedUrl}
@@ -558,9 +558,9 @@ function DetalleInvitacionRecibida({
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
-                <div className="flex flex-col gap-2 border-t border-[#DCE0E8] bg-white px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
-                  <span className="flex min-w-0 items-center gap-1.5 truncate font-bold text-[#1E2235]">
-                    <MapPin className="h-4 w-4 shrink-0 text-[#2B7FFF]" />
+                <div className="flex flex-col gap-2 border-t border-white/70 bg-white/65 px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+                  <span className="flex min-w-0 items-center gap-1.5 truncate font-bold text-[#1B254B]">
+                    <MapPin className="h-4 w-4 shrink-0 text-[#1652F0]" />
                     <span className="truncate">
                       {eventoData?.lugar || "Ubicación del Evento"}
                     </span>
@@ -569,7 +569,7 @@ function DetalleInvitacionRecibida({
                     href={mapLocation.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 font-extrabold text-[#2B7FFF] hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-1.5 font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA]"
                   >
                     <MapIcon className="h-3.5 w-3.5 shrink-0" />
                     <span>Abrir en Google Maps</span>
@@ -784,7 +784,7 @@ function DetalleInvitacionRecibida({
                       setRsvpError("");
                       setEditingRsvp(true);
                     }}
-                    className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2B7FFF] to-[#4F46E5] px-4 py-3 text-xs font-extrabold text-white shadow-md transition hover:brightness-110"
+                    className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-3 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)]"
                   >
                     <Pencil className="h-3.5 w-3.5 shrink-0" />
                     <span>
@@ -954,7 +954,7 @@ function DetalleInvitacionRecibida({
                     <button
                       type="submit"
                       disabled={submittingRsvp}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#10B981] py-2.5 text-xs font-extrabold text-white shadow-md transition hover:bg-[#059669] disabled:opacity-50"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] disabled:opacity-50"
                     >
                       <Check className="h-4 w-4 shrink-0" />
                       <span>
@@ -972,11 +972,11 @@ function DetalleInvitacionRecibida({
       </section>
 
       {/* =====================================================================
-          ZONA 2: FOTOS Y REELS DEL EVENTO (SI EL ANFITRIÓN COMPARTIÓ EL ÁLBUM)
+          ZONA 2: FOTOS Y REELS DEL EVENTO EN TRANSPARENCIA ACRÍLICA
          ===================================================================== */}
       <section
         ref={fotosZoneRef}
-        className="overflow-hidden rounded-[22px] border border-[#DCE0E8] bg-white p-3.5 shadow-[0_12px_32px_rgba(30,42,70,0.06)] sm:p-6 lg:p-8"
+        className="overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_16px_38px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6 lg:p-8"
       >
         <div className="mb-5 flex flex-col gap-2.5 border-b border-[#ECEFF6] pb-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
@@ -1017,7 +1017,7 @@ function DetalleInvitacionRecibida({
         {compartirAlbumActivo ? (
           <CamaraAlbumEvento evento={eventoData} modoInvitado={true} />
         ) : (
-          <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-10 text-center sm:py-12">
+          <div className="rounded-2xl border border-white/80 bg-white/55 px-4 py-10 text-center backdrop-blur-md sm:py-12">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2D3047]/10 text-[#2D3047]">
               <div className="flex items-center gap-1">
                 <Camera className="h-6 w-6 shrink-0 text-[#2B7FFF]" />
@@ -1039,11 +1039,11 @@ function DetalleInvitacionRecibida({
       </section>
 
       {/* =====================================================================
-          ZONA 3: ITINERARIO DEL EVENTO (CRONOGRAMA DE ACTIVIDADES Y HORARIOS)
+          ZONA 3: ITINERARIO DEL EVENTO EN TRANSPARENCIA ACRÍLICA
          ===================================================================== */}
       <section
         ref={itinerarioZoneRef}
-        className="overflow-hidden rounded-[22px] border border-[#DCE0E8] bg-white p-3.5 shadow-[0_12px_32px_rgba(30,42,70,0.06)] sm:p-6 lg:p-8"
+        className="overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_16px_38px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6 lg:p-8"
       >
         <div className="mb-5 flex flex-col gap-2.5 border-b border-[#ECEFF6] pb-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
@@ -1072,24 +1072,24 @@ function DetalleInvitacionRecibida({
         </div>
 
         {validItinerarioItems.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-10 text-center sm:py-12">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3E8FF] text-[#6D28D9]">
+          <div className="rounded-2xl border border-white/80 bg-white/55 px-4 py-10 text-center backdrop-blur-md sm:py-12">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-white/80 bg-white/70 text-[#6D28D9]">
               <Clock className="h-7 w-7 shrink-0" />
             </div>
-            <h4 className="mt-3 text-sm font-extrabold text-[#1E2235] sm:text-base">
+            <h4 className="mt-3 text-sm font-extrabold text-[#1B254B] sm:text-base">
               Aún no hay actividades registradas en el itinerario
             </h4>
-            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#55617C]">
+            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#4E5A78]">
               Cuando el anfitrión publique los horarios y actividades del
               evento, podrás consultar el programa paso a paso en esta sección.
             </p>
           </div>
         ) : (
-          <div className="relative space-y-3.5 before:absolute before:top-4 before:bottom-4 before:left-5 before:hidden before:w-0.5 before:bg-gradient-to-b before:from-[#6D28D9] before:via-[#2B7FFF] before:to-[#10B981] sm:before:block">
+          <div className="relative space-y-3.5 before:absolute before:top-4 before:bottom-4 before:left-5 before:hidden before:w-0.5 before:bg-gradient-to-b before:from-[#6D28D9] before:via-[#1652F0] before:to-[#10B981] sm:before:block">
             {validItinerarioItems.map((act, idx) => (
               <div
                 key={act.iditem || idx}
-                className="relative flex flex-col gap-3 rounded-2xl border border-[#E5E9F2] bg-[#F8FAFC] p-3.5 transition hover:border-[#6D28D9]/40 hover:bg-white hover:shadow-md sm:ml-12 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                className="relative flex flex-col gap-3 rounded-2xl border border-white/80 bg-white/58 p-3.5 backdrop-blur-md transition hover:border-white hover:bg-white/75 hover:shadow-md sm:ml-12 sm:flex-row sm:items-center sm:justify-between sm:p-5"
               >
                 {/* Nodo numérico en la línea de tiempo (visible en sm+) */}
                 <span className="hidden sm:absolute sm:-left-[3.25rem] sm:flex sm:h-8 sm:w-8 sm:items-center sm:justify-center sm:rounded-full sm:border-2 sm:border-white sm:bg-[#6D28D9] sm:text-xs sm:font-extrabold sm:text-white sm:shadow-md">

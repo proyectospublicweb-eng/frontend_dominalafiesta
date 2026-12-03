@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlarmClock,
   AlertTriangle,
@@ -922,6 +923,10 @@ function GestorEvento({
     }
     const esNinguno =
       !invForm.estado_evento || invForm.estado_evento === "Ningúno";
+    // Si el usuario acaba de elegir Estado pero aún no elige Municipio, esperar antes de autoguardar
+    if (!esNinguno && (!invForm.municipio || invForm.municipio === "Ningúno")) {
+      return;
+    }
     const autoPayload = {
       nombre: invForm.nombre || "",
       tipo_evento: invForm.tipo_evento || "Fiesta Privada",
@@ -1291,6 +1296,17 @@ function GestorEvento({
       ),
       fecha_limite_rsvp: cleanFechaLim,
     };
+    if (!evento.idevento || e) {
+      if (
+        !rawPayload.estado_evento ||
+        /^ning[uú]no$/i.test(String(rawPayload.estado_evento).trim()) ||
+        !rawPayload.municipio ||
+        /^ning[uú]no$/i.test(String(rawPayload.municipio).trim())
+      ) {
+        showNotice("Selecciona obligatoriamente el Estado y Municipio del evento.", true);
+        return null;
+      }
+    }
     try {
       if (!evento.idevento) {
         const draftGifts = logistica.filter(
@@ -3338,18 +3354,18 @@ function GestorEvento({
 
       {/* Modal de Advertencia cuando se sobrepasa el Número de Invitados Permitidos al compartir por WhatsApp o Correo */}
       {guestLimitWarningModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1A45]/70 p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border-2 border-amber-400 bg-white p-5 shadow-2xl sm:p-6">
-            <div className="flex items-start justify-between gap-3 border-b border-amber-200 pb-3.5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
               <div className="flex items-start gap-2.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-xl text-amber-700">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-200/80 bg-amber-100/85 text-xl text-amber-700">
                   <AlertTriangle className="h-5 w-5 shrink-0" />
                 </span>
                 <div>
                   <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-800">
                     ADVERTENCIA DE CAPACIDAD CONFIGURADA
                   </span>
-                  <h3 className="mt-1 text-base font-extrabold text-[#2D3047] sm:text-lg">
+                  <h3 className="mt-1 text-base font-extrabold text-[#1B254B] sm:text-lg">
                     Has sobrepasado el número de invitados permitidos
                   </h3>
                 </div>
@@ -3357,13 +3373,13 @@ function GestorEvento({
               <button
                 type="button"
                 onClick={() => setGuestLimitWarningModal(null)}
-                className="cursor-pointer rounded-lg border border-[#E6E9F4] px-2.5 py-1 text-xs font-bold text-[#8E94A9] hover:border-rose-400 hover:text-rose-500"
+                className="cursor-pointer rounded-none border border-white/85 bg-white/75 px-2.5 py-1 text-xs font-bold text-[#4E5A78] transition-all duration-200 hover:border-rose-400 hover:bg-rose-50 hover:text-rose-600"
               >
                 <X className="h-4 w-4 shrink-0" />
               </button>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50/80 p-3.5 text-xs text-amber-950">
+            <div className="mt-4 rounded-2xl border border-amber-300/85 bg-amber-50/85 p-3.5 text-xs text-amber-950 backdrop-blur-md">
               <p className="font-bold leading-relaxed">
                 Estás intentando compartir invitaciones virtuales por{" "}
                 <span className="underline decoration-amber-600">
@@ -3379,34 +3395,34 @@ function GestorEvento({
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
-              <div className="rounded-xl border border-[#E6E9F4] bg-[#F8F9FD] p-3">
-                <span className="block text-[10px] font-bold uppercase text-[#8E94A9]">
+              <div className="rounded-xl border border-white/85 bg-white/70 p-3 backdrop-blur-md">
+                <span className="block text-[10px] font-bold uppercase text-[#5E6B8A]">
                   Límite Configurado
                 </span>
-                <p className="mt-1 text-lg font-extrabold text-[#2D3047]">
+                <p className="mt-1 text-lg font-extrabold text-[#1B254B]">
                   {guestLimitWarningModal.limitePermitido}
                 </p>
-                <span className="text-[10px] text-[#5B617A]">
+                <span className="text-[10px] text-[#4E5A78]">
                   invitados permitidos
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#E6E9F4] bg-[#F8F9FD] p-3">
-                <span className="block text-[10px] font-bold uppercase text-[#8E94A9]">
+              <div className="rounded-xl border border-white/85 bg-white/70 p-3 backdrop-blur-md">
+                <span className="block text-[10px] font-bold uppercase text-[#5E6B8A]">
                   Actual / Proyectado
                 </span>
                 <p className="mt-1 text-lg font-extrabold text-amber-700">
                   {guestLimitWarningModal.proyectadoInvitados} inv. /{" "}
                   {guestLimitWarningModal.proyectadoPases} pases
                 </p>
-                <span className="text-[10px] text-[#5B617A]">
+                <span className="text-[10px] text-[#4E5A78]">
                   Enviados:{" "}
                   {guestLimitWarningModal.invitadosEnviadosActuales} (
                   {guestLimitWarningModal.pasesEnviadosActuales} pases)
                 </span>
               </div>
 
-              <div className="col-span-2 rounded-xl border border-rose-200 bg-rose-50 p-3 sm:col-span-1">
+              <div className="col-span-2 rounded-xl border border-rose-200 bg-rose-50/85 p-3 sm:col-span-1">
                 <span className="block text-[10px] font-bold uppercase text-rose-700">
                   Exceso Detectado
                 </span>
@@ -3419,25 +3435,25 @@ function GestorEvento({
               </div>
             </div>
 
-            <div className="mt-3 rounded-xl border border-[#E6E9F4] bg-[#F8F9FD] px-3.5 py-2.5 text-xs">
+            <div className="mt-3 rounded-xl border border-white/85 bg-white/70 px-3.5 py-2.5 text-xs backdrop-blur-md">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[#8E94A9]">
+                <span className="font-semibold text-[#5E6B8A]">
                   Destinatario / Acción:
                 </span>
-                <span className="font-extrabold text-[#2D3047]">
+                <span className="font-extrabold text-[#1B254B]">
                   {guestLimitWarningModal.destinatarioLabel}
                 </span>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-col-reverse items-stretch justify-between gap-2.5 border-t border-[#E6E9F4] pt-4 sm:flex-row sm:items-center">
+            <div className="mt-5 flex flex-col-reverse items-stretch justify-between gap-2.5 border-t border-white/80 pt-4 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={() => {
                   setGuestLimitWarningModal(null);
                   onChangeSubTab("config");
                 }}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#6C7EE1]/40 bg-[#6C7EE1]/10 px-3.5 py-2.5 text-xs font-extrabold text-[#6C7EE1] transition hover:bg-[#6C7EE1] hover:text-white"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
               >
                 <Settings className="h-3.5 w-3.5 shrink-0" />
                 <span>Ajustar Límite en Configuración</span>
@@ -3447,7 +3463,7 @@ function GestorEvento({
                 <button
                   type="button"
                   onClick={() => setGuestLimitWarningModal(null)}
-                  className="cursor-pointer rounded-xl border border-[#E6E9F4] bg-white px-4 py-2.5 text-xs font-bold text-[#8E94A9] transition hover:border-[#2D3047] hover:text-[#2D3047]"
+                  className="cursor-pointer rounded-none border border-white/90 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#4E5A78] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                 >
                   Cancelar
                 </button>
@@ -3460,7 +3476,7 @@ function GestorEvento({
                       proceedFn();
                     }
                   }}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-black shadow-sm transition hover:bg-amber-400"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                 >
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                   <span>Compartir de Todos Modos</span>
@@ -3472,13 +3488,16 @@ function GestorEvento({
       )}
 
       {/* =====================================================================
-          TARJETA SUPERIOR UNIFICADA CON FONDO BLANCO
+          TARJETA SUPERIOR UNIFICADA CON TRANSPARENCIA ACRÍLICA Y PALETA DEL HOME
          ===================================================================== */}
-      <div className="w-full rounded-2xl border border-[#E6E9F4] bg-white p-4 shadow-xs sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 lg:gap-8">
+      <div className="relative w-full overflow-hidden rounded-[22px] border border-white/90 bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-4 text-[#1B254B] shadow-[0_16px_40px_rgba(122,140,192,0.20)] sm:p-5">
+        <div className="pointer-events-none absolute -top-10 left-10 h-36 w-56 rounded-full bg-[#60A5FA]/38 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-10 right-12 h-36 w-56 rounded-full bg-[#A855F7]/30 blur-3xl" />
+
+        <div className="relative z-10 flex flex-col gap-4 rounded-2xl border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_28px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5 lg:gap-8">
           {/* Bloque Izquierdo: Evento Seleccionado, Cuenta Regresiva y Estado */}
           <div className="min-w-0 flex-1">
-            <span className="inline-block rounded-full bg-[#6C7EE1]/12 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#6C7EE1]">
+            <span className="inline-block rounded-full bg-[#EEF3FF]/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
               Evento Seleccionado
             </span>
             <div className="mt-1.5">
@@ -3489,10 +3508,10 @@ function GestorEvento({
                     onSelectEvento(Number(e.target.value));
                   }
                 }}
-                className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3 py-2 text-xs font-extrabold text-[#2D3047] outline-none transition focus:border-[#6C7EE1] sm:max-w-[360px] sm:text-[13px]"
+                className="w-full cursor-pointer rounded-xl border border-white/85 bg-white/75 px-3 py-2 text-xs font-extrabold text-[#1B254B] outline-none backdrop-blur-md transition hover:bg-white focus:border-[#1652F0] focus:bg-white sm:max-w-[360px] sm:text-[13px]"
               >
                 {!evento.idevento && (
-                  <option value="draft" className="text-[#2D3047]">
+                  <option value="draft" className="text-[#1B254B]">
                     ✨ {invForm.nombre || "Nuevo Evento"} (Por guardar)
                   </option>
                 )}
@@ -3500,24 +3519,24 @@ function GestorEvento({
                   <option
                     key={ev.idevento}
                     value={ev.idevento}
-                    className="text-[#2D3047]"
+                    className="text-[#1B254B]"
                   >
                     {ev.nombre} ({formatDateInput(ev.fecha_evento)})
                   </option>
                 ))}
               </select>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5B617A]">
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4E5A78]">
               <span className="inline-flex items-center gap-1">
                 <Hourglass className="h-3.5 w-3.5 text-[#6D28D9]" />
-                Faltan <strong className="text-[#2D3047]">{diasParaEvento}</strong> días
+                Faltan <strong className="text-[#1B254B]">{diasParaEvento}</strong> días
               </span>
               <span>•</span>
               <span
                 className={`inline-flex items-center gap-1 font-bold ${
                   invForm.rsvp_habilitado
-                    ? "text-emerald-600"
-                    : "text-amber-600"
+                    ? "text-emerald-700"
+                    : "text-amber-700"
                 }`}
               >
                 <span
@@ -3530,19 +3549,19 @@ function GestorEvento({
                 {invForm.rsvp_habilitado ? "Evento Activo" : "Evento Pausado"}
               </span>
             </div>
-            <div className="mt-2 h-1.5 w-32 overflow-hidden rounded-full bg-[#E6E9F4]">
-              <div className="h-full w-4/5 rounded-full bg-[#4CE0B3]" />
+            <div className="mt-2 h-1.5 w-32 overflow-hidden rounded-full bg-white/75">
+              <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-[#1652F0] to-[#6D28D9]" />
             </div>
           </div>
 
-          {/* Bloque Derecho: Confirmación de Asistencia y Botón Ver Invitados */}
-          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 border-t border-[#E6E9F4] pt-3.5 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 lg:pl-8">
+          {/* Bloque Derecho: Confirmación de Asistencia y Botones Rectos */}
+          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 border-t border-white/75 pt-3.5 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 lg:pl-8">
             <div>
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className="text-xl font-extrabold tracking-tight text-[#2D3047]">
+                <span className="text-xl font-extrabold tracking-tight text-[#1B254B]">
                   {pasesConfirmadosCount} / {limiteInvitadosPermitidos}
                 </span>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6C7EE1]">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1652F0]">
                   Confirmación de Asistencia
                 </h3>
                 {isGuestLimitExceeded && (
@@ -3556,10 +3575,10 @@ function GestorEvento({
                   </button>
                 )}
               </div>
-              <p className="mt-1 text-xs text-[#5B617A]">
-                <strong className="text-[#2D3047]">{pendientesList.length}</strong>{" "}
+              <p className="mt-1 text-xs text-[#4E5A78]">
+                <strong className="text-[#1B254B]">{pendientesList.length}</strong>{" "}
                 invitaciones pendientes por confirmar •{" "}
-                <span className="font-semibold text-[#2D3047]">
+                <span className="font-semibold text-[#1B254B]">
                   En lista ahora: {totalInvitadosCount} invitados registrados /{" "}
                   {totalPasesLista} lugares
                 </span>
@@ -3569,7 +3588,7 @@ function GestorEvento({
               <button
                 type="button"
                 onClick={() => onChangeSubTab("guests")}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#6C7EE1] px-4 py-2 text-center text-xs font-bold text-white shadow-xs transition hover:bg-[#5A6CD0] sm:w-auto sm:py-1.5"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
               >
                 <Users className="h-3.5 w-3.5" />
                 Ver Invitados
@@ -3577,7 +3596,7 @@ function GestorEvento({
               <button
                 type="button"
                 onClick={() => onChangeSubTab("memories")}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-center text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 sm:w-auto sm:py-1.5"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
               >
                 <Camera className="h-3.5 w-3.5" />
                 Cámara y Recuerdos
@@ -3658,7 +3677,7 @@ function GestorEvento({
               "z-[5]",
             ];
             const fillHex = active
-              ? "#FFFFFF"
+              ? "#D6E4FF"
               : inactiveBgs[idx % inactiveBgs.length];
             const zIndexBase = zIndexes[idx % zIndexes.length];
             const cleanTabText = String(t.short || "")
@@ -3687,8 +3706,8 @@ function GestorEvento({
                   idx > 0 ? "lg:-ml-2" : ""
                 } ${
                   active
-                    ? "z-20 font-extrabold text-[#1E2235] shadow-[0_-4px_12px_rgba(30,42,70,0.04)] lg:-mb-px"
-                    : `${zIndexBase} font-medium text-[#55617C] hover:text-[#1E2235]`
+                    ? "z-20 font-extrabold text-[#1B254B] shadow-[0_-4px_12px_rgba(30,42,70,0.04)] lg:-mb-px"
+                    : `${zIndexBase} font-medium text-[#55617C] hover:text-[#1B254B]`
                 }`}
               >
                 {/* Curva cóncava izquierda estilo pestaña de carpeta (visible en lg+) */}
@@ -3728,52 +3747,60 @@ function GestorEvento({
           })}
         </div>
 
-        {/* Contenedor General Blanco de la Vista de Edición del Evento */}
+        {/* Contenedor General Unificado con Degradado Azul-Lavanda Intensificado */}
         <div
-          className={`mt-2 rounded-2xl bg-white p-3.5 text-[#1E2235] shadow-[0_10px_30px_rgba(30,42,70,0.04)] sm:p-5 lg:mt-0 lg:rounded-b-[20px] lg:rounded-tr-[20px] lg:p-7 ${
+          className={`relative mt-2 overflow-hidden rounded-[22px] border border-white/95 bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-3.5 text-[#1B254B] shadow-[0_20px_50px_rgba(122,140,192,0.22)] sm:p-6 lg:mt-0 lg:rounded-b-[28px] lg:rounded-tr-[28px] lg:p-7 ${
             currentTab === "config"
               ? "lg:rounded-tl-none"
               : "lg:rounded-tl-[20px]"
           }`}
         >
+          {/* Esferas ambientales difuminadas para reflejar en las tarjetas acrílicas */}
+          <div className="pointer-events-none absolute -top-16 left-12 h-72 w-96 rounded-full bg-[#60A5FA]/42 blur-3xl" />
+          <div className="pointer-events-none absolute top-36 right-10 h-80 w-96 rounded-full bg-[#A855F7]/34 blur-3xl" />
+          <div className="pointer-events-none absolute top-1/2 left-1/3 h-72 w-80 -translate-y-1/2 rounded-full bg-[#818CF8]/38 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-16 left-16 h-64 w-80 rounded-full bg-[#38BDF8]/36 blur-3xl" />
+          <div className="pointer-events-none absolute right-1/4 bottom-6 h-64 w-72 rounded-full bg-[#C084FC]/36 blur-3xl" />
+
+          <div className="relative">
 
       {/* =====================================================================
-          TAB A: 📇 DISEÑO E INVITACIÓN VIRTUAL (/events/[id]/invitation) — ESTILO TARJETAS LIMPIAS & VIOLETA ELÉCTRICO (#6D28D9)
+          TAB A: 📇 DISEÑO E INVITACIÓN VIRTUAL (/events/[id]/invitation) — ACRÍLICO CLARO & BOTONES RECTOS (#6D28D9)
          ===================================================================== */}
       {currentTab === "invitation" && (
-        <div className="grid grid-cols-1 items-start gap-5 rounded-3xl bg-[#F7F8FB] p-3 text-[#111827] sm:gap-6 sm:p-6 xl:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-5 text-[#1B254B] sm:gap-6 xl:grid-cols-12">
           {/* Editor Rápido (Columna Izquierda: 5 cols) */}
           <form
             onSubmit={handleSaveEvento}
-            className="min-w-0 space-y-5 rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6 xl:col-span-5"
+            className="min-w-0 space-y-5 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6 xl:col-span-5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F2F6] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/70 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                   <LayoutTemplate className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     PERSONALIZACIÓN VISUAL
                   </span>
-                  <h3 className="text-sm font-bold text-[#111827] sm:text-base">
+                  <h3 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                     Editor Rápido de Invitación
                   </h3>
                 </div>
               </div>
-              <span className="rounded-lg bg-[#F3E8FF] px-3 py-1 text-[11px] font-semibold text-[#6D28D9]">
+              <span className="rounded-lg border border-white/80 bg-[#EEF3FF]/90 px-3 py-1 text-[11px] font-bold text-[#1652F0]">
                 En vivo
               </span>
             </div>
 
-            {/* Banner de enlace permanente estilo fila "Resume" de la imagen de referencia */}
-            <div className="rounded-xl border border-[#F1F2F6] bg-[#FAFAFC] p-3.5 text-xs">
+            {/* Banner de enlace permanente */}
+            <div className="rounded-2xl border border-white/80 bg-white/60 p-3.5 text-xs backdrop-blur-md">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F4F5F8] text-[#6D28D9]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/85 bg-white/80 text-[#6D28D9]">
                     <Link2 className="h-4 w-4" />
                   </div>
-                  <span className="font-bold text-[#111827]">
+                  <span className="font-extrabold text-[#1B254B]">
                     Enlace Permanente Activo
                   </span>
                 </div>
@@ -3785,16 +3812,16 @@ function GestorEvento({
                     navigator.clipboard.writeText(urlToCopy);
                     showNotice("✓ Enlace copiado al portapapeles.");
                   }}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-[0_4px_12px_rgba(109,40,217,0.2)] transition hover:bg-[#5B21B6]"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Copiar URL
                 </button>
               </div>
-              <p className="mt-2 break-all font-mono text-[11px] font-medium text-[#6D28D9] sm:truncate">
+              <p className="mt-2 break-all font-mono text-[11px] font-semibold text-[#6D28D9] sm:truncate">
                 {baseShareUrl}
               </p>
-              <p className="mt-1 text-[11px] text-[#9CA3AF]">
+              <p className="mt-1 text-[11px] text-[#4E5A78]">
                 Modifica textos, colores, botones o póster en cualquier momento
                 sin alterar los enlaces ya compartidos.
               </p>
@@ -3802,7 +3829,7 @@ function GestorEvento({
 
             {/* Plantilla y Colores */}
             <div>
-              <label className="mb-2 block text-[11px] font-medium text-[#9CA3AF]">
+              <label className="mb-2 block text-[11px] font-bold text-[#4E5A78]">
                 Tema Visual y Colores de Acento / Botones
               </label>
               <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:gap-2.5">
@@ -3818,15 +3845,15 @@ function GestorEvento({
                         color_secundario: p.secondary,
                       }))
                     }
-                    className={`min-w-0 cursor-pointer rounded-none border p-2.5 text-left transition ${
+                    className={`min-w-0 cursor-pointer rounded-none border p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 ${
                       invForm.plantilla_tema === p.id
-                        ? "border-[#6D28D9] bg-[#F5F3FF] text-[#6D28D9]"
-                        : "border-[#E5E7EB] bg-white text-[#111827] hover:border-[#6D28D9]/50"
+                        ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-[0_8px_18px_rgba(109,40,217,0.28)]"
+                        : "border-white/85 bg-white/75 text-[#1B254B] hover:border-[#6D28D9] hover:bg-white"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span
-                        className="h-3.5 w-3.5 shrink-0 rounded-full"
+                        className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-white/60"
                         style={{ backgroundColor: p.accent }}
                       />
                       <span className="truncate text-xs font-semibold">
@@ -3838,8 +3865,8 @@ function GestorEvento({
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5">
-                  <span className="text-[11px] font-medium text-[#9CA3AF]">
+                <div className="flex items-center justify-between rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 backdrop-blur-md">
+                  <span className="text-[11px] font-bold text-[#4E5A78]">
                     Color Principal
                   </span>
                   <input
@@ -3851,11 +3878,11 @@ function GestorEvento({
                         color_acento: e.target.value,
                       }))
                     }
-                    className="h-6 w-10 cursor-pointer border border-[#E5E7EB] bg-transparent"
+                    className="h-6 w-10 cursor-pointer border border-white/80 bg-transparent"
                   />
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5">
-                  <span className="text-[11px] font-medium text-[#9CA3AF]">
+                <div className="flex items-center justify-between rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 backdrop-blur-md">
+                  <span className="text-[11px] font-bold text-[#4E5A78]">
                     Color Botón / Detalles
                   </span>
                   <input
@@ -3867,7 +3894,7 @@ function GestorEvento({
                         color_secundario: e.target.value,
                       }))
                     }
-                    className="h-6 w-10 cursor-pointer border border-[#E5E7EB] bg-transparent"
+                    className="h-6 w-10 cursor-pointer border border-white/80 bg-transparent"
                   />
                 </div>
               </div>
@@ -3875,7 +3902,7 @@ function GestorEvento({
 
             {/* Imagen / Póster Principal */}
             <div className="space-y-2.5">
-              <label className="block text-[11px] font-medium text-[#9CA3AF]">
+              <label className="block text-[11px] font-bold text-[#4E5A78]">
                 Imagen / Póster Principal de la Invitación
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -3889,10 +3916,10 @@ function GestorEvento({
                         imagen_portada: preset.url,
                       }))
                     }
-                    className={`cursor-pointer rounded-none border px-2.5 py-1 text-[10px] font-semibold transition ${
+                    className={`cursor-pointer rounded-none border px-2.5 py-1 text-[10px] font-semibold transition-all duration-200 hover:-translate-y-0.5 ${
                       invForm.imagen_portada === preset.url
-                        ? "border-[#6D28D9] bg-[#F3E8FF] text-[#6D28D9]"
-                        : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                        ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-2xs"
+                        : "border-white/85 bg-white/75 text-[#4E5A78] hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                     }`}
                   >
                     {preset.label}
@@ -3910,9 +3937,9 @@ function GestorEvento({
                     }))
                   }
                   placeholder="Pega la URL de tu póster o sube una imagen..."
-                  className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="flex-1 rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 />
-                <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-center text-xs font-semibold text-[#6D28D9] transition hover:border-[#6D28D9] hover:bg-[#F5F3FF]">
+                <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]">
                   <Upload className="h-3.5 w-3.5" />
                   Subir
                   <input
@@ -3928,7 +3955,7 @@ function GestorEvento({
             {/* Textos y Botón CTA */}
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Título Principal en la Invitación
                 </label>
                 <input
@@ -3937,12 +3964,12 @@ function GestorEvento({
                   onChange={(e) =>
                     setInvForm((prev) => ({ ...prev, nombre: e.target.value }))
                   }
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Fecha del Evento
                 </label>
                 <input
@@ -3961,12 +3988,12 @@ function GestorEvento({
                         : {}),
                     }));
                   }}
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Hora de Inicio
                 </label>
                 <input
@@ -3978,12 +4005,12 @@ function GestorEvento({
                       hora_evento: e.target.value,
                     }))
                   }
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Mensaje de Invitación para los Asistentes
                 </label>
                 <textarea
@@ -3995,12 +4022,12 @@ function GestorEvento({
                       mensaje_invitacion: e.target.value,
                     }))
                   }
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Código de Vestimenta
                 </label>
                 <input
@@ -4012,14 +4039,14 @@ function GestorEvento({
                       codigo_vestimenta: e.target.value,
                     }))
                   }
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-5 py-3 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-5 py-3 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
             >
               <Save className="h-4 w-4" />
               Guardar Evento
@@ -4027,31 +4054,31 @@ function GestorEvento({
           </form>
 
           {/* Vista Previa en Vivo: Móvil y Escritorio (Columna Derecha: 7 cols) */}
-          <div className="flex min-w-0 flex-col self-start rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6 xl:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F2F6] pb-4">
+          <div className="flex min-w-0 flex-col self-start rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6 xl:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/70 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                   <Smartphone className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     VISTA PREVIA EN VIVO
                   </span>
-                  <h4 className="text-sm font-bold text-[#111827] sm:text-[15px]">
+                  <h4 className="text-sm font-extrabold text-[#1B254B] sm:text-[15px]">
                     Simulador de Invitación Virtual Interactiva
                   </h4>
                 </div>
               </div>
 
               {/* Selector de dispositivo: Móvil vs Escritorio (sin bordes redondeados) */}
-              <div className="grid w-full grid-cols-2 border border-[#E5E7EB] bg-[#F4F5F8] p-1 sm:flex sm:w-auto">
+              <div className="grid w-full grid-cols-2 border border-white/85 bg-white/65 p-1 backdrop-blur-md sm:flex sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setPreviewDevice("mobile")}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-center text-xs font-semibold transition ${
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-center text-xs font-semibold transition-all duration-200 ${
                     previewDevice === "mobile"
-                      ? "bg-[#6D28D9] text-white shadow-xs"
-                      : "text-[#6B7280] hover:text-[#6D28D9]"
+                      ? "bg-[#6D28D9] text-white shadow-xs hover:bg-[#4338CA]"
+                      : "text-[#4E5A78] hover:text-[#6D28D9]"
                   }`}
                 >
                   <Smartphone className="h-3.5 w-3.5" />
@@ -4060,10 +4087,10 @@ function GestorEvento({
                 <button
                   type="button"
                   onClick={() => setPreviewDevice("desktop")}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-center text-xs font-semibold transition ${
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-center text-xs font-semibold transition-all duration-200 ${
                     previewDevice === "desktop"
-                      ? "bg-[#6D28D9] text-white shadow-xs"
-                      : "text-[#6B7280] hover:text-[#6D28D9]"
+                      ? "bg-[#6D28D9] text-white shadow-xs hover:bg-[#4338CA]"
+                      : "text-[#4E5A78] hover:text-[#6D28D9]"
                   }`}
                 >
                   <Monitor className="h-3.5 w-3.5" />
@@ -4588,16 +4615,16 @@ function GestorEvento({
             </div>
 
             {/* Barra inferior para probar la Invitación Pública en Vivo */}
-            <div className="mt-5 flex flex-col items-stretch justify-between gap-3 rounded-xl border border-[#F1F2F6] bg-[#FAFAFC] p-3.5 text-xs sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-5 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-white/80 bg-white/60 p-3.5 text-xs backdrop-blur-md sm:flex-row sm:flex-wrap sm:items-center">
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                   <Rocket className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-bold text-[#111827]">
+                  <span className="block text-[11px] font-extrabold text-[#1B254B]">
                     Enlace Público Activo
                   </span>
-                  <code className="mt-0.5 block break-all font-mono text-[11px] font-medium text-[#6D28D9] sm:truncate">
+                  <code className="mt-0.5 block break-all font-mono text-[11px] font-semibold text-[#6D28D9] sm:truncate">
                     {baseShareUrl}
                   </code>
                 </div>
@@ -4610,7 +4637,7 @@ function GestorEvento({
                     window.open(realUrl, "_blank", "noopener,noreferrer");
                   }
                 }}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
               >
                 Abrir Invitación Pública en Vivo
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -4621,42 +4648,42 @@ function GestorEvento({
           {/* =================================================================
               ZONA INFERIOR: GENERADOR DE LINKS ADICIONALES POR MODALIDAD Y PASES
              ================================================================= */}
-          <div className="xl:col-span-12 rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F1F2F6] pb-4">
+          <div className="xl:col-span-12 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/70 pb-4">
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                   <Link2 className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     GENERADOR DE ENLACES PERSONALIZADOS
                   </span>
-                  <h2 className="text-sm font-bold text-[#111827] sm:text-base">
+                  <h2 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                     Links de Invitación por Modalidad de Asistencia y Cantidad de Pases
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#9CA3AF]">
+                  <p className="mt-0.5 text-xs text-[#4E5A78]">
                     Genera diferentes enlaces para este mismo evento (con la misma plantilla y datos) diferenciados por{" "}
-                    <strong className="font-semibold text-[#111827]">
+                    <strong className="font-bold text-[#1B254B]">
                       Modalidad de Asistencia
                     </strong>{" "}
                     y{" "}
-                    <strong className="font-semibold text-[#111827]">
+                    <strong className="font-bold text-[#1B254B]">
                       Cantidad de Pases (Adultos, Niños)
                     </strong>
                     .
                   </p>
                 </div>
               </div>
-              <div className="inline-flex items-start gap-2 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] px-3.5 py-2.5 text-[11px] font-medium text-[#6B7280]">
+              <div className="inline-flex items-start gap-2 rounded-xl border border-white/85 bg-white/70 px-3.5 py-2.5 text-[11px] font-medium text-[#4E5A78] backdrop-blur-md">
                 <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                 <span>
-                  <strong className="text-[#111827]">Nota:</strong> Si dejas{" "}
-                  <strong className="text-[#111827]">Adultos</strong> o{" "}
-                  <strong className="text-[#111827]">Niños</strong> en{" "}
+                  <strong className="text-[#1B254B]">Nota:</strong> Si dejas{" "}
+                  <strong className="text-[#1B254B]">Adultos</strong> o{" "}
+                  <strong className="text-[#1B254B]">Niños</strong> en{" "}
                   <strong className="text-[#6D28D9]">0</strong>, el invitado podrá
                   elegir libremente la cantidad. Si ingresas un número mayor a 0,
                   ese campo estará{" "}
-                  <strong className="text-[#111827]">bloqueado</strong> para el
+                  <strong className="text-[#1B254B]">bloqueado</strong> para el
                   invitado.
                 </span>
               </div>
@@ -4665,14 +4692,14 @@ function GestorEvento({
             {/* Formulario para crear o editar un link diferenciado */}
             <form
               onSubmit={handleCreateCustomLink}
-              className={`mt-5 grid grid-cols-1 items-end gap-4 rounded-xl border p-4 transition sm:grid-cols-2 sm:p-5 lg:grid-cols-12 ${
+              className={`mt-5 grid grid-cols-1 items-end gap-4 rounded-2xl border p-4 backdrop-blur-md transition sm:grid-cols-2 sm:p-5 lg:grid-cols-3 2xl:grid-cols-12 ${
                 editingCustomLinkId
-                  ? "border-[#6D28D9] bg-[#F5F3FF]/60"
-                  : "border-[#E5E7EB] bg-[#FAFAFC]"
+                  ? "border-[#6D28D9] bg-[#F5F3FF]/80"
+                  : "border-white/80 bg-white/60"
               }`}
             >
-              <div className="sm:col-span-1 lg:col-span-2">
-                <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+              <div className="sm:col-span-1 2xl:col-span-2">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Identificador del Link <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -4686,10 +4713,10 @@ function GestorEvento({
                     }));
                   }}
                   placeholder="Ej. Link 2 Personalizado"
-                  className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition ${
+                  className={`w-full rounded-xl border bg-white/85 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none transition ${
                     customLinkError
                       ? "border-rose-500 ring-2 ring-rose-500/20"
-                      : "border-[#E5E7EB] focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      : "border-white/85 focus:border-[#1652F0] focus:bg-white"
                   }`}
                 />
                 {customLinkError && (
@@ -4699,8 +4726,8 @@ function GestorEvento({
                 )}
               </div>
 
-              <div className="sm:col-span-1 lg:col-span-2">
-                <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+              <div className="sm:col-span-1 2xl:col-span-2">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Tipo de Pase
                 </label>
                 <select
@@ -4711,15 +4738,15 @@ function GestorEvento({
                       tipoPase: e.target.value,
                     }))
                   }
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/85 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                 >
                   <option value="GENERAL">GENERAL</option>
                   <option value="VIP">VIP</option>
                 </select>
               </div>
 
-              <div className="sm:col-span-1 lg:col-span-2">
-                <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+              <div className="sm:col-span-1 2xl:col-span-2">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Modalidad de Asistencia
                 </label>
                 <select
@@ -4733,7 +4760,7 @@ function GestorEvento({
                       ninos: isSoloAdultosMod(nuevaMod) ? 0 : p.ninos,
                     }));
                   }}
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/85 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                 >
                   {MODALIDADES_INVITADOS.map((mod) => (
                     <option key={mod} value={mod}>
@@ -4743,11 +4770,11 @@ function GestorEvento({
                 </select>
               </div>
 
-              <div className="sm:col-span-1 lg:col-span-2">
-                <label className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] font-medium text-[#9CA3AF]">
+              <div className="sm:col-span-1 2xl:col-span-2">
+                <label className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-[#4E5A78]">
                   <span>Pases Adultos</span>
                   {isSoloNinosMod(customLinkForm.modalidad) ? (
-                    <span className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[10px] font-semibold text-[#6B7280]">
+                    <span className="rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-[#5E6B8A]">
                       No aplica
                     </span>
                   ) : Number(customLinkForm.adultos) > 0 ? (
@@ -4776,15 +4803,15 @@ function GestorEvento({
                       adultos: Math.max(0, parseInt(e.target.value || "0", 10) || 0),
                     }))
                   }
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 disabled:cursor-not-allowed disabled:bg-[#F9FAFB] disabled:opacity-50"
+                  className="w-full rounded-xl border border-white/85 bg-white/85 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white disabled:cursor-not-allowed disabled:bg-white/40 disabled:opacity-50"
                 />
               </div>
 
-              <div className="sm:col-span-1 lg:col-span-2">
-                <label className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] font-medium text-[#9CA3AF]">
+              <div className="sm:col-span-1 2xl:col-span-2">
+                <label className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-[#4E5A78]">
                   <span>Pases Niños</span>
                   {isSoloAdultosMod(customLinkForm.modalidad) ? (
-                    <span className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[10px] font-semibold text-[#6B7280]">
+                    <span className="rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-[#5E6B8A]">
                       No aplica
                     </span>
                   ) : Number(customLinkForm.ninos) > 0 ? (
@@ -4813,16 +4840,16 @@ function GestorEvento({
                       ninos: Math.max(0, parseInt(e.target.value || "0", 10) || 0),
                     }))
                   }
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 disabled:cursor-not-allowed disabled:bg-[#F9FAFB] disabled:opacity-50"
+                  className="w-full rounded-xl border border-white/85 bg-white/85 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white disabled:cursor-not-allowed disabled:bg-white/40 disabled:opacity-50"
                 />
               </div>
 
-              <div className="sm:col-span-2 lg:col-span-2">
+              <div className="sm:col-span-2 lg:col-span-1 2xl:col-span-2">
                 {editingCustomLinkId ? (
                   <div className="flex items-center gap-1.5">
                     <button
                       type="submit"
-                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                     >
                       <Save className="h-3.5 w-3.5" />
                       Guardar
@@ -4831,7 +4858,7 @@ function GestorEvento({
                       type="button"
                       onClick={handleCancelEditCustomLink}
                       title="Cancelar edición"
-                      className="inline-flex cursor-pointer items-center justify-center rounded-none border border-[#E5E7EB] bg-white px-2.5 py-2.5 text-xs font-bold text-[#6B7280] transition hover:border-rose-400 hover:text-rose-600"
+                      className="inline-flex cursor-pointer items-center justify-center rounded-none border border-white/85 bg-white/85 px-2.5 py-2.5 text-xs font-bold text-[#4E5A78] transition-all duration-200 hover:border-rose-400 hover:bg-rose-50 hover:text-rose-600"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -4839,7 +4866,7 @@ function GestorEvento({
                 ) : (
                   <button
                     type="submit"
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Crear Link
@@ -4849,10 +4876,10 @@ function GestorEvento({
             </form>
 
             {/* Tabla de Links Generados */}
-            <div className="mt-6 overflow-x-auto rounded-xl border border-[#E5E7EB]">
+            <div className="mt-6 overflow-x-auto rounded-2xl border border-white/85 bg-white/65 backdrop-blur-md">
               <table className="min-w-[780px] w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F7F8FB] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                  <tr className="border-b border-white/80 bg-white/65 text-[11px] font-extrabold uppercase tracking-wider text-[#4E5A78]">
                     <th className="px-4 py-3">Identificador del Link</th>
                     <th className="px-4 py-3">Tipo de Pase</th>
                     <th className="px-4 py-3">Modalidad de Asistencia</th>
@@ -4862,17 +4889,17 @@ function GestorEvento({
                     <th className="px-4 py-3 text-right">Copiar o Compartir</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F2F6] bg-white">
+                <tbody className="divide-y divide-white/75 bg-white/45">
                   {/* Fila 1: Link General Principal del Evento */}
-                  <tr className="bg-[#FAFAFC] hover:bg-[#F5F3FF]/40">
-                    <td className="px-4 py-3.5 font-bold text-[#111827]">
+                  <tr className="bg-white/65 transition hover:bg-white/85">
+                    <td className="px-4 py-3.5 font-extrabold text-[#1B254B]">
                       <span className="mr-2 inline-flex items-center gap-1 rounded-md bg-[#F3E8FF] px-2 py-0.5 text-[10px] font-semibold text-[#6D28D9]">
                         <Star className="h-3 w-3" /> Principal
                       </span>
                       Link General del Evento
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#374151]">
+                      <span className="inline-flex items-center rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-[#1B254B]">
                         GENERAL
                       </span>
                     </td>
@@ -4884,7 +4911,7 @@ function GestorEvento({
                     </td>
                     <td className="px-4 py-3.5">
                       {isSoloNinosMod(invForm.modalidad_invitados) ? (
-                        <span className="rounded-lg bg-[#F4F5F8] px-2.5 py-1 text-[11px] font-medium text-[#6B7280]">
+                        <span className="rounded-lg bg-white/80 px-2.5 py-1 text-[11px] font-medium text-[#5E6B8A]">
                           No aplica (0)
                         </span>
                       ) : (
@@ -4895,7 +4922,7 @@ function GestorEvento({
                     </td>
                     <td className="px-4 py-3.5">
                       {isSoloAdultosMod(invForm.modalidad_invitados) ? (
-                        <span className="rounded-lg bg-[#F4F5F8] px-2.5 py-1 text-[11px] font-medium text-[#6B7280]">
+                        <span className="rounded-lg bg-white/80 px-2.5 py-1 text-[11px] font-medium text-[#5E6B8A]">
                           No aplica (0)
                         </span>
                       ) : (
@@ -4904,12 +4931,12 @@ function GestorEvento({
                         </span>
                       )}
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3.5 font-mono text-[11px] text-[#111827]">
+                    <td className="max-w-xs truncate px-4 py-3.5 font-mono text-[11px] text-[#1B254B]">
                       <a
                         href={baseShareUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-[#6D28D9] hover:underline"
+                        className="font-semibold text-[#6D28D9] hover:underline"
                         title={baseShareUrl}
                       >
                         {baseShareUrl}
@@ -4923,7 +4950,7 @@ function GestorEvento({
                             navigator.clipboard?.writeText(baseShareUrl);
                             showNotice("✓ Link general copiado al portapapeles.");
                           }}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#374151] transition hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                         >
                           <Copy className="h-3 w-3" />
                           Copiar
@@ -4938,7 +4965,7 @@ function GestorEvento({
                               url: baseShareUrl,
                             })
                           }
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1.5 text-[11px] font-semibold text-[#059669] transition hover:bg-[#059669] hover:text-white"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                         >
                           <MessageCircle className="h-3 w-3" />
                           WhatsApp
@@ -4953,7 +4980,7 @@ function GestorEvento({
                               url: baseShareUrl,
                             })
                           }
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#5B21B6]"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                         >
                           <Share2 className="h-3 w-3" />
                           Compartir
@@ -4971,11 +4998,11 @@ function GestorEvento({
                         key={item.iditem}
                         className={`transition ${
                           editingCustomLinkId === item.iditem
-                            ? "bg-[#F5F3FF]"
-                            : "hover:bg-[#FAFAFC]"
+                            ? "bg-[#F5F3FF]/85"
+                            : "hover:bg-white/75"
                         }`}
                       >
-                        <td className="px-4 py-3.5 font-bold text-[#111827]">
+                        <td className="px-4 py-3.5 font-extrabold text-[#1B254B]">
                           {item.etiqueta}
                         </td>
                         <td className="px-4 py-3.5">
@@ -4983,7 +5010,7 @@ function GestorEvento({
                             className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
                               item.tipoPase === "VIP"
                                 ? "border-[#DDD6FE] bg-[#F3E8FF] text-[#6D28D9]"
-                                : "border-[#E5E7EB] bg-white text-[#374151]"
+                                : "border-white/85 bg-white/85 text-[#1B254B]"
                             }`}
                           >
                             {item.tipoPase || "GENERAL"}
@@ -4996,7 +5023,7 @@ function GestorEvento({
                         </td>
                         <td className="px-4 py-3.5">
                           {soloNi ? (
-                            <span className="rounded-lg bg-[#F4F5F8] px-2.5 py-1 text-[11px] font-medium text-[#6B7280]">
+                            <span className="rounded-lg bg-white/80 px-2.5 py-1 text-[11px] font-medium text-[#5E6B8A]">
                               No aplica (0)
                             </span>
                           ) : item.adultos > 0 ? (
@@ -5011,7 +5038,7 @@ function GestorEvento({
                         </td>
                         <td className="px-4 py-3.5">
                           {soloAd ? (
-                            <span className="rounded-lg bg-[#F4F5F8] px-2.5 py-1 text-[11px] font-medium text-[#6B7280]">
+                            <span className="rounded-lg bg-white/80 px-2.5 py-1 text-[11px] font-medium text-[#5E6B8A]">
                               No aplica (0)
                             </span>
                           ) : item.ninos > 0 ? (
@@ -5024,12 +5051,12 @@ function GestorEvento({
                             </span>
                           )}
                         </td>
-                        <td className="max-w-xs truncate px-4 py-3.5 font-mono text-[11px] text-[#111827]">
+                        <td className="max-w-xs truncate px-4 py-3.5 font-mono text-[11px] text-[#1B254B]">
                           <a
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-[#6D28D9] hover:underline"
+                            className="font-semibold text-[#6D28D9] hover:underline"
                             title={item.url}
                           >
                             {item.url}
@@ -5041,7 +5068,7 @@ function GestorEvento({
                               type="button"
                               onClick={() => handleStartEditCustomLink(item)}
                               title="Editar este link"
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#6D28D9] transition hover:border-[#6D28D9] hover:bg-[#F5F3FF]"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                             >
                               <Pencil className="h-3 w-3" />
                               Editar
@@ -5054,7 +5081,7 @@ function GestorEvento({
                                   `✓ Link "${item.etiqueta}" copiado al portapapeles.`
                                 );
                               }}
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#374151] transition hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                             >
                               <Copy className="h-3 w-3" />
                               Copiar
@@ -5062,7 +5089,7 @@ function GestorEvento({
                             <button
                               type="button"
                               onClick={() => handleWhatsAppCustomLink(item)}
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1.5 text-[11px] font-semibold text-[#059669] transition hover:bg-[#059669] hover:text-white"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                             >
                               <MessageCircle className="h-3 w-3" />
                               WhatsApp
@@ -5070,7 +5097,7 @@ function GestorEvento({
                             <button
                               type="button"
                               onClick={() => handleShareCustomLink(item)}
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#5B21B6]"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                             >
                               <Share2 className="h-3 w-3" />
                               Compartir
@@ -5079,7 +5106,7 @@ function GestorEvento({
                               type="button"
                               onClick={() => handleDeleteLogistica(item.iditem)}
                               title="Eliminar este link"
-                              className="inline-flex cursor-pointer items-center justify-center rounded-none border border-[#E5E7EB] bg-white px-2 py-1.5 text-[11px] font-semibold text-rose-600 transition hover:border-rose-200 hover:bg-rose-50"
+                              className="inline-flex cursor-pointer items-center justify-center rounded-none border border-rose-200 bg-white/85 px-2 py-1.5 text-[11px] font-semibold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-500 hover:bg-rose-600 hover:text-white"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -5094,18 +5121,19 @@ function GestorEvento({
 
             {/* Modal de Confirmación al Crear Link */}
             {showConfirmCreateLinkModal && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/60 p-4 backdrop-blur-xs">
-                <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-2xl sm:p-6">
-                  <div className="flex items-start justify-between gap-3 border-b border-[#F1F2F6] pb-3.5">
+              createPortal(
+<div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
+                <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+                  <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-[#6D28D9]">
                         <Link2 className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-[#111827] sm:text-base">
+                        <h3 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                           ¿Confirmas crear este link de invitación?
                         </h3>
-                        <p className="mt-0.5 text-xs text-[#9CA3AF]">
+                        <p className="mt-0.5 text-xs text-[#4E5A78]">
                           Verifica los datos del link antes de agregarlo a la tabla:
                         </p>
                       </div>
@@ -5113,31 +5141,31 @@ function GestorEvento({
                     <button
                       type="button"
                       onClick={() => setShowConfirmCreateLinkModal(false)}
-                      className="inline-flex cursor-pointer items-center justify-center rounded-none border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-bold text-[#6B7280] hover:border-rose-300 hover:text-rose-600"
+                      className="inline-flex cursor-pointer items-center justify-center rounded-none border border-white/85 bg-white/80 px-2.5 py-1 text-xs font-bold text-[#4E5A78] hover:border-rose-300 hover:text-rose-600"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
-                  <div className="mt-4 space-y-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3.5 text-xs sm:p-4">
+                  <div className="mt-4 space-y-2.5 rounded-xl border border-white/85 bg-white/70 p-3.5 text-xs backdrop-blur-md sm:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium text-[#9CA3AF]">
+                      <span className="font-semibold text-[#5E6B8A]">
                         Identificador del Link:
                       </span>
-                      <span className="font-bold text-[#111827]">
+                      <span className="font-extrabold text-[#1B254B]">
                         {customLinkForm.etiqueta.trim()}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium text-[#9CA3AF]">
+                      <span className="font-semibold text-[#5E6B8A]">
                         Tipo de Pase:
                       </span>
-                      <span className="font-bold text-[#111827]">
+                      <span className="font-extrabold text-[#1B254B]">
                         {customLinkForm.tipoPase || "GENERAL"}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium text-[#9CA3AF]">
+                      <span className="font-semibold text-[#5E6B8A]">
                         Modalidad de Asistencia:
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-lg bg-[#F3E8FF] px-2.5 py-0.5 font-semibold text-[#6D28D9]">
@@ -5145,10 +5173,10 @@ function GestorEvento({
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium text-[#9CA3AF]">
+                      <span className="font-semibold text-[#5E6B8A]">
                         Pases Adultos:
                       </span>
-                      <span className="font-bold text-[#111827]">
+                      <span className="font-extrabold text-[#1B254B]">
                         {isSoloNinosMod(customLinkForm.modalidad)
                           ? "No aplica (0)"
                           : Number(customLinkForm.adultos) > 0
@@ -5157,10 +5185,10 @@ function GestorEvento({
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium text-[#9CA3AF]">
+                      <span className="font-semibold text-[#5E6B8A]">
                         Pases Niños:
                       </span>
-                      <span className="font-bold text-[#111827]">
+                      <span className="font-extrabold text-[#1B254B]">
                         {isSoloAdultosMod(customLinkForm.modalidad)
                           ? "No aplica (0)"
                           : Number(customLinkForm.ninos) > 0
@@ -5174,67 +5202,68 @@ function GestorEvento({
                     <button
                       type="button"
                       onClick={() => setShowConfirmCreateLinkModal(false)}
-                      className="cursor-pointer rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#6B7280] transition hover:border-[#111827] hover:text-[#111827]"
+                      className="cursor-pointer rounded-none border border-white/85 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#4E5A78] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                     >
                       Cancelar
                     </button>
                     <button
                       type="button"
                       onClick={executeSaveCustomLink}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Sí, Crear Link
                     </button>
                   </div>
                 </div>
-              </div>
+              </div>,
+ document.body)
             )}
           </div>
         </div>
       )}
 
       {/* =====================================================================
-          PESTAÑA: 🛠️ CONFIGURACIÓN (/events/[id]/config) — ESTILO TARJETAS LIMPIAS & VIOLETA ELÉCTRICO (#6D28D9)
+          PESTAÑA: 🛠️ CONFIGURACIÓN (/events/[id]/config) — ACRÍLICO CLARO & BOTONES RECTOS (#6D28D9)
          ===================================================================== */}
       {currentTab === "config" && (
         <div className="w-full">
           <form
             onSubmit={handleSaveEvento}
-            className="w-full space-y-5 rounded-3xl bg-[#F7F8FB] p-3 text-[#111827] sm:space-y-6 sm:p-6"
+            className="w-full space-y-5 text-[#1B254B] sm:space-y-6"
           >
-            {/* Cabecera Superior Estilo Tarjeta Limpia */}
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:flex-row sm:items-center sm:p-6">
+            {/* Cabecera Superior con Transparencia Acrílica */}
+            <div className="flex flex-col justify-between gap-3 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:flex-row sm:items-center sm:p-6">
               <div className="flex items-start gap-3.5 sm:items-center">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                   <SlidersHorizontal className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold tracking-tight text-[#111827] sm:text-lg">
+                  <h3 className="text-base font-extrabold tracking-tight text-[#1B254B] sm:text-lg">
                     Configuración del Evento
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#9CA3AF]">
+                  <p className="mt-0.5 text-xs text-[#4E5A78]">
                     Configura la fecha límite de confirmación, límite de invitados permitidos, acceso QR, mesa de regalos, itinerario y ubicación.
                   </p>
                 </div>
               </div>
-              <span className="w-fit shrink-0 rounded-lg bg-[#F3E8FF] px-3 py-1.5 text-[11px] font-semibold text-[#6D28D9]">
+              <span className="w-fit shrink-0 rounded-lg border border-white/80 bg-[#EEF3FF]/90 px-3 py-1.5 text-[11px] font-bold text-[#1652F0]">
                 Ajustes Generales
               </span>
             </div>
 
             {/* Acceso rápido a Paquetes, Dulces, Quintas y Servicios para este Evento (Fase 3) */}
             {mostrarAccesoPaquetes && typeof onOpenCatalogoPaquetes === "function" && (
-              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E0E4F8] bg-gradient-to-r from-[#2D3047] via-[#252842] to-[#1E2135] p-4 text-white shadow-xs sm:flex-row sm:items-center sm:p-5">
+              <div className="flex flex-col justify-between gap-3 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/68 via-white/52 to-white/42 p-4 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:flex-row sm:items-center sm:p-5">
                 <div className="flex items-start gap-3 sm:items-center">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4CE0B3]/20 text-[#4CE0B3]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-[#EEF3FF] text-[#1652F0] shadow-2xs">
                     <ShoppingBag className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-extrabold text-white">
+                    <h4 className="text-sm font-extrabold text-[#1B254B]">
                       ¿Necesitas mesa de dulces, quinta con alberca o utilería para este evento?
                     </h4>
-                    <p className="mt-0.5 text-xs text-[#B3B9D4]">
+                    <p className="mt-0.5 text-xs text-[#4E5A78]">
                       Explora los paquetes y servicios verificados por Recuerdalo.com.mx disponibles para tu celebración.
                     </p>
                   </div>
@@ -5242,7 +5271,7 @@ function GestorEvento({
                 <button
                   type="button"
                   onClick={onOpenCatalogoPaquetes}
-                  className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#4CE0B3] px-4 py-2.5 text-xs font-extrabold text-[#17162E] shadow-xs transition hover:brightness-105 sm:w-auto"
+                  className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                 >
                   <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
                   <span>Ver Paquetes Fiesta</span>
@@ -5251,17 +5280,17 @@ function GestorEvento({
             )}
 
             {/* 1. Tarjeta: Fecha Límite de Confirmación al Evento */}
-            <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1F2F6] pb-4">
+            <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/70 pb-4">
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                     <Hourglass className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-[#111827] sm:text-[15px]">
+                    <h4 className="text-sm font-extrabold text-[#1B254B] sm:text-[15px]">
                       Fecha Límite de Confirmación al Evento
                     </h4>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#9CA3AF]">
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#4E5A78]">
                       Asigna una fecha límite para que tus invitados confirmen
                       su asistencia. Cuando pase la fecha límite, el sistema ya
                       no permitirá confirmar y mostrará que la fecha de
@@ -5273,7 +5302,7 @@ function GestorEvento({
                   className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-semibold ${
                     invForm.fecha_limite_rsvp_activa
                       ? "bg-[#ECFDF5] text-[#059669]"
-                      : "bg-[#F3F4F6] text-[#6B7280]"
+                      : "border border-white/80 bg-white/75 text-[#4E5A78]"
                   }`}
                 >
                   {invForm.fecha_limite_rsvp_activa ? (
@@ -5290,10 +5319,10 @@ function GestorEvento({
               <div className="mt-4 grid grid-cols-1 items-end gap-3.5 sm:grid-cols-2 md:grid-cols-12">
                 <div className="sm:col-span-2 md:col-span-6">
                   <label
-                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs font-semibold transition select-none ${
+                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs font-semibold backdrop-blur-md transition select-none ${
                       invForm.fecha_limite_rsvp_activa
-                        ? "border-[#6D28D9] bg-[#F5F3FF] text-[#6D28D9]"
-                        : "border-[#E5E7EB] bg-white text-[#1F2937] hover:border-[#6D28D9]/50"
+                        ? "border-[#6D28D9] bg-[#F5F3FF]/90 text-[#6D28D9]"
+                        : "border-white/85 bg-white/75 text-[#1B254B] hover:border-[#6D28D9]/50 hover:bg-white"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -5334,7 +5363,7 @@ function GestorEvento({
                 </div>
 
                 <div className="sm:col-span-1 md:col-span-3">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Fecha Límite
                   </label>
                   <input
@@ -5362,7 +5391,7 @@ function GestorEvento({
                         });
                       }
                     }}
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 disabled:cursor-not-allowed disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF] disabled:opacity-60"
+                    className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white disabled:cursor-not-allowed disabled:bg-white/40 disabled:text-[#5E6B8A] disabled:opacity-60"
                   />
                 </div>
 
@@ -5382,7 +5411,7 @@ function GestorEvento({
                         fecha_limite_rsvp: invForm.fecha_limite_rsvp,
                       });
                     }}
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6] disabled:cursor-not-allowed disabled:opacity-45"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45"
                   >
                     <Save className="h-3.5 w-3.5" />
                     Guardar Fecha
@@ -5392,19 +5421,19 @@ function GestorEvento({
             </div>
 
             {/* 2. Tarjeta: Número de Invitados Permitidos y Opciones del Evento */}
-            <div className="space-y-5 rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
+            <div className="space-y-5 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
               {/* Número de Invitados Permitidos */}
               <div>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                       <Users className="h-5 w-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-[#111827] sm:text-[15px]">
+                      <h4 className="text-sm font-extrabold text-[#1B254B] sm:text-[15px]">
                         Número de Invitados Permitidos (Límite del Evento)
                       </h4>
-                      <p className="text-[11px] text-[#9CA3AF]">
+                      <p className="text-[11px] text-[#4E5A78]">
                         Si al compartir las invitaciones virtuales por WhatsApp o Correo se sobrepasa este número, el sistema mostrará una advertencia.
                       </p>
                     </div>
@@ -5412,8 +5441,8 @@ function GestorEvento({
                   <span
                     className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-semibold ${
                       isGuestLimitExceeded
-                        ? "bg-amber-50 text-amber-700 border border-amber-200"
-                        : "bg-[#F3E8FF] text-[#6D28D9]"
+                        ? "border border-amber-200 bg-amber-50 text-amber-700"
+                        : "border border-white/80 bg-[#EEF3FF]/90 text-[#1652F0]"
                     }`}
                   >
                     {isGuestLimitExceeded ? (
@@ -5442,23 +5471,23 @@ function GestorEvento({
                     }))
                   }
                   placeholder="Ej. 100"
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/75 px-4 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
-              {/* Opciones activables estilo filas "Preffered Positions" */}
-              <div className="space-y-3 border-t border-[#F1F2F6] pt-4">
+              {/* Opciones activables */}
+              <div className="space-y-3 border-t border-white/70 pt-4">
                 {/* ¿Confirmar Acceso el día del evento? */}
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 text-xs transition hover:border-[#6D28D9]/50">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/85 bg-white/65 px-4 py-3.5 text-xs backdrop-blur-md transition hover:border-[#6D28D9]/50 hover:bg-white/85">
                   <div className="flex items-start gap-3 sm:items-center">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-[#6D28D9] shadow-2xs">
                       <QrCode className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="block text-[13px] font-semibold text-[#111827]">
+                      <span className="block text-[13px] font-bold text-[#1B254B]">
                         ¿Confirmar Acceso el día del evento?
                       </span>
-                      <span className="mt-0.5 block text-[11px] text-[#9CA3AF]">
+                      <span className="mt-0.5 block text-[11px] text-[#4E5A78]">
                         Si está activado, al invitado se le mostrará un Código QR
                         después de confirmar su asistencia en la invitación virtual.
                       </span>
@@ -5501,16 +5530,16 @@ function GestorEvento({
                 </label>
 
                 {/* ¿Tu evento tendrá Mesa de Regalos? */}
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 text-xs transition hover:border-[#6D28D9]/50">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/85 bg-white/65 px-4 py-3.5 text-xs backdrop-blur-md transition hover:border-[#6D28D9]/50 hover:bg-white/85">
                   <div className="flex items-start gap-3 sm:items-center">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-[#6D28D9] shadow-2xs">
                       <Gift className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="block text-[13px] font-semibold text-[#111827]">
+                      <span className="block text-[13px] font-bold text-[#1B254B]">
                         ¿Tu evento tendrá Mesa de Regalos?
                       </span>
-                      <span className="mt-0.5 block text-[11px] text-[#9CA3AF]">
+                      <span className="mt-0.5 block text-[11px] text-[#4E5A78]">
                         Activa esta opción para agregar un único link al carrito
                         de compras o lista de regalos del anfitrión (Amazon,
                         Mercado Libre, IKEA, Liverpool, etc.) y mostrarlo en tu
@@ -5545,16 +5574,16 @@ function GestorEvento({
                 </label>
 
                 {/* Casilla para habilitar el Itinerario de Evento */}
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 text-xs transition hover:border-[#6D28D9]/50">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/85 bg-white/65 px-4 py-3.5 text-xs backdrop-blur-md transition hover:border-[#6D28D9]/50 hover:bg-white/85">
                   <div className="flex items-start gap-3 sm:items-center">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-[#6D28D9] shadow-2xs">
                       <CalendarDays className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="block text-[13px] font-semibold text-[#111827]">
+                      <span className="block text-[13px] font-bold text-[#1B254B]">
                         Agregar Itinerario
                       </span>
-                      <span className="mt-0.5 block text-[11px] text-[#9CA3AF]">
+                      <span className="mt-0.5 block text-[11px] text-[#4E5A78]">
                         Marca esta casilla para desplegar y completar el itinerario de actividades del evento con horario inicial, horario final, título de actividad y descripción.
                       </span>
                     </div>
@@ -5580,17 +5609,17 @@ function GestorEvento({
 
             {/* Panel de Mesa de Regalos: Link único del Carrito / Lista del Anfitrión */}
             {Boolean(invForm.mesa_regalos_habilitada) && (
-              <div className="space-y-4 rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F2F6] pb-4">
+              <div className="space-y-4 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                       <Gift className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                         LINK DE MESA DE REGALOS / CARRITO DEL ANFITRIÓN
                       </span>
-                      <h4 className="text-sm font-bold text-[#111827]">
+                      <h4 className="text-sm font-extrabold text-[#1B254B]">
                         Agrega el enlace del carrito de compras o lista de regalos
                       </h4>
                     </div>
@@ -5599,7 +5628,7 @@ function GestorEvento({
                     className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-semibold ${
                       String(invForm.mesa_regalos_url || "").trim()
                         ? "bg-[#ECFDF5] text-[#059669]"
-                        : "bg-[#F3E8FF] text-[#6D28D9]"
+                        : "border border-white/80 bg-[#EEF3FF]/90 text-[#1652F0]"
                     }`}
                   >
                     {String(invForm.mesa_regalos_url || "").trim() ? (
@@ -5614,7 +5643,7 @@ function GestorEvento({
 
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                   <div className="min-w-0">
-                    <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                    <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                       Tienda del Carrito / Lista
                     </label>
                     <select
@@ -5633,7 +5662,7 @@ function GestorEvento({
                             val === "Otra tienda" ? "Tienda Externa" : val,
                         }));
                       }}
-                      className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     >
                       {TIENDAS_MESA_REGALOS.map((t) => (
                         <option key={t} value={t}>
@@ -5644,7 +5673,7 @@ function GestorEvento({
                   </div>
 
                   <div className="min-w-0 sm:col-span-2">
-                    <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                    <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                       Link del Carrito de Compras o Mesa de Regalos del Anfitrión *
                     </label>
                     <input
@@ -5662,7 +5691,7 @@ function GestorEvento({
                         }));
                       }}
                       placeholder="https://www.amazon.com.mx/... o link del carrito de Mercado Libre..."
-                      className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     />
                   </div>
 
@@ -5670,7 +5699,7 @@ function GestorEvento({
                     invForm.mesa_regalos_tienda || "Amazon"
                   ) && (
                     <div className="sm:col-span-3">
-                      <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                      <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                         Nombre personalizado de la Tienda
                       </label>
                       <input
@@ -5687,7 +5716,7 @@ function GestorEvento({
                           }))
                         }
                         placeholder="Ej. Zara Home, Sephora, Costco..."
-                        className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                        className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                       />
                     </div>
                   )}
@@ -5714,7 +5743,7 @@ function GestorEvento({
                             });
                           }
                         }}
-                        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-2 text-center text-xs font-semibold text-rose-600 transition hover:border-rose-200 hover:bg-rose-50 sm:w-auto"
+                        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none border border-rose-200 bg-white/85 px-4 py-2 text-center text-xs font-semibold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-500 hover:bg-rose-600 hover:text-white sm:w-auto"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Quitar Link
@@ -5751,7 +5780,7 @@ function GestorEvento({
                           mesa_regalos_url: urlClean,
                         });
                       }}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6] sm:w-auto"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                     >
                       <Save className="h-3.5 w-3.5" />
                       Guardar Link del Carrito
@@ -5759,7 +5788,7 @@ function GestorEvento({
                   </div>
                 </div>
 
-                {/* Vista previa del link configurado estilo "Resume" en imagen de referencia */}
+                {/* Vista previa del link configurado */}
                 {String(invForm.mesa_regalos_url || "").trim() ? (
                   (() => {
                     const tiendaActual =
@@ -5772,14 +5801,14 @@ function GestorEvento({
                       ? invForm.mesa_regalos_url.trim()
                       : `https://${invForm.mesa_regalos_url.trim()}`;
                     return (
-                      <div className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-[#F1F2F6] bg-[#FAFAFC] p-3.5 sm:flex-row sm:items-center">
+                      <div className="flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-white/85 bg-white/65 p-3.5 backdrop-blur-md sm:flex-row sm:items-center">
                         <div className="flex min-w-0 flex-1 items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-[#6D28D9]">
                             <ShoppingBag className="h-5 w-5" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <strong className="truncate text-xs font-bold text-[#111827]">
+                              <strong className="truncate text-xs font-extrabold text-[#1B254B]">
                                 {tiendaActual} — Carrito / Mesa de Regalos
                               </strong>
                             </div>
@@ -5787,7 +5816,7 @@ function GestorEvento({
                               href={hrefUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="mt-0.5 block max-w-full truncate text-[11px] font-medium text-[#6D28D9] hover:underline"
+                              className="mt-0.5 block max-w-full truncate text-[11px] font-semibold text-[#6D28D9] hover:underline"
                             >
                               {hrefUrl}
                             </a>
@@ -5797,7 +5826,7 @@ function GestorEvento({
                           href={hrefUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-center text-xs font-semibold text-white shadow-[0_4px_12px_rgba(109,40,217,0.2)] transition hover:bg-[#5B21B6] sm:w-auto"
+                          className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                         >
                           Probar Link
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -5806,7 +5835,7 @@ function GestorEvento({
                     );
                   })()
                 ) : (
-                  <p className="rounded-xl border border-dashed border-[#E5E7EB] bg-[#FAFAFC] p-3.5 text-center text-xs text-[#9CA3AF]">
+                  <p className="rounded-xl border border-dashed border-white/85 bg-white/55 p-3.5 text-center text-xs text-[#4E5A78] backdrop-blur-md">
                     Pega aquí el enlace único de tu carrito de compras o lista
                     de regalos (por ejemplo de Amazon o Mercado Libre) para que
                     tus invitados accedan directamente desde la invitación.
@@ -5817,25 +5846,25 @@ function GestorEvento({
 
             {/* Zona Condicional: ITINERARIO DE EVENTO */}
             {Boolean(invForm.itinerario_habilitado) && (
-              <div className="space-y-4 rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F2F6] pb-4">
+              <div className="space-y-4 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                       <CalendarDays className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                         ITINERARIO DE EVENTO
                       </span>
-                      <h4 className="text-sm font-bold text-[#111827] sm:text-[15px]">
+                      <h4 className="text-sm font-extrabold text-[#1B254B] sm:text-[15px]">
                         Itinerario de evento
                       </h4>
-                      <p className="text-[11px] text-[#9CA3AF]">
+                      <p className="text-[11px] text-[#4E5A78]">
                         Organiza los horarios y actividades de tu celebración
                       </p>
                     </div>
                   </div>
-                  <span className="rounded-lg bg-[#F3E8FF] px-3 py-1 text-[11px] font-semibold text-[#6D28D9]">
+                  <span className="rounded-lg border border-white/80 bg-[#EEF3FF]/90 px-3 py-1 text-[11px] font-bold text-[#1652F0]">
                     {itinerarioItems.length}{" "}
                     {itinerarioItems.length === 1
                       ? "actividad"
@@ -5847,10 +5876,10 @@ function GestorEvento({
                   {itinerarioItems.map((act, idx) => (
                     <div
                       key={act.iditem || act.localId || idx}
-                      className="rounded-xl border border-[#E5E7EB] bg-white p-4 transition hover:border-[#6D28D9]/40"
+                      className="rounded-2xl border border-white/85 bg-white/65 p-4 backdrop-blur-md transition hover:border-[#6D28D9]/40 hover:bg-white/80"
                     >
-                      <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#F1F2F6] pb-2.5">
-                        <span className="inline-flex items-center gap-2 text-xs font-bold text-[#111827]">
+                      <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/75 pb-2.5">
+                        <span className="inline-flex items-center gap-2 text-xs font-extrabold text-[#1B254B]">
                           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#F3E8FF] text-[11px] font-bold text-[#6D28D9]">
                             {idx + 1}
                           </span>
@@ -5864,7 +5893,7 @@ function GestorEvento({
                           <button
                             type="button"
                             onClick={() => handleRemoveItinerarioActividad(idx)}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-600 transition hover:border-rose-200 hover:bg-rose-50"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-rose-200 bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-500 hover:bg-rose-600 hover:text-white"
                             title="Eliminar esta actividad"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -5873,10 +5902,10 @@ function GestorEvento({
                         )}
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-12">
                         {/* 1. Horario Inicial */}
-                        <div className="col-span-1 min-w-0 lg:col-span-2">
-                          <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <div className="col-span-1 min-w-0 xl:col-span-2">
+                          <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                             Horario Inicial
                           </label>
                           <input
@@ -5889,13 +5918,13 @@ function GestorEvento({
                                 e.target.value
                               )
                             }
-                            className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                            className="w-full rounded-xl border border-white/85 bg-white/85 px-3 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                           />
                         </div>
 
                         {/* 2. Horario Final */}
-                        <div className="col-span-1 min-w-0 lg:col-span-2">
-                          <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <div className="col-span-1 min-w-0 xl:col-span-2">
+                          <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                             Horario Final
                           </label>
                           <input
@@ -5908,13 +5937,13 @@ function GestorEvento({
                                 e.target.value
                               )
                             }
-                            className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                            className="w-full rounded-xl border border-white/85 bg-white/85 px-3 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                           />
                         </div>
 
                         {/* 3. Título de Actividad */}
-                        <div className="col-span-2 min-w-0 sm:col-span-1 lg:col-span-4">
-                          <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <div className="col-span-2 min-w-0 sm:col-span-1 xl:col-span-4">
+                          <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                             Título de Actividad
                           </label>
                           <input
@@ -5928,13 +5957,13 @@ function GestorEvento({
                               )
                             }
                             placeholder="Ej. Recepción de invitados, Cena, Brindis..."
-                            className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                            className="w-full rounded-xl border border-white/85 bg-white/85 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none transition focus:border-[#1652F0] focus:bg-white"
                           />
                         </div>
 
                         {/* 4. Descripción */}
-                        <div className="col-span-2 min-w-0 sm:col-span-1 lg:col-span-4">
-                          <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <div className="col-span-2 min-w-0 sm:col-span-1 xl:col-span-4">
+                          <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                             Descripción
                           </label>
                           <input
@@ -5948,7 +5977,7 @@ function GestorEvento({
                               )
                             }
                             placeholder="Ej. Cóctel de bienvenida en jardín principal..."
-                            className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                            className="w-full rounded-xl border border-white/85 bg-white/85 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] placeholder:text-[#5E6B8A] outline-none transition focus:border-[#1652F0] focus:bg-white"
                           />
                         </div>
                       </div>
@@ -5966,7 +5995,7 @@ function GestorEvento({
                   <button
                     type="button"
                     onClick={handleAddItinerarioActividad}
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-center text-xs font-semibold text-[#6D28D9] transition hover:border-[#6D28D9] hover:bg-[#F5F3FF] sm:w-auto"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Agregar más actividades
@@ -5976,7 +6005,7 @@ function GestorEvento({
                     type="button"
                     disabled={savingItinerario}
                     onClick={() => handleSaveItinerarioEvento({ silent: false })}
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 sm:w-auto"
                   >
                     <Save className="h-3.5 w-3.5" />
                     {savingItinerario
@@ -5988,17 +6017,17 @@ function GestorEvento({
             )}
 
             {/* 7. Tarjeta: Configuración de Ubicación del Evento con Google Maps */}
-            <div className="space-y-4 rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F2F6] pb-4">
+            <div className="space-y-4 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/70 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-[#6D28D9]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#6D28D9] shadow-2xs">
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                       UBICACIÓN EN LA TARJETA DE INVITACIÓN
                     </span>
-                    <h4 className="text-sm font-bold text-[#111827] sm:text-[15px]">
+                    <h4 className="text-sm font-extrabold text-[#1B254B] sm:text-[15px]">
                       Configurar Salón / Dirección con Google Maps
                     </h4>
                   </div>
@@ -6031,7 +6060,7 @@ function GestorEvento({
                         }
                       );
                     }}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#374151] transition hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                   >
                     <Navigation className="h-3.5 w-3.5" />
                     Usar mi GPS
@@ -6040,7 +6069,7 @@ function GestorEvento({
                     href={mapLocation.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-none bg-[#F3E8FF] px-4 py-2 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#6D28D9] hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                   >
                     Abrir Google Maps
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -6050,34 +6079,29 @@ function GestorEvento({
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div className="min-w-0">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
-                    Estado
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
+                    Estado *
                   </label>
                   <select
-                    value={invForm.estado_evento || "Ningúno"}
+                    required
+                    value={
+                      invForm.estado_evento &&
+                      !/^ning[uú]no$/i.test(invForm.estado_evento)
+                        ? invForm.estado_evento
+                        : ""
+                    }
                     onChange={(e) => {
                       const nuevoEstado = e.target.value;
-                      if (nuevoEstado === "Ningúno") {
-                        setInvForm((prev) => ({
-                          ...prev,
-                          estado_evento: "Ningúno",
-                          municipio: "Ningúno",
-                        }));
-                      } else {
-                        const listaMun =
-                          catalogosMexico.municipiosPorEstado?.[nuevoEstado] ||
-                          [];
-                        setInvForm((prev) => ({
-                          ...prev,
-                          estado_evento: nuevoEstado,
-                          municipio: listaMun[0] || "Ningúno",
-                        }));
-                      }
+                      setInvForm((prev) => ({
+                        ...prev,
+                        estado_evento: nuevoEstado,
+                        municipio: "",
+                      }));
                     }}
-                    className="w-full max-w-full truncate rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                    className="w-full max-w-full truncate rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                   >
-                    <option value="Ningúno">
-                      Ningúno
+                    <option value="" disabled>
+                      — Selecciona un Estado —
                     </option>
                     {(catalogosMexico.estados || []).map((est) => (
                       <option
@@ -6091,19 +6115,22 @@ function GestorEvento({
                 </div>
 
                 <div className="min-w-0">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
-                    Municipio
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
+                    Municipio *
                   </label>
                   <select
+                    required
                     value={
-                      !invForm.estado_evento ||
-                      invForm.estado_evento === "Ningúno"
-                        ? "Ningúno"
-                        : invForm.municipio || "Ningúno"
+                      invForm.estado_evento &&
+                      !/^ning[uú]no$/i.test(invForm.estado_evento) &&
+                      invForm.municipio &&
+                      !/^ning[uú]no$/i.test(invForm.municipio)
+                        ? invForm.municipio
+                        : ""
                     }
                     disabled={
                       !invForm.estado_evento ||
-                      invForm.estado_evento === "Ningúno"
+                      /^ning[uú]no$/i.test(invForm.estado_evento)
                     }
                     onChange={(e) =>
                       setInvForm((prev) => ({
@@ -6111,29 +6138,28 @@ function GestorEvento({
                         municipio: e.target.value,
                       }))
                     }
-                    className="w-full max-w-full truncate rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 disabled:cursor-not-allowed disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+                    className="w-full max-w-full truncate rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white disabled:cursor-not-allowed disabled:bg-white/40 disabled:text-[#5E6B8A]"
                   >
-                    {!invForm.estado_evento ||
-                    invForm.estado_evento === "Ningúno" ? (
-                      <option value="Ningúno">
-                        Ningúno
+                    <option value="" disabled>
+                      {invForm.estado_evento &&
+                      !/^ning[uú]no$/i.test(invForm.estado_evento)
+                        ? "— Selecciona un Municipio —"
+                        : "Primero selecciona un Estado"}
+                    </option>
+                    {(
+                      catalogosMexico.municipiosPorEstado?.[
+                        invForm.estado_evento
+                      ] || []
+                    ).map((mun) => (
+                      <option key={mun} value={mun}>
+                        {mun}
                       </option>
-                    ) : (
-                      (
-                        catalogosMexico.municipiosPorEstado?.[
-                          invForm.estado_evento
-                        ] || []
-                      ).map((mun) => (
-                        <option key={mun} value={mun}>
-                          {mun}
-                        </option>
-                      ))
-                    )}
+                    ))}
                   </select>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Nombre del Salón, Jardín o Recinto
                   </label>
                   <input
@@ -6143,12 +6169,12 @@ function GestorEvento({
                       setInvForm((prev) => ({ ...prev, lugar: e.target.value }))
                     }
                     placeholder="Ej. Salón Jardín Imperial / Hacienda Los Morales"
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                    className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Dirección Exacta, Coordenadas o Enlace de Google Maps
                   </label>
                   <input
@@ -6161,13 +6187,13 @@ function GestorEvento({
                       }))
                     }
                     placeholder="Ej. Av. Paseo de la Reforma 500, CDMX o pega el link de Google Maps"
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                    className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
               </div>
 
               {/* Mapa Interactivo de Google Maps en Vivo */}
-              <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
+              <div className="overflow-hidden rounded-2xl border border-white/85 bg-white/80 shadow-xs">
                 <iframe
                   title="Vista previa de ubicación en Google Maps"
                   src={mapLocation.embedUrl}
@@ -6178,10 +6204,10 @@ function GestorEvento({
               </div>
             </div>
 
-            {/* Botón Principal de Guardado Recto Violeta Eléctrico */}
+            {/* Botón Principal de Guardado Recto Violeta con Hover */}
             <button
               type="submit"
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-6 py-3.5 text-xs font-semibold text-white shadow-[0_8px_22px_rgba(109,40,217,0.28)] transition hover:bg-[#5B21B6] active:scale-[0.99]"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-6 py-3.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_12px_26px_rgba(67,56,202,0.42)] active:translate-y-0 active:scale-[0.99]"
             >
               <Save className="h-4 w-4" />
               Guardar Configuración del Evento
@@ -6191,26 +6217,26 @@ function GestorEvento({
       )}
 
       {/* =====================================================================
-          TAB B: 👥 LISTA DE INVITADOS Y RSVP (/events/[id]/guests) — ESTILO TARJETAS LIMPIAS & VIOLETA ELÉCTRICO (#6D28D9)
+          TAB B: 👥 LISTA DE INVITADOS Y RSVP (/events/[id]/guests) — ACRÍLICO CLARO & BOTONES RECTOS (#6D28D9)
          ===================================================================== */}
       {currentTab === "guests" && (
-        <div className="space-y-5 rounded-3xl bg-[#F7F8FB] p-3 text-[#111827] sm:space-y-6 sm:p-6">
+        <div className="space-y-5 text-[#1B254B] sm:space-y-6">
           {/* Banner de estado / advertencia del límite de invitados permitidos */}
           {isGuestLimitExceeded && (
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-white p-5 text-xs text-[#111827] shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:flex-row sm:items-center sm:p-6">
+            <div className="flex flex-col justify-between gap-3 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/72 via-amber-50/55 to-white/48 p-5 text-xs text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:flex-row sm:items-center sm:p-6">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-base text-amber-600">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/80 bg-amber-100/85 text-base text-amber-700">
                   <AlertTriangle className="h-5 w-5 stroke-[2]" />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-[#111827]">
+                  <p className="text-sm font-extrabold text-[#1B254B]">
                     Límite de Invitados Permitidos Superado (+
                     {excedenteInvitadosActual} adicional
                     {excedenteInvitadosActual === 1 ? "" : "es"})
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#6B7280]">
-                    Tienes <strong className="text-[#111827]">{totalInvitadosCount} invitados</strong> (
-                    <strong className="text-[#111827]">{totalPasesLista} pases</strong>) frente al máximo
+                  <p className="mt-0.5 text-[11px] text-[#4E5A78]">
+                    Tienes <strong className="text-[#1B254B]">{totalInvitadosCount} invitados</strong> (
+                    <strong className="text-[#1B254B]">{totalPasesLista} pases</strong>) frente al máximo
                     configurado de{" "}
                     <strong className="text-[#6D28D9]">{limiteInvitadosPermitidos} permitidos</strong>. Al
                     compartir invitaciones virtuales por WhatsApp o Correo se
@@ -6221,7 +6247,7 @@ function GestorEvento({
               <button
                 type="button"
                 onClick={() => onChangeSubTab("config")}
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 stroke-[2]" />
                 <span>Ajustar Límite ({limiteInvitadosPermitidos})</span>
@@ -6229,88 +6255,88 @@ function GestorEvento({
             </div>
           )}
 
-          {/* Resumen Estadístico Superior estilo "All Personal Informations" */}
-          <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
-            <div className="flex items-center gap-3 rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_4px_20px_rgba(17,24,39,0.03)]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+          {/* Resumen Estadístico Superior con Transparencia Acrílica */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-5">
+            <div className="flex min-w-0 items-center gap-2.5 rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_28px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:gap-3 sm:p-4">
+              <div className="flex h-9 w-9 shrink-0 items-center sm:h-10 sm:w-10 justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                 <Users className="h-5 w-5 stroke-[2]" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-base font-bold text-[#111827] sm:text-lg">
+                <p className="leading-tight text-base font-extrabold text-[#1B254B] sm:text-lg">
                   {totalInvitadosCount}{" "}
-                  <span className="text-[11px] font-medium text-[#9CA3AF]">
+                  <span className="block text-[11px] font-semibold text-[#5E6B8A] sm:inline">
                     ({totalPasesLista} pases)
                   </span>
                 </p>
-                <span className="block text-[11px] font-medium text-[#9CA3AF]">
+                <span className="mt-0.5 block text-[11px] font-bold leading-tight text-[#4E5A78]">
                   Total Invitados
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_4px_20px_rgba(17,24,39,0.03)]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-base text-[#059669]">
+            <div className="flex min-w-0 items-center gap-2.5 rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_28px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:gap-3 sm:p-4">
+              <div className="flex h-9 w-9 shrink-0 items-center sm:h-10 sm:w-10 justify-center rounded-xl border border-emerald-200/70 bg-[#ECFDF5] text-base text-[#059669]">
                 <CheckCircle2 className="h-5 w-5 stroke-[2]" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-base font-bold text-[#059669] sm:text-lg">
+                <p className="leading-tight text-base font-extrabold text-[#059669] sm:text-lg">
                   {confirmadosList.length}{" "}
-                  <span className="text-[11px] font-medium text-[#9CA3AF]">
+                  <span className="block text-[11px] font-semibold text-[#5E6B8A] sm:inline">
                     ({pasesConfirmadosCount} pases)
                   </span>
                 </p>
-                <span className="block text-[11px] font-medium text-[#9CA3AF]">
+                <span className="mt-0.5 block text-[11px] font-bold leading-tight text-[#4E5A78]">
                   Confirmados
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_4px_20px_rgba(17,24,39,0.03)]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-base text-rose-600">
+            <div className="flex min-w-0 items-center gap-2.5 rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_28px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:gap-3 sm:p-4">
+              <div className="flex h-9 w-9 shrink-0 items-center sm:h-10 sm:w-10 justify-center rounded-xl border border-rose-200/70 bg-rose-50 text-base text-rose-600">
                 <X className="h-5 w-5 stroke-[2]" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-base font-bold text-[#111827] sm:text-lg">
+                <p className="leading-tight text-base font-extrabold text-[#1B254B] sm:text-lg">
                   {rechazadosList.length}{" "}
-                  <span className="text-[11px] font-medium text-[#6D28D9]">
+                  <span className="block text-[11px] font-bold text-[#6D28D9] sm:inline">
                     ({pendientesList.length} pend.)
                   </span>
                 </p>
-                <span className="block text-[11px] font-medium text-[#9CA3AF]">
+                <span className="mt-0.5 block text-[11px] font-bold leading-tight text-[#4E5A78]">
                   Rechazados / Pend.
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_4px_20px_rgba(17,24,39,0.03)]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3E8FF] text-base text-[#6D28D9]">
+            <div className="flex min-w-0 items-center gap-2.5 rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_28px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:gap-3 sm:p-4">
+              <div className="flex h-9 w-9 shrink-0 items-center sm:h-10 sm:w-10 justify-center rounded-xl border border-[#DDD6FE] bg-[#F3E8FF] text-base text-[#6D28D9]">
                 <Users className="h-5 w-5 stroke-[2]" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#111827] sm:text-base">
+                <p className="leading-tight text-sm font-extrabold text-[#1B254B] sm:text-base">
                   {totalAdultos} Ad.{" "}
-                  <span className="text-xs font-semibold text-[#6D28D9]">
+                  <span className="block text-xs font-bold text-[#6D28D9] sm:inline">
                     • {totalNinos} Niños
                   </span>
                 </p>
-                <span className="block text-[11px] font-medium text-[#9CA3AF]">
+                <span className="mt-0.5 block text-[11px] font-bold leading-tight text-[#4E5A78]">
                   Adultos / Niños
                 </span>
               </div>
             </div>
 
-            <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_4px_20px_rgba(17,24,39,0.03)] lg:col-span-1">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+            <div className="col-span-2 flex min-w-0 items-center gap-2.5 rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_28px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:gap-3 sm:p-4 md:col-span-2 xl:col-span-1">
+              <div className="flex h-9 w-9 shrink-0 items-center sm:h-10 sm:w-10 justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                 <Utensils className="h-5 w-5 stroke-[2]" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-base font-bold text-[#111827] sm:text-lg">
+                <p className="leading-tight text-base font-extrabold text-[#1B254B] sm:text-lg">
                   {menusEspecialesCount}{" "}
-                  <span className="text-[11px] font-medium text-[#9CA3AF]">
+                  <span className="block text-[11px] font-semibold text-[#5E6B8A] sm:inline">
                     solicitados
                   </span>
                 </p>
-                <span className="block text-[11px] font-medium text-[#9CA3AF]">
+                <span className="mt-0.5 block text-[11px] font-bold leading-tight text-[#4E5A78]">
                   Menús Especiales
                 </span>
               </div>
@@ -6318,17 +6344,17 @@ function GestorEvento({
           </div>
 
           {/* Selector de Modalidad de Asistencia (Notificado en la Tarjeta de Invitación) */}
-          <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-            <div className="flex flex-col justify-between gap-4 border-b border-[#F1F2F6] pb-4 lg:flex-row lg:items-center">
+          <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+            <div className="flex flex-col justify-between gap-4 border-b border-white/70 pb-4 lg:flex-row lg:items-center">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                   <Ticket className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     SE NOTIFICARÁ EN LA TARJETA DE INVITACIÓN
                   </span>
-                  <h4 className="text-sm font-bold text-[#111827] sm:text-base">
+                  <h4 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                     Modalidad de Invitados Permitida
                   </h4>
                 </div>
@@ -6340,7 +6366,7 @@ function GestorEvento({
                   onChange={(e) =>
                     handleChangeModalidadInvitados(e.target.value)
                   }
-                  className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 >
                   {MODALIDADES_INVITADOS.map((mod) => (
                     <option key={mod} value={mod}>
@@ -6352,7 +6378,7 @@ function GestorEvento({
                 <button
                   type="button"
                   onClick={() => onChangeSubTab("invitation")}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#6D28D9] transition hover:border-[#6D28D9] hover:bg-[#F5F3FF]"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                 >
                   <LayoutTemplate className="h-3.5 w-3.5 stroke-[2]" />
                   <span>Ver en Tarjeta de Invitación</span>
@@ -6369,10 +6395,10 @@ function GestorEvento({
                     key={mod}
                     type="button"
                     onClick={() => handleChangeModalidadInvitados(mod)}
-                    className={`cursor-pointer rounded-none border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`cursor-pointer rounded-none border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${
                       isSelected
-                        ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-[0_4px_12px_rgba(109,40,217,0.2)]"
-                        : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                        ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-[0_6px_16px_rgba(109,40,217,0.28)] hover:bg-[#4338CA]"
+                        : "border-white/85 bg-white/75 text-[#4E5A78] hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                     }`}
                   >
                     {isSelected ? `✓ ${mod}` : mod}
@@ -6383,30 +6409,30 @@ function GestorEvento({
           </div>
 
           {/* Panel de Alta: Individual o Importación Masiva Excel/CSV */}
-          <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-            <div className="flex flex-col gap-3 border-b border-[#F1F2F6] pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+            <div className="flex flex-col gap-3 border-b border-white/70 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                   <UserPlus className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     REGISTRO DE ASISTENTES
                   </span>
-                  <h3 className="text-sm font-bold text-[#111827] sm:text-base">
+                  <h3 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                     Agregar Invitados
                   </h3>
                 </div>
               </div>
 
-              <div className="grid w-full grid-cols-2 border border-[#E5E7EB] bg-[#F4F5F8] p-1 sm:flex sm:w-auto">
+              <div className="grid w-full grid-cols-2 border border-white/85 bg-white/65 p-1 backdrop-blur-md sm:flex sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setAddMode("individual")}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3 py-1.5 text-center text-[11px] font-semibold transition sm:px-3.5 sm:text-xs ${
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3 py-1.5 text-center text-[11px] font-semibold transition-all duration-200 sm:px-3.5 sm:text-xs ${
                     addMode === "individual"
-                      ? "bg-[#6D28D9] text-white shadow-xs"
-                      : "text-[#6B7280] hover:text-[#6D28D9]"
+                      ? "bg-[#6D28D9] text-white shadow-xs hover:bg-[#4338CA]"
+                      : "text-[#4E5A78] hover:text-[#6D28D9]"
                   }`}
                 >
                   <User className="h-3.5 w-3.5 stroke-[2]" />
@@ -6415,10 +6441,10 @@ function GestorEvento({
                 <button
                   type="button"
                   onClick={() => setAddMode("csv")}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3 py-1.5 text-center text-[11px] font-semibold transition sm:px-3.5 sm:text-xs ${
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3 py-1.5 text-center text-[11px] font-semibold transition-all duration-200 sm:px-3.5 sm:text-xs ${
                     addMode === "csv"
-                      ? "bg-[#6D28D9] text-white shadow-xs"
-                      : "text-[#6B7280] hover:text-[#6D28D9]"
+                      ? "bg-[#6D28D9] text-white shadow-xs hover:bg-[#4338CA]"
+                      : "text-[#4E5A78] hover:text-[#6D28D9]"
                   }`}
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5 stroke-[2]" />
@@ -6430,16 +6456,16 @@ function GestorEvento({
             {addMode === "individual" ? (
               <form onSubmit={handleAddGuest} className="mt-5 space-y-4">
                 {/* FILA 1: Nombre, Teléfono, Correo y Grupo */}
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-12">
                   {/* Campo 1: Nombre Completo */}
-                  <div className="group relative lg:col-span-4">
-                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF]">
+                  <div className="group relative xl:col-span-4">
+                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
                       <span>Nombre del Invitado *</span>
                       <span className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[#F3E8FF] text-[10px] font-bold text-[#6D28D9]">
                         ?
                       </span>
                     </label>
-                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-60 rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-[11px] leading-snug text-[#111827] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-60 rounded-xl border border-white/90 bg-white/95 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl backdrop-blur-md transition-all group-hover:visible group-hover:opacity-100">
                       Nombre y apellido del invitado principal tal como
                       aparecerá en su invitación y pase digital.
                     </div>
@@ -6452,19 +6478,19 @@ function GestorEvento({
                       }
                       placeholder="Ej. Sofía Hernández *"
                       title="Nombre y apellido del invitado principal tal como aparecerá en su invitación y pase digital."
-                      className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     />
                   </div>
 
                   {/* Campo 2: Teléfono / WhatsApp */}
-                  <div className="group relative lg:col-span-3">
-                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF]">
+                  <div className="group relative xl:col-span-3">
+                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
                       <span>Teléfono / WhatsApp</span>
                       <span className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[#F3E8FF] text-[10px] font-bold text-[#6D28D9]">
                         ?
                       </span>
                     </label>
-                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-60 rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-[11px] leading-snug text-[#111827] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-60 rounded-xl border border-white/90 bg-white/95 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl backdrop-blur-md transition-all group-hover:visible group-hover:opacity-100">
                       Número celular (con código de país opcional) para enviarle
                       su pase directo o recordatorios por WhatsApp.
                     </div>
@@ -6479,19 +6505,19 @@ function GestorEvento({
                       }
                       placeholder="Ej. +52 55 1234 5678"
                       title="Número celular para enviarle su pase directo o recordatorios por WhatsApp."
-                      className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     />
                   </div>
 
                   {/* Campo 3: Correo electrónico */}
-                  <div className="group relative lg:col-span-3">
-                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF]">
+                  <div className="group relative xl:col-span-3">
+                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
                       <span>Correo Electrónico</span>
                       <span className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[#F3E8FF] text-[10px] font-bold text-[#6D28D9]">
                         ?
                       </span>
                     </label>
-                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-60 rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-[11px] leading-snug text-[#111827] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-60 rounded-xl border border-white/90 bg-white/95 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl backdrop-blur-md transition-all group-hover:visible group-hover:opacity-100">
                       Dirección de correo del invitado para el envío de
                       invitaciones con diseño HTML.
                     </div>
@@ -6503,19 +6529,19 @@ function GestorEvento({
                       }
                       placeholder="ejemplo@correo.com"
                       title="Dirección de correo del invitado para el envío de invitaciones con diseño HTML."
-                      className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     />
                   </div>
 
                   {/* Campo 4: Grupo */}
-                  <div className="group relative lg:col-span-2">
-                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF]">
+                  <div className="group relative xl:col-span-2">
+                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
                       <span>Grupo / Categoría</span>
                       <span className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[#F3E8FF] text-[10px] font-bold text-[#6D28D9]">
                         ?
                       </span>
                     </label>
-                    <div className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-1.5 w-60 rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-[11px] leading-snug text-[#111827] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                    <div className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-1.5 w-60 rounded-xl border border-white/90 bg-white/95 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl backdrop-blur-md transition-all group-hover:visible group-hover:opacity-100">
                       Clasifica al invitado (Familia, Amigos, VIP o Trabajo)
                       para organizar y filtrar tu lista fácilmente.
                     </div>
@@ -6525,7 +6551,7 @@ function GestorEvento({
                         setGuestForm((p) => ({ ...p, grupo: e.target.value }))
                       }
                       title="Clasifica al invitado (Familia, Amigos, VIP o Trabajo) para organizar y filtrar tu lista fácilmente."
-                      className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      className="w-full rounded-xl border border-white/85 bg-white/75 px-3 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     >
                       <option value="Familia">Grupo: Familia</option>
                       <option value="Amigos">Grupo: Amigos</option>
@@ -6536,16 +6562,16 @@ function GestorEvento({
                 </div>
 
                 {/* FILA 2: Modalidad de Asistencia, Adultos/Niños, Menú/Alergias y Botón Agregar */}
-                <div className="grid grid-cols-1 items-end gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+                <div className="grid grid-cols-1 items-end gap-3.5 sm:grid-cols-2 2xl:grid-cols-12">
                   {/* Campo 5: Modalidad de Pase */}
-                  <div className="group relative lg:col-span-3">
-                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF]">
+                  <div className="group relative 2xl:col-span-3">
+                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
                       <span>Modalidad de Asistencia</span>
                       <span className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[#F3E8FF] text-[10px] font-bold text-[#6D28D9]">
                         ?
                       </span>
                     </label>
-                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-64 rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-[11px] leading-snug text-[#111827] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-64 rounded-xl border border-white/90 bg-white/95 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl backdrop-blur-md transition-all group-hover:visible group-hover:opacity-100">
                       Tipo de invitación asignada (Solo adultos, Adultos y
                       niños, etc.). También actualiza el aviso en la tarjeta de
                       invitación.
@@ -6560,7 +6586,7 @@ function GestorEvento({
                         handleChangeModalidadInvitados(val);
                       }}
                       title="Tipo de invitación asignada (Solo Adultos, Adultos + Niños, etc.). También actualiza el aviso en la tarjeta de invitación."
-                      className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      className="w-full rounded-xl border border-white/85 bg-white/75 px-3 py-2.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     >
                       {MODALIDADES_INVITADOS.map((mod) => (
                         <option key={mod} value={mod}>
@@ -6571,23 +6597,23 @@ function GestorEvento({
                   </div>
 
                   {/* Campo 6: Pases (Adultos y Niños) */}
-                  <div className="group relative lg:col-span-3">
-                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF]">
+                  <div className="group relative 2xl:col-span-3">
+                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
                       <span>Cantidad de Pases</span>
                       <span className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[#F3E8FF] text-[10px] font-bold text-[#6D28D9]">
                         ?
                       </span>
                     </label>
-                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-64 rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-[11px] leading-snug text-[#111827] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-64 rounded-xl border border-white/90 bg-white/95 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl backdrop-blur-md transition-all group-hover:visible group-hover:opacity-100">
                       Indica el número de adultos y de niños incluidos en el
                       pase de este invitado para calcular el aforo total.
                     </div>
                     <div
                       title="Indica el número de adultos y de niños incluidos en el pase de este invitado."
-                      className="grid grid-cols-2 gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs"
+                      className="grid grid-cols-2 gap-2 rounded-xl border border-white/85 bg-white/75 px-3 py-2 text-xs backdrop-blur-md"
                     >
-                      <div className="flex items-center justify-between gap-1 border-r border-[#F1F2F6] pr-2">
-                        <span className="text-[11px] text-[#9CA3AF]">
+                      <div className="flex items-center justify-between gap-1 border-r border-white/80 pr-2">
+                        <span className="text-[11px] font-semibold text-[#4E5A78]">
                           Adultos:
                         </span>
                         <input
@@ -6601,11 +6627,11 @@ function GestorEvento({
                               adultos: e.target.value,
                             }))
                           }
-                          className="w-12 bg-transparent text-center font-bold text-[#111827] outline-none"
+                          className="w-12 bg-transparent text-center font-extrabold text-[#1B254B] outline-none"
                         />
                       </div>
                       <div className="flex items-center justify-between gap-1 pl-1">
-                        <span className="text-[11px] text-[#9CA3AF]">
+                        <span className="text-[11px] font-semibold text-[#4E5A78]">
                           Niños:
                         </span>
                         <input
@@ -6619,21 +6645,21 @@ function GestorEvento({
                               ninos: e.target.value,
                             }))
                           }
-                          className="w-12 bg-transparent text-center font-bold text-[#6D28D9] outline-none"
+                          className="w-12 bg-transparent text-center font-extrabold text-[#6D28D9] outline-none"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Campo 7: Restricción alimentaria o nota para el anfitrión */}
-                  <div className="group relative lg:col-span-4">
-                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF]">
+                  <div className="group relative 2xl:col-span-4">
+                    <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
                       <span>Restricción alimentaria o nota para el anfitrión</span>
                       <span className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[#F3E8FF] text-[10px] font-bold text-[#6D28D9]">
                         ?
                       </span>
                     </label>
-                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-64 rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-[11px] leading-snug text-[#111827] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                    <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-64 rounded-xl border border-white/90 bg-white/95 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl backdrop-blur-md transition-all group-hover:visible group-hover:opacity-100">
                       Anota si el invitado requiere menú especial, tiene alguna
                       alergia alimentaria o preferencia (ej. Vegano, Sin gluten,
                       Menú infantil).
@@ -6649,19 +6675,19 @@ function GestorEvento({
                       }
                       placeholder="Ej. Vegano, Sin gluten, Menú infantil..."
                       title="Anota si el invitado requiere menú especial o tiene alguna alergia alimentaria."
-                      className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                      className="w-full rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     />
                   </div>
 
                   {/* Botón + Agregar */}
-                  <div className="group relative lg:col-span-2">
-                    <div className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-1.5 w-56 rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-[11px] leading-snug text-[#111827] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                  <div className="group relative 2xl:col-span-2">
+                    <div className="pointer-events-none invisible absolute bottom-full right-0 z-30 mb-1.5 w-56 rounded-xl border border-white/90 bg-white/95 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl backdrop-blur-md transition-all group-hover:visible group-hover:opacity-100">
                       Registra al invitado en la lista del evento.
                     </div>
                     <button
                       type="submit"
                       title="Registra al invitado en la lista del evento."
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                     >
                       <Plus className="h-3.5 w-3.5 stroke-[2.2]" />
                       <span>Agregar</span>
@@ -6672,11 +6698,11 @@ function GestorEvento({
             ) : (
               /* Importación Masiva Excel / CSV */
               <div className="mt-4 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7280]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4E5A78]">
                   <p>
                     Sube un archivo <code>.csv</code> o pega tus filas de Excel
                     en formato:{" "}
-                    <span className="font-mono font-semibold text-[#6D28D9]">
+                    <span className="font-mono font-bold text-[#6D28D9]">
                       Nombre, Telefono, Email, Grupo, Adultos, Ninos,
                       Requerimientos
                     </span>
@@ -6685,12 +6711,12 @@ function GestorEvento({
                     <button
                       type="button"
                       onClick={handleDownloadCsvTemplate}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#374151] transition hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                     >
                       <Download className="h-3.5 w-3.5 stroke-[2]" />
                       <span>Descargar Plantilla CSV</span>
                     </button>
-                    <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#F3E8FF] px-3.5 py-1.5 text-[11px] font-semibold text-[#6D28D9] transition hover:bg-[#6D28D9] hover:text-white">
+                    <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]">
                       <FolderOpen className="h-3.5 w-3.5 stroke-[2]" />
                       <span>Seleccionar Archivo .CSV</span>
                       <input
@@ -6708,20 +6734,20 @@ function GestorEvento({
                   value={csvText}
                   onChange={(e) => setCsvText(e.target.value)}
                   placeholder={`Ejemplo:\nAna Torres, +525511223344, ana@correo.com, Familia, 2, 1, Sin lactosa\nLuis Vega, +525599887766, luis@correo.com, VIP, 2, 0, Menú vegano`}
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white p-3.5 font-mono text-xs text-[#111827] placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                  className="w-full rounded-xl border border-white/85 bg-white/75 p-3.5 font-mono text-xs text-[#1B254B] placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                 />
 
                 <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-                  <span className="text-xs text-[#6B7280]">
+                  <span className="text-xs font-medium text-[#4E5A78]">
                     Filas listas para importar:{" "}
-                    <strong className="font-bold text-[#6D28D9]">
+                    <strong className="font-extrabold text-[#6D28D9]">
                       {csvPreviewRows.length}
                     </strong>
                   </span>
                   <button
                     type="button"
                     onClick={handleImportCsv}
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6] sm:w-auto"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                   >
                     <Upload className="h-3.5 w-3.5 stroke-[2]" />
                     <span>Importar {csvPreviewRows.length} Invitados Ahora</span>
@@ -6732,8 +6758,8 @@ function GestorEvento({
           </div>
 
           {/* Buscador, Filtros por Estado y Grupo + Tabla Interactiva de Invitados */}
-          <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-            <div className="flex flex-col justify-between gap-4 border-b border-[#F1F2F6] pb-4 lg:flex-row lg:items-center">
+          <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+            <div className="flex flex-col justify-between gap-4 border-b border-white/70 pb-4 lg:flex-row lg:items-center">
               {/* Filtro por Estado (sin bordes redondeados) */}
               <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                 {["Todos", "Confirmados", "Rechazados", "Pendientes"].map(
@@ -6744,10 +6770,10 @@ function GestorEvento({
                         key={st}
                         type="button"
                         onClick={() => setRsvpFilter(st)}
-                        className={`cursor-pointer rounded-none border px-4 py-2 text-center text-xs font-semibold transition ${
+                        className={`cursor-pointer rounded-none border px-4 py-2 text-center text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${
                           isActive
-                            ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-[0_4px_12px_rgba(109,40,217,0.2)]"
-                            : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                            ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-[0_6px_16px_rgba(109,40,217,0.28)] hover:bg-[#4338CA]"
+                            : "border-white/85 bg-white/75 text-[#4E5A78] hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                         }`}
                       >
                         {st}
@@ -6762,7 +6788,7 @@ function GestorEvento({
                 <select
                   value={groupFilter}
                   onChange={(e) => setGroupFilter(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 sm:w-auto"
+                  className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-auto"
                 >
                   <option value="Todos">Todos los Grupos</option>
                   <option value="Familia">Familia</option>
@@ -6776,16 +6802,16 @@ function GestorEvento({
                   value={guestSearch}
                   onChange={(e) => setGuestSearch(e.target.value)}
                   placeholder="Buscar por nombre, teléfono, email o alergia..."
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 sm:w-72"
+                  className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2 text-xs font-medium text-[#1B254B] placeholder:text-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-72"
                 />
               </div>
             </div>
 
             {/* Tabla Interactiva de Invitados */}
-            <div className="mt-5 overflow-x-auto rounded-xl border border-[#E5E7EB]">
+            <div className="mt-5 overflow-x-auto rounded-2xl border border-white/85 bg-white/65 backdrop-blur-md">
               <table className="min-w-[820px] w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F7F8FB] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                  <tr className="border-b border-white/80 bg-white/65 text-[11px] font-extrabold uppercase tracking-wider text-[#4E5A78]">
                     <th className="py-3.5 pl-4 pr-3">Nombre / Grupo</th>
                     <th className="py-3.5 pr-3">Teléfono / Email</th>
                     <th className="py-3.5 pr-3">Estado</th>
@@ -6794,12 +6820,12 @@ function GestorEvento({
                     <th className="py-3.5 pr-4 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F2F6] bg-white">
+                <tbody className="divide-y divide-white/75 bg-white/45">
                   {filteredGuests.length === 0 ? (
                     <tr>
                       <td
                         colSpan={6}
-                        className="py-9 text-center text-xs font-medium text-[#9CA3AF]"
+                        className="py-9 text-center text-xs font-medium text-[#4E5A78]"
                       >
                         No hay invitados que coincidan con los filtros actuales.
                       </td>
@@ -6816,11 +6842,11 @@ function GestorEvento({
                       return (
                         <tr
                           key={g.idinvitado}
-                          className="transition hover:bg-[#FAFAFC]"
+                          className="transition hover:bg-white/75"
                         >
                           {/* Nombre y Grupo */}
                           <td className="py-3.5 pl-4 pr-3">
-                            <p className="font-bold text-[#111827]">
+                            <p className="font-extrabold text-[#1B254B]">
                               {g.nombre}
                             </p>
                             <div className="mt-1 flex items-center gap-1.5">
@@ -6838,7 +6864,7 @@ function GestorEvento({
                                 <option value="VIP">VIP</option>
                                 <option value="Trabajo">Trabajo</option>
                               </select>
-                              <span className="hidden text-[10px] font-medium text-[#9CA3AF]">
+                              <span className="hidden text-[10px] font-medium text-[#5E6B8A]">
                                 {g.mesa_asignada || "Sin asignar"}
                               </span>
                             </div>
@@ -6846,10 +6872,10 @@ function GestorEvento({
 
                           {/* Teléfono / Email */}
                           <td className="py-3.5 pr-3">
-                            <span className="block font-semibold text-[#111827]">
+                            <span className="block font-semibold text-[#1B254B]">
                               {g.telefono || "Sin teléfono"}
                             </span>
-                            <span className="block text-[11px] text-[#9CA3AF]">
+                            <span className="block text-[11px] text-[#4E5A78]">
                               {g.correo || "Sin email"}
                             </span>
                           </td>
@@ -6877,19 +6903,19 @@ function GestorEvento({
                             >
                               <option
                                 value="Confirmado"
-                                className="bg-white text-[#111827]"
+                                className="bg-white text-[#1B254B]"
                               >
                                 ✓ Confirmado
                               </option>
                               <option
                                 value="Pendiente"
-                                className="bg-white text-[#111827]"
+                                className="bg-white text-[#1B254B]"
                               >
                                 • Pendiente
                               </option>
                               <option
                                 value="Rechazado"
-                                className="bg-white text-[#111827]"
+                                className="bg-white text-[#1B254B]"
                               >
                                 ✕ Rechazado
                               </option>
@@ -6911,7 +6937,7 @@ function GestorEvento({
                                   });
                                   handleChangeModalidadInvitados(val);
                                 }}
-                                className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#374151] outline-none"
+                                className="rounded-lg border border-white/85 bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-[#1B254B] outline-none"
                               >
                                 {MODALIDADES_INVITADOS.map((mod) => (
                                   <option key={mod} value={mod}>
@@ -6919,7 +6945,7 @@ function GestorEvento({
                                   </option>
                                 ))}
                               </select>
-                              <span className="inline-flex items-center gap-1 rounded-md bg-[#F4F5F8] px-2 py-0.5 text-[11px] font-semibold text-[#374151]">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-white/80 bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-[#1B254B]">
                                 <User className="h-3 w-3 stroke-[2]" />
                                 <span>{g.adultos ?? g.pases ?? 1} Ad.</span>
                               </span>
@@ -6927,7 +6953,7 @@ function GestorEvento({
                                 <Users className="h-3 w-3 stroke-[2]" />
                                 <span>{g.ninos ?? 0} Niños</span>
                               </span>
-                              <span className="text-[10px] font-medium text-[#9CA3AF]">
+                              <span className="text-[10px] font-medium text-[#4E5A78]">
                                 ({g.pases} total)
                               </span>
                             </div>
@@ -6948,17 +6974,17 @@ function GestorEvento({
                                 }
                               }}
                               placeholder="Normal / Sin alergias"
-                              className="w-40 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                              className="w-40 rounded-lg border border-white/85 bg-white/80 px-2.5 py-1.5 text-[11px] font-medium text-[#1B254B] placeholder:text-[#5E6B8A] outline-none transition focus:border-[#1652F0] focus:bg-white"
                             />
                           </td>
 
-                          {/* Acciones (Botones sin bordes redondeados) */}
+                          {/* Acciones (Botones sin bordes redondeados con hover) */}
                           <td className="py-3.5 pr-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditGuest(g)}
-                                className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-none bg-[#6D28D9] px-3 py-1.5 text-[11px] font-semibold text-white shadow-[0_4px_12px_rgba(109,40,217,0.2)] transition hover:bg-[#5B21B6]"
+                                className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-none bg-[#6D28D9] px-3 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                                 title="Editar invitado"
                               >
                                 <Pencil className="h-3 w-3 stroke-[2]" />
@@ -6967,7 +6993,7 @@ function GestorEvento({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteGuest(g.idinvitado)}
-                                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-xs font-bold text-rose-600 transition hover:border-rose-200 hover:bg-rose-50"
+                                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-none border border-rose-200 bg-white/85 text-xs font-bold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-500 hover:bg-rose-600 hover:text-white"
                                 title="Eliminar invitado"
                               >
                                 <Trash2 className="h-3.5 w-3.5 stroke-[2]" />
@@ -6984,18 +7010,19 @@ function GestorEvento({
 
             {/* Modal para Editar Invitado */}
             {editingGuest && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/60 p-4 backdrop-blur-xs">
-                <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-2xl sm:p-6">
-                  <div className="flex items-center justify-between border-b border-[#F1F2F6] pb-3.5">
+              createPortal(
+<div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
+                <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+                  <div className="flex items-center justify-between border-b border-white/80 pb-3.5">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-base text-[#6D28D9]">
                         <Pencil className="h-5 w-5 stroke-[2]" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                           EDICIÓN DE REGISTRO
                         </span>
-                        <h3 className="text-sm font-bold text-[#111827] sm:text-base">
+                        <h3 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                           Editar Invitado: {editingGuest.nombre}
                         </h3>
                       </div>
@@ -7003,7 +7030,7 @@ function GestorEvento({
                     <button
                       type="button"
                       onClick={() => setEditingGuest(null)}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-semibold text-[#6B7280] hover:border-rose-300 hover:text-rose-600"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-none border border-white/85 bg-white/80 px-2.5 py-1 text-xs font-semibold text-[#4E5A78] hover:border-rose-300 hover:text-rose-600"
                     >
                       <X className="h-3.5 w-3.5 stroke-[2]" />
                       <span>Cerrar</span>
@@ -7016,7 +7043,7 @@ function GestorEvento({
                   >
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                       <div className="sm:col-span-2">
-                        <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                           Nombre del Invitado *
                         </label>
                         <input
@@ -7029,12 +7056,12 @@ function GestorEvento({
                               nombre: e.target.value,
                             }))
                           }
-                          className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                          className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                           Teléfono / WhatsApp
                         </label>
                         <input
@@ -7047,12 +7074,12 @@ function GestorEvento({
                             }))
                           }
                           placeholder="+52 55..."
-                          className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                          className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none transition focus:border-[#1652F0] focus:bg-white"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                           Correo Electrónico
                         </label>
                         <input
@@ -7065,12 +7092,12 @@ function GestorEvento({
                             }))
                           }
                           placeholder="correo@ejemplo.com"
-                          className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                          className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none transition focus:border-[#1652F0] focus:bg-white"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                           Grupo / Categoría
                         </label>
                         <select
@@ -7081,7 +7108,7 @@ function GestorEvento({
                               grupo: e.target.value,
                             }))
                           }
-                          className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                          className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                         >
                           <option value="Familia">Familia</option>
                           <option value="Amigos">Amigos</option>
@@ -7091,7 +7118,7 @@ function GestorEvento({
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                           Estado de Confirmación
                         </label>
                         <select
@@ -7102,7 +7129,7 @@ function GestorEvento({
                               estado_rsvp: e.target.value,
                             }))
                           }
-                          className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                          className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                         >
                           <option value="Confirmado">✓ Confirmado</option>
                           <option value="Pendiente">• Pendiente</option>
@@ -7111,7 +7138,7 @@ function GestorEvento({
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                           Modalidad de Asistencia
                         </label>
                         <select
@@ -7125,7 +7152,7 @@ function GestorEvento({
                               ninos: isSoloAdultosMod(mod) ? 0 : p.ninos,
                             }));
                           }}
-                          className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                          className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                         >
                           {MODALIDADES_INVITADOS.map((mod) => (
                             <option key={mod} value={mod}>
@@ -7137,7 +7164,7 @@ function GestorEvento({
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <div>
-                          <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                          <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                             Pases Adultos
                           </label>
                           <input
@@ -7158,11 +7185,11 @@ function GestorEvento({
                                 adultos: e.target.value,
                               }))
                             }
-                            className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-center text-xs font-bold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 disabled:bg-[#F9FAFB] disabled:opacity-50"
+                            className="w-full rounded-xl border border-white/85 bg-white/80 px-3 py-2.5 text-center text-xs font-bold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white disabled:bg-white/40 disabled:opacity-50"
                           />
                         </div>
                         <div>
-                          <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                          <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                             Pases Niños
                           </label>
                           <input
@@ -7183,13 +7210,13 @@ function GestorEvento({
                                 ninos: e.target.value,
                               }))
                             }
-                            className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-center text-xs font-bold text-[#6D28D9] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 disabled:bg-[#F9FAFB] disabled:opacity-50"
+                            className="w-full rounded-xl border border-white/85 bg-white/80 px-3 py-2.5 text-center text-xs font-bold text-[#6D28D9] outline-none transition focus:border-[#1652F0] focus:bg-white disabled:bg-white/40 disabled:opacity-50"
                           />
                         </div>
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                        <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                           Restricción alimentaria o nota para el anfitrión
                         </label>
                         <input
@@ -7202,22 +7229,22 @@ function GestorEvento({
                             }))
                           }
                           placeholder="Normal / Sin alergias..."
-                          className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] placeholder:font-normal placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                          className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] placeholder:font-normal placeholder:text-[#5E6B8A] outline-none transition focus:border-[#1652F0] focus:bg-white"
                         />
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2.5 border-t border-[#F1F2F6] pt-4">
+                    <div className="flex items-center justify-end gap-2.5 border-t border-white/80 pt-4">
                       <button
                         type="button"
                         onClick={() => setEditingGuest(null)}
-                        className="cursor-pointer rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#6B7280] transition hover:border-[#111827] hover:text-[#111827]"
+                        className="cursor-pointer rounded-none border border-white/85 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#4E5A78] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                       >
                         Cancelar
                       </button>
                       <button
                         type="submit"
-                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                       >
                         <Save className="h-3.5 w-3.5 stroke-[2]" />
                         <span>Guardar Cambios</span>
@@ -7225,34 +7252,35 @@ function GestorEvento({
                     </div>
                   </form>
                 </div>
-              </div>
+              </div>,
+ document.body)
             )}
           </div>
         </div>
       )}
 
       {/* =====================================================================
-          TAB C: 📤 CENTRO DE ENVÍOS Y DIFUSIÓN (/events/[id]/broadcast) — ESTILO TARJETAS LIMPIAS & VIOLETA ELÉCTRICO (#6D28D9)
+          TAB C: 📤 CENTRO DE ENVÍOS Y DIFUSIÓN (/events/[id]/broadcast) — ACRÍLICO CLARO & BOTONES RECTOS (#6D28D9)
          ===================================================================== */}
       {currentTab === "broadcast" && (
-        <div className="space-y-4 rounded-3xl bg-[#F7F8FB] p-3 text-[#111827] sm:space-y-6 sm:p-6">
+        <div className="space-y-4 text-[#1B254B] sm:space-y-6">
           {/* 1. Enlace de Invitación del Evento */}
-          <div className="rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F2F6] pb-4">
+          <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/70 pb-4">
               <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                   <Link2 className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     ENLACE PRINCIPAL DE COMPARTICIÓN
                   </span>
-                  <h3 className="truncate text-sm font-bold text-[#111827] sm:text-base">
+                  <h3 className="truncate text-sm font-extrabold text-[#1B254B] sm:text-base">
                     Enlace de Invitación del Evento
                   </h3>
                 </div>
               </div>
-              <span className="shrink-0 rounded-lg bg-[#F3E8FF] px-3 py-1 text-[11px] font-semibold text-[#6D28D9]">
+              <span className="shrink-0 rounded-lg border border-white/80 bg-[#EEF3FF]/90 px-3 py-1 text-[11px] font-bold text-[#1652F0]">
                 Público y activo
               </span>
             </div>
@@ -7262,7 +7290,7 @@ function GestorEvento({
                 type="text"
                 readOnly
                 value={baseShareUrl}
-                className="w-full min-w-0 flex-1 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] px-3.5 py-2.5 font-mono text-xs font-medium text-[#6D28D9] outline-none sm:px-4"
+                className="w-full min-w-0 flex-1 rounded-xl border border-white/85 bg-white/75 px-3.5 py-2.5 font-mono text-xs font-semibold text-[#6D28D9] outline-none backdrop-blur-md sm:px-4"
               />
               <div className="flex flex-col gap-2.5 sm:flex-row md:shrink-0">
                 <button
@@ -7271,7 +7299,7 @@ function GestorEvento({
                     navigator.clipboard.writeText(baseShareUrl);
                     showNotice("✓ Enlace general copiado al portapapeles.");
                   }}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6] sm:flex-1 sm:px-5 md:w-auto md:flex-initial"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:flex-1 sm:px-5 md:w-auto md:flex-initial"
                 >
                   <Copy className="h-3.5 w-3.5 shrink-0 stroke-[2]" />
                   <span>Copiar Enlace General</span>
@@ -7279,7 +7307,7 @@ function GestorEvento({
                 <button
                   type="button"
                   onClick={() => handleWhatsAppCustomLink(allAvailableLinks[0])}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-none bg-[#059669] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(5,150,105,0.22)] transition hover:bg-[#047857] sm:flex-1 sm:px-5 md:w-auto md:flex-initial"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:flex-1 sm:px-5 md:w-auto md:flex-initial"
                   title="Compartir enlace principal en WhatsApp Web o en la app de WhatsApp móvil"
                 >
                   <Share2 className="h-3.5 w-3.5 shrink-0 stroke-[2]" />
@@ -7291,17 +7319,17 @@ function GestorEvento({
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
             {/* 2. Módulo WhatsApp */}
-            <div className="min-w-0 rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F2F6] pb-4">
+            <div className="min-w-0 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-4">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-base text-[#059669]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/75 bg-[#ECFDF5] text-base text-[#059669]">
                     <MessageCircle className="h-5 w-5 stroke-[2]" />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                       CANAL DIRECTO
                     </span>
-                    <h4 className="truncate text-sm font-bold text-[#111827] sm:text-base">
+                    <h4 className="truncate text-sm font-extrabold text-[#1B254B] sm:text-base">
                       Módulo WhatsApp Directo
                     </h4>
                   </div>
@@ -7310,15 +7338,15 @@ function GestorEvento({
                   Web / Móvil
                 </span>
               </div>
-              <p className="mt-3 text-xs text-[#9CA3AF]">
+              <p className="mt-3 text-xs text-[#4E5A78]">
                 Personaliza el mensaje con variables automáticas y abre WhatsApp
                 con el enlace de la invitación del evento.
               </p>
 
               {/* Selector de Link Creado para Enviar por WhatsApp */}
-              <div className="mt-3.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3 sm:p-3.5">
+              <div className="mt-3.5 rounded-2xl border border-white/85 bg-white/60 p-3 backdrop-blur-md sm:p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#111827]">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#1B254B]">
                     <Link2 className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                     <span>
                       Selecciona el Link a Enviar ({allAvailableLinks.length}{" "}
@@ -7349,13 +7377,13 @@ function GestorEvento({
                         onClick={() => setSelectedWhatsappLinkId(lnk.iditem)}
                         className={`flex cursor-pointer flex-col justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-xs transition sm:flex-row sm:items-center sm:px-3.5 lg:flex-col lg:items-stretch 2xl:flex-row 2xl:items-center ${
                           isSelected
-                            ? "border-[aliceblue] bg-[#c3ebcb] shadow-xs ring-2 ring-[#6D28D9]/12"
-                            : "border-[#E5E7EB] bg-white hover:border-[#6D28D9]/50"
+                            ? "border-[#6D28D9] bg-[#F5F3FF]/90 shadow-xs ring-2 ring-[#6D28D9]/15"
+                            : "border-white/85 bg-white/80 hover:border-[#6D28D9]/50 hover:bg-white"
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex min-w-0 items-center gap-1 font-bold text-[#111827]">
+                            <span className="inline-flex min-w-0 items-center gap-1 font-extrabold text-[#1B254B]">
                               {lnk.isPrincipal ? (
                                 <Star className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                               ) : (
@@ -7368,10 +7396,10 @@ function GestorEvento({
                               <span>{lnk.modalidad}</span>
                             </span>
                             {!soloNi && (
-                              <span className="inline-flex items-center gap-1 rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
+                              <span className="inline-flex items-center gap-1 rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-medium text-[#4E5A78]">
                                 <span>Adultos:</span>
                                 {lnk.adultos > 0 ? (
-                                  <span className="inline-flex items-center gap-0.5 font-semibold text-[#111827]">
+                                  <span className="inline-flex items-center gap-0.5 font-bold text-[#1B254B]">
                                     <Lock className="h-2.5 w-2.5" />
                                     {lnk.adultos}
                                   </span>
@@ -7384,10 +7412,10 @@ function GestorEvento({
                               </span>
                             )}
                             {!soloAd && (
-                              <span className="inline-flex items-center gap-1 rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
+                              <span className="inline-flex items-center gap-1 rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-medium text-[#4E5A78]">
                                 <span>Niños:</span>
                                 {lnk.ninos > 0 ? (
-                                  <span className="inline-flex items-center gap-0.5 font-semibold text-[#111827]">
+                                  <span className="inline-flex items-center gap-0.5 font-bold text-[#1B254B]">
                                     <Lock className="h-2.5 w-2.5" />
                                     {lnk.ninos}
                                   </span>
@@ -7413,7 +7441,7 @@ function GestorEvento({
                               setSelectedWhatsappLinkId(lnk.iditem);
                               handleWhatsAppCustomLink(lnk);
                             }}
-                            className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md bg-[#059669] px-2.5 py-1 text-[10px] font-semibold text-white shadow-2xs transition hover:bg-[#047857]"
+                            className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-none bg-[#6D28D9] px-2.5 py-1 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                             title="Abrir WhatsApp Web o Móvil para compartir este link"
                           >
                             <Share2 className="h-3 w-3 shrink-0 stroke-[2.2]" />
@@ -7421,10 +7449,10 @@ function GestorEvento({
                           </button>
 
                           <span
-                            className={` whitespace-nowrap rounded-none px-2.5 py-1 text-[10px] font-semibold ${
+                            className={`whitespace-nowrap rounded-none px-2.5 py-1 text-[10px] font-semibold ${
                               isSelected
-                                ? "bg-[#437d4e] text-white"
-                                : "border border-[#E5E7EB] bg-white text-[#6B7280]"
+                                ? "bg-[#6D28D9] text-white"
+                                : "border border-white/85 bg-white/85 text-[#4E5A78]"
                             }`}
                           >
                             {isSelected ? "✓ Seleccionado" : "Seleccionar"}
@@ -7440,13 +7468,13 @@ function GestorEvento({
                 rows={3}
                 value={whatsappMsg}
                 onChange={(e) => setWhatsappMsg(e.target.value)}
-                className="hidden mt-3 w-full rounded-xl border border-[#E5E7EB] bg-white p-3 text-xs text-[#111827] outline-none focus:border-[#6D28D9]"
+                className="hidden mt-3 w-full rounded-xl border border-white/85 bg-white/80 p-3 text-xs text-[#1B254B] outline-none focus:border-[#1652F0]"
               />
 
               {/* Vista Previa de la Miniatura (Open Graph) que se envía por WhatsApp */}
-              <div className="mt-3.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3.5">
+              <div className="mt-3.5 rounded-2xl border border-white/85 bg-white/60 p-3.5 backdrop-blur-md">
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     <ImageIcon className="h-3.5 w-3.5 stroke-[2]" />
                     <span>Vista Previa de Miniatura en WhatsApp</span>
                   </span>
@@ -7457,7 +7485,7 @@ function GestorEvento({
                   </span>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
+                <div className="overflow-hidden rounded-xl border border-white/85 bg-white/85">
                   {invForm.imagen_portada ? (
                     <div className="relative h-32 w-full overflow-hidden bg-[#142257] sm:h-36">
                       <img
@@ -7482,41 +7510,41 @@ function GestorEvento({
                     </div>
                   )}
 
-                  <div className="border-t border-[#F1F2F6] bg-white px-3.5 py-2.5">
-                    <p className="truncate text-xs font-bold text-[#111827]">
+                  <div className="border-t border-white/80 bg-white/85 px-3.5 py-2.5">
+                    <p className="truncate text-xs font-extrabold text-[#1B254B]">
                       {evento.nombre} —{" "}
                       {evento.tipo_evento || "Invitación Digital"}
                     </p>
-                    <p className="mt-0.5 line-clamp-2 text-[11px] text-[#6B7280]">
+                    <p className="mt-0.5 line-clamp-2 text-[11px] text-[#4E5A78]">
                       {formatDateInput(evento.fecha_evento)} •{" "}
                       {evento.hora_evento || "20:00"} hrs •{" "}
                       {evento.lugar || "Salón Principal"} —{" "}
                       {invForm.mensaje_invitacion ||
                         "Confirma tu asistencia en la invitación digital."}
                     </p>
-                    <p className="mt-1 truncate font-mono text-[10px] font-medium text-[#6D28D9]">
+                    <p className="mt-1 truncate font-mono text-[10px] font-semibold text-[#6D28D9]">
                       {selectedWhatsappLinkObj?.url || baseShareUrl}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Lista de Invitados para Enviar por WhatsApp estilo filas "Resume" (#c3ebcb + rounded-[8px]) */}
+              {/* Lista de Invitados para Enviar por WhatsApp con Transparencia Acrílica y Botones Rectos */}
               <div className="mt-4 max-h-64 space-y-2 overflow-y-auto pr-1">
                 {invitados.map((g) => (
                   <div
                     key={g.idinvitado}
-                    className="flex flex-col gap-2.5 rounded-xl border border-[#b2dfc0] bg-[#c3ebcb] px-3.5 py-2.5 text-xs transition hover:border-[#6D28D9]/40 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2.5 rounded-xl border border-white/85 bg-white/70 px-3.5 py-2.5 text-xs backdrop-blur-md transition hover:border-[#6D28D9]/40 hover:bg-white/90 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/90 text-sm text-[#15803D] shadow-2xs">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200/75 bg-[#ECFDF5] text-sm text-[#059669] shadow-2xs">
                         <MessageCircle className="h-4 w-4 stroke-[2.1]" />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate font-bold text-[#111827]">
+                        <p className="truncate font-extrabold text-[#1B254B]">
                           {g.nombre}
                         </p>
-                        <p className="truncate text-[11px] text-[#111827]">
+                        <p className="truncate text-[11px] text-[#4E5A78]">
                           {g.telefono || "Sin número"} •{" "}
                           {g.invitacion_enviada ? (
                             <span className="font-semibold text-[#059669]">
@@ -7531,7 +7559,7 @@ function GestorEvento({
                     <button
                       type="button"
                       onClick={() => handleSendWhatsApp(g)}
-                      className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-[#6D28D9] px-4 py-2 text-center text-xs font-semibold text-white shadow-[0_4px_12px_rgba(109,40,217,0.2)] transition hover:bg-[#5B21B6] sm:w-auto"
+                      className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                     >
                       <MessageCircle className="h-3.5 w-3.5 stroke-[2.1]" />
                       <span>Enviar WhatsApp</span>
@@ -7542,17 +7570,17 @@ function GestorEvento({
             </div>
 
             {/* 3. Módulo Email / SMS Masivo con Plantillas HTML */}
-            <div className="min-w-0 rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F2F6] pb-4">
+            <div className="min-w-0 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-4">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                     <Mail className="h-5 w-5 stroke-[2]" />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                       DIFUSIÓN CON PLANTILLAS HTML
                     </span>
-                    <h4 className="truncate text-sm font-bold text-[#111827] sm:text-base">
+                    <h4 className="truncate text-sm font-extrabold text-[#1B254B] sm:text-base">
                       Módulo Email HTML / SMS Masivo
                     </h4>
                   </div>
@@ -7560,7 +7588,7 @@ function GestorEvento({
                 <select
                   value={broadcastChannel}
                   onChange={(e) => setBroadcastChannel(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 sm:w-auto"
+                  className="w-full rounded-xl border border-white/85 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-auto"
                 >
                   <option value="Email HTML">Canal: Email HTML</option>
                   <option value="SMS Directo">Canal: SMS Directo</option>
@@ -7568,9 +7596,9 @@ function GestorEvento({
               </div>
 
               {/* Selector de Link Creado para Enviar por Correo / SMS */}
-              <div className="mt-3.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3 sm:p-3.5">
+              <div className="mt-3.5 rounded-2xl border border-white/85 bg-white/60 p-3 backdrop-blur-md sm:p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#111827]">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#1B254B]">
                     <Link2 className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                     <span>
                       Selecciona el Link a Enviar ({allAvailableLinks.length}{" "}
@@ -7601,13 +7629,13 @@ function GestorEvento({
                         onClick={() => setSelectedEmailLinkId(lnk.iditem)}
                         className={`flex cursor-pointer flex-col justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs transition sm:flex-row sm:items-center ${
                           isSelected
-                            ? "border-[#6D28D9] bg-[#efd1e7] shadow-xs ring-2 ring-[#6D28D9]/12"
-                            : "border-[#E5E7EB] bg-white hover:border-[#6D28D9]/50"
+                            ? "border-[#6D28D9] bg-[#F5F3FF]/90 shadow-xs ring-2 ring-[#6D28D9]/15"
+                            : "border-white/85 bg-white/80 hover:border-[#6D28D9]/50 hover:bg-white"
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 font-bold text-[#111827]">
+                            <span className="inline-flex items-center gap-1 font-extrabold text-[#1B254B]">
                               {lnk.isPrincipal ? (
                                 <Star className="h-3 w-3 text-[#6D28D9]" />
                               ) : (
@@ -7620,10 +7648,10 @@ function GestorEvento({
                               <span>{lnk.modalidad}</span>
                             </span>
                             {!soloNi && (
-                              <span className="inline-flex items-center gap-1 rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
+                              <span className="inline-flex items-center gap-1 rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-medium text-[#4E5A78]">
                                 <span>Adultos:</span>
                                 {lnk.adultos > 0 ? (
-                                  <span className="inline-flex items-center gap-0.5 font-semibold text-[#111827]">
+                                  <span className="inline-flex items-center gap-0.5 font-bold text-[#1B254B]">
                                     <Lock className="h-2.5 w-2.5" />
                                     {lnk.adultos}
                                   </span>
@@ -7636,10 +7664,10 @@ function GestorEvento({
                               </span>
                             )}
                             {!soloAd && (
-                              <span className="inline-flex items-center gap-1 rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
+                              <span className="inline-flex items-center gap-1 rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-medium text-[#4E5A78]">
                                 <span>Niños:</span>
                                 {lnk.ninos > 0 ? (
-                                  <span className="inline-flex items-center gap-0.5 font-semibold text-[#111827]">
+                                  <span className="inline-flex items-center gap-0.5 font-bold text-[#1B254B]">
                                     <Lock className="h-2.5 w-2.5" />
                                     {lnk.ninos}
                                   </span>
@@ -7661,7 +7689,7 @@ function GestorEvento({
                           className={`self-start shrink-0 rounded-none px-2.5 py-1 text-[10px] font-semibold sm:self-center ${
                             isSelected
                               ? "bg-[#6D28D9] text-white"
-                              : "border border-[#E5E7EB] bg-white text-[#6B7280]"
+                              : "border border-white/85 bg-white/85 text-[#4E5A78]"
                           }`}
                         >
                           {isSelected ? "✓ Seleccionado" : "Seleccionar"}
@@ -7678,10 +7706,10 @@ function GestorEvento({
                     key={t.id}
                     type="button"
                     onClick={() => setSelectedHtmlTemplate(t.id)}
-                    className={`cursor-pointer rounded-none border p-2.5 text-left text-[11px] font-semibold transition ${
+                    className={`cursor-pointer rounded-none border p-2.5 text-left text-[11px] font-semibold transition-all duration-200 hover:-translate-y-0.5 ${
                       selectedHtmlTemplate === t.id
-                        ? "border-[#6D28D9] bg-[#F5F3FF] text-[#6D28D9]"
-                        : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                        ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-[0_6px_16px_rgba(109,40,217,0.28)] hover:bg-[#4338CA]"
+                        : "border-white/85 bg-white/75 text-[#4E5A78] hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                     }`}
                   >
                     <span className="block font-bold">{t.name}</span>
@@ -7690,10 +7718,10 @@ function GestorEvento({
               </div>
 
               {/* Vista previa de la Plantilla HTML de Correo */}
-              <div className="mt-3.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-4">
-                <div className="flex items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5 text-[11px] text-[#6B7280]">
+              <div className="mt-3.5 rounded-2xl border border-white/85 bg-white/60 p-4 backdrop-blur-md">
+                <div className="flex items-center justify-between gap-2 border-b border-white/80 pb-2.5 text-[11px] text-[#4E5A78]">
                   <span className="truncate">
-                    <strong className="text-[#111827]">Asunto:</strong>{" "}
+                    <strong className="text-[#1B254B]">Asunto:</strong>{" "}
                     {formatGuestMessage(activeEmailTemplate.subject, null)}
                   </span>
                   <button
@@ -7702,7 +7730,7 @@ function GestorEvento({
                       setHtmlPreviewTab("visual");
                       setShowHtmlPreviewModal(true);
                     }}
-                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-none bg-[#F3E8FF] px-3 py-1 text-[10px] font-semibold text-[#6D28D9] transition hover:bg-[#6D28D9] hover:text-white"
+                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-none bg-[#6D28D9] px-3 py-1 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
                     title="Abrir vista previa completa del correo HTML y ver código fuente"
                   >
                     <Eye className="h-3 w-3 stroke-[2]" />
@@ -7741,22 +7769,22 @@ function GestorEvento({
                 </div>
               </div>
 
-              {/* Lista de Invitados para Enviar por Correo estilo filas "Resume" (#e5ebe8 + rounded-[8px]) */}
+              {/* Lista de Invitados para Enviar por Correo con Transparencia Acrílica y Botones Rectos */}
               <div className="mt-4 max-h-64 space-y-2 overflow-y-auto pr-1">
                 {invitados.map((g) => (
                   <div
                     key={g.idinvitado}
-                    className="flex flex-col gap-2.5 rounded-xl border border-[#d5dfd9] bg-[#e5ebe8] px-3.5 py-2.5 text-xs transition hover:border-[#6D28D9]/40 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2.5 rounded-xl border border-white/85 bg-white/70 px-3.5 py-2.5 text-xs backdrop-blur-md transition hover:border-[#6D28D9]/40 hover:bg-white/90 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/90 text-sm text-[#6D28D9] shadow-2xs">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/90 text-sm text-[#6D28D9] shadow-2xs">
                         <Mail className="h-4 w-4 stroke-[2.1]" />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate font-bold text-[#111827]">
+                        <p className="truncate font-extrabold text-[#1B254B]">
                           {g.nombre}
                         </p>
-                        <p className="truncate text-[11px] text-[#6B7280]">
+                        <p className="truncate text-[11px] text-[#4E5A78]">
                           {g.correo || "Sin correo"} •{" "}
                           {g.invitacion_enviada ? (
                             <span className="font-semibold text-[#059669]">
@@ -7771,7 +7799,7 @@ function GestorEvento({
                     <button
                       type="button"
                       onClick={() => handleRequestDirectEmail(g)}
-                      className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-[#6D28D9] px-4 py-2 text-center text-xs font-semibold text-white shadow-[0_4px_12px_rgba(109,40,217,0.2)] transition hover:bg-[#5B21B6] sm:w-auto"
+                      className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                     >
                       <Mail className="h-3.5 w-3.5 stroke-[2.1]" />
                       <span>Enviar Correo</span>
@@ -7782,18 +7810,19 @@ function GestorEvento({
 
               {/* Modal de Confirmación para Envío Individual de Correo */}
               {confirmDirectEmailGuest && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/60 p-4 backdrop-blur-xs">
-                  <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-2xl sm:p-6">
-                    <div className="flex items-start justify-between gap-3 border-b border-[#F1F2F6] pb-3.5">
+                createPortal(
+<div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
+                  <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+                    <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-base text-[#6D28D9]">
                           <Mail className="h-5 w-5 stroke-[2]" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-bold text-[#111827] sm:text-base">
+                          <h3 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                             ¿Confirmas enviar este correo de invitación?
                           </h3>
-                          <p className="mt-0.5 text-xs text-[#9CA3AF]">
+                          <p className="mt-0.5 text-xs text-[#4E5A78]">
                             Verifica los datos del invitado y el link seleccionado antes de continuar:
                           </p>
                         </div>
@@ -7801,39 +7830,39 @@ function GestorEvento({
                       <button
                         type="button"
                         onClick={() => setConfirmDirectEmailGuest(null)}
-                        className="cursor-pointer rounded-none border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-bold text-[#6B7280] hover:border-rose-300 hover:text-rose-600"
+                        className="cursor-pointer rounded-none border border-white/85 bg-white/80 px-2.5 py-1 text-xs font-bold text-[#4E5A78] hover:border-rose-300 hover:text-rose-600"
                       >
                         <X className="h-3.5 w-3.5 stroke-[2]" />
                       </button>
                     </div>
 
-                    <div className="mt-4 space-y-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3.5 text-xs sm:p-4">
+                    <div className="mt-4 space-y-2.5 rounded-xl border border-white/85 bg-white/70 p-3.5 text-xs backdrop-blur-md sm:p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#9CA3AF]">
+                        <span className="font-semibold text-[#5E6B8A]">
                           Invitado:
                         </span>
-                        <span className="font-bold text-[#111827]">
+                        <span className="font-extrabold text-[#1B254B]">
                           {confirmDirectEmailGuest.nombre}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#9CA3AF]">
+                        <span className="font-semibold text-[#5E6B8A]">
                           Correo Electrónico:
                         </span>
-                        <span className="font-semibold text-[#111827]">
+                        <span className="font-semibold text-[#1B254B]">
                           {confirmDirectEmailGuest.correo || "Sin correo registrado"}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#9CA3AF]">
+                        <span className="font-semibold text-[#5E6B8A]">
                           Plantilla:
                         </span>
-                        <span className="font-semibold text-[#111827]">
+                        <span className="font-semibold text-[#1B254B]">
                           {activeEmailTemplate.name}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#9CA3AF]">
+                        <span className="font-semibold text-[#5E6B8A]">
                           Link Seleccionado:
                         </span>
                         <span className="font-semibold text-[#6D28D9]">
@@ -7847,7 +7876,7 @@ function GestorEvento({
                       <button
                         type="button"
                         onClick={() => setConfirmDirectEmailGuest(null)}
-                        className="cursor-pointer rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#6B7280] transition hover:border-[#111827] hover:text-[#111827]"
+                        className="cursor-pointer rounded-none border border-white/85 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#4E5A78] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                       >
                         Cancelar
                       </button>
@@ -7858,14 +7887,15 @@ function GestorEvento({
                           setConfirmDirectEmailGuest(null);
                           await handleSendDirectEmail(guestToSend);
                         }}
-                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                       >
                         <Check className="h-3.5 w-3.5 stroke-[2]" />
                         <span>Sí, Enviar Correo</span>
                       </button>
                     </div>
                   </div>
-                </div>
+                </div>,
+ document.body)
               )}
 
               <div className="mt-4 flex flex-wrap gap-2.5">
@@ -7877,7 +7907,7 @@ function GestorEvento({
                       canal: broadcastChannel,
                     })
                   }
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                 >
                   <Send className="h-3.5 w-3.5 stroke-[2]" />
                   <span>Enviar a No Enviados</span>
@@ -7890,7 +7920,7 @@ function GestorEvento({
                       canal: broadcastChannel,
                     })
                   }
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#374151] transition hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                 >
                   <RefreshCw className="h-3.5 w-3.5 stroke-[2]" />
                   <span>Reenviar a Todos ({invitados.length})</span>
@@ -7899,20 +7929,21 @@ function GestorEvento({
 
               {/* Modal de Confirmación para Envío Masivo */}
               {confirmBroadcastModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/60 p-4 backdrop-blur-xs">
-                  <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-2xl sm:p-6">
-                    <div className="flex items-start justify-between gap-3 border-b border-[#F1F2F6] pb-3.5">
+                createPortal(
+<div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
+                  <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+                    <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-base text-[#6D28D9]">
                           <Send className="h-5 w-5 stroke-[2]" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-bold text-[#111827] sm:text-base">
+                          <h3 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                             {confirmBroadcastModal.soloPendientes
                               ? "¿Confirmas enviar a los invitados No Enviados?"
                               : "¿Confirmas reenviar a todos los invitados?"}
                           </h3>
-                          <p className="mt-0.5 text-xs text-[#9CA3AF]">
+                          <p className="mt-0.5 text-xs text-[#4E5A78]">
                             Verifica los detalles de la campaña antes de disparar el envío:
                           </p>
                         </div>
@@ -7920,18 +7951,18 @@ function GestorEvento({
                       <button
                         type="button"
                         onClick={() => setConfirmBroadcastModal(null)}
-                        className="cursor-pointer rounded-none border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-bold text-[#6B7280] hover:border-rose-300 hover:text-rose-600"
+                        className="cursor-pointer rounded-none border border-white/85 bg-white/80 px-2.5 py-1 text-xs font-bold text-[#4E5A78] hover:border-rose-300 hover:text-rose-600"
                       >
                         <X className="h-3.5 w-3.5 stroke-[2]" />
                       </button>
                     </div>
 
-                    <div className="mt-4 space-y-2.5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3.5 text-xs sm:p-4">
+                    <div className="mt-4 space-y-2.5 rounded-xl border border-white/85 bg-white/70 p-3.5 text-xs backdrop-blur-md sm:p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#9CA3AF]">
+                        <span className="font-semibold text-[#5E6B8A]">
                           Destinatarios:
                         </span>
-                        <span className="font-bold text-[#111827]">
+                        <span className="font-extrabold text-[#1B254B]">
                           {confirmBroadcastModal.soloPendientes
                             ? `${
                                 invitados.filter((g) => !g.invitacion_enviada)
@@ -7941,7 +7972,7 @@ function GestorEvento({
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#9CA3AF]">
+                        <span className="font-semibold text-[#5E6B8A]">
                           Canal de Envío:
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-lg bg-[#F3E8FF] px-2.5 py-0.5 font-semibold text-[#6D28D9]">
@@ -7950,15 +7981,15 @@ function GestorEvento({
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#9CA3AF]">
+                        <span className="font-semibold text-[#5E6B8A]">
                           Plantilla:
                         </span>
-                        <span className="font-semibold text-[#111827]">
+                        <span className="font-semibold text-[#1B254B]">
                           {activeEmailTemplate.name}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-[#9CA3AF]">
+                        <span className="font-semibold text-[#5E6B8A]">
                           Link Seleccionado:
                         </span>
                         <span className="font-semibold text-[#6D28D9]">
@@ -7972,7 +8003,7 @@ function GestorEvento({
                       <button
                         type="button"
                         onClick={() => setConfirmBroadcastModal(null)}
-                        className="cursor-pointer rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#6B7280] transition hover:border-[#111827] hover:text-[#111827]"
+                        className="cursor-pointer rounded-none border border-white/85 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#4E5A78] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                       >
                         Cancelar
                       </button>
@@ -7983,38 +8014,40 @@ function GestorEvento({
                           setConfirmBroadcastModal(null);
                           await handleBroadcastMasivo(payload);
                         }}
-                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6]"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                       >
                         <Check className="h-3.5 w-3.5 stroke-[2]" />
                         <span>Sí, Confirmar Envío</span>
                       </button>
                     </div>
                   </div>
-                </div>
+                </div>,
+ document.body)
               )}
             </div>
 
             {/* Modal Interactivo de Vista Previa Completa de Plantilla HTML */}
             {showHtmlPreviewModal && (
-              <div
-                className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/75 p-3 backdrop-blur-sm sm:p-4"
+              createPortal(
+<div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/65 p-3 backdrop-blur-md sm:p-4"
                 onClick={() => setShowHtmlPreviewModal(false)}
               >
                 <div
-                  className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-2xl sm:p-6"
+                  className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/96 via-white/94 to-[#F3E8FF]/96 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_28px_70px_rgba(27,37,75,0.32)] backdrop-blur-2xl sm:p-6"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F2F6] pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/80 pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-base text-[#6D28D9]">
                         <Mail className="h-5 w-5 stroke-[2]" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                           VISTA PREVIA DE PLANTILLA DE CORREO •{" "}
                           {activeEmailTemplate.name}
                         </span>
-                        <h4 className="text-sm font-bold text-[#111827] sm:text-base">
+                        <h4 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                           Previsualizador HTML de Invitación
                         </h4>
                       </div>
@@ -8022,7 +8055,7 @@ function GestorEvento({
                     <button
                       type="button"
                       onClick={() => setShowHtmlPreviewModal(false)}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#6B7280] hover:border-rose-300 hover:text-rose-600"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-none border border-white/85 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#4E5A78] hover:border-rose-300 hover:text-rose-600"
                     >
                       <X className="h-3.5 w-3.5 stroke-[2]" />
                       <span>Cerrar</span>
@@ -8032,13 +8065,13 @@ function GestorEvento({
                   {/* Controles superiores: Selector de Invitado de Prueba y Pestaña Visual vs Código */}
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                      <label className="text-xs font-medium text-[#9CA3AF]">
+                      <label className="text-xs font-bold text-[#4E5A78]">
                         Previsualizar como:
                       </label>
                       <select
                         value={previewGuestId}
                         onChange={(e) => setPreviewGuestId(e.target.value)}
-                        className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] sm:w-auto"
+                        className="w-full rounded-xl border border-white/85 bg-white/85 px-3.5 py-2 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] sm:w-auto"
                       >
                         <option value="">Invitado General (Demo)</option>
                         {invitados.map((g) => (
@@ -8049,14 +8082,14 @@ function GestorEvento({
                       </select>
                     </div>
 
-                    <div className="grid grid-cols-2 border border-[#E5E7EB] bg-[#F4F5F8] p-1 sm:flex">
+                    <div className="grid grid-cols-2 border border-white/85 bg-white/70 p-1 sm:flex">
                       <button
                         type="button"
                         onClick={() => setHtmlPreviewTab("visual")}
-                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs font-semibold transition ${
+                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
                           htmlPreviewTab === "visual"
-                            ? "bg-[#6D28D9] text-white shadow-xs"
-                            : "text-[#6B7280] hover:text-[#6D28D9]"
+                            ? "bg-[#6D28D9] text-white shadow-xs hover:bg-[#4338CA]"
+                            : "text-[#4E5A78] hover:text-[#6D28D9]"
                         }`}
                       >
                         <Eye className="h-3.5 w-3.5 stroke-[2]" />
@@ -8065,10 +8098,10 @@ function GestorEvento({
                       <button
                         type="button"
                         onClick={() => setHtmlPreviewTab("code")}
-                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs font-semibold transition ${
+                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
                           htmlPreviewTab === "code"
-                            ? "bg-[#6D28D9] text-white shadow-xs"
-                            : "text-[#6B7280] hover:text-[#6D28D9]"
+                            ? "bg-[#6D28D9] text-white shadow-xs hover:bg-[#4338CA]"
+                            : "text-[#4E5A78] hover:text-[#6D28D9]"
                         }`}
                       >
                         <Code2 className="h-3.5 w-3.5 stroke-[2]" />
@@ -8078,17 +8111,17 @@ function GestorEvento({
                   </div>
 
                   {htmlPreviewTab === "visual" ? (
-                    <div className="mt-4 overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#FAFAFC]">
+                    <div className="mt-4 overflow-hidden rounded-xl border border-white/85 bg-white/75">
                       {/* Cabecera simulada del cliente de correo */}
-                      <div className="space-y-1 border-b border-[#E5E7EB] bg-white px-4 py-3 text-xs text-[#6B7280]">
+                      <div className="space-y-1 border-b border-white/85 bg-white/90 px-4 py-3 text-xs text-[#4E5A78]">
                         <p>
-                          <span className="font-medium text-[#9CA3AF]">
+                          <span className="font-semibold text-[#5E6B8A]">
                             De:
                           </span>{" "}
                           Invitaciones Oficiales &lt;no-reply@dominalafiesta.com&gt;
                         </p>
                         <p>
-                          <span className="font-medium text-[#9CA3AF]">
+                          <span className="font-semibold text-[#5E6B8A]">
                             Para:
                           </span>{" "}
                           {previewGuestObj
@@ -8098,10 +8131,10 @@ function GestorEvento({
                             : "Invitado Especial <invitado@correo.com>"}
                         </p>
                         <p>
-                          <span className="font-medium text-[#9CA3AF]">
+                          <span className="font-semibold text-[#5E6B8A]">
                             Asunto:
                           </span>{" "}
-                          <strong className="text-[#111827]">
+                          <strong className="text-[#1B254B]">
                             {formatGuestMessage(
                               activeEmailTemplate.subject,
                               previewGuestObj
@@ -8228,7 +8261,7 @@ function GestorEvento({
                   ) : (
                     <div className="mt-4 space-y-3">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs text-[#9CA3AF]">
+                        <p className="text-xs text-[#4E5A78]">
                           Código HTML con estilos en línea listo para clientes
                           de correo (Gmail, Outlook, Apple Mail):
                         </p>
@@ -8242,37 +8275,38 @@ function GestorEvento({
                               "✓ Código HTML de la invitación copiado al portapapeles."
                             );
                           }}
-                          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5B21B6]"
+                          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                         >
                           <Copy className="h-3.5 w-3.5 stroke-[2]" />
                           <span>Copiar Código HTML</span>
                         </button>
                       </div>
-                      <pre className="max-h-80 overflow-auto rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-4 font-mono text-[11px] leading-relaxed text-[#6D28D9]">
+                      <pre className="max-h-80 overflow-auto rounded-xl border border-white/85 bg-white/80 p-4 font-mono text-[11px] leading-relaxed text-[#6D28D9]">
                         {buildEmailHtmlCode(previewGuestObj)}
                       </pre>
                     </div>
                   )}
                 </div>
-              </div>
+              </div>,
+ document.body)
             )}
           </div>
 
           {/* 4. Sección de Recordatorios Automatizados */}
-          <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F1F2F6] pb-4">
+          <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/70 pb-4">
               <div className="flex items-start gap-3.5 sm:items-center">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                   <AlarmClock className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     AUTOMATIZACIÓN INTELIGENTE
                   </span>
-                  <h4 className="text-sm font-bold text-[#111827] sm:text-base">
+                  <h4 className="text-sm font-extrabold text-[#1B254B] sm:text-base">
                     Recordatorios Automatizados para Invitados Confirmados
                   </h4>
-                  <p className="mt-0.5 text-xs text-[#9CA3AF]">
+                  <p className="mt-0.5 text-xs text-[#4E5A78]">
                     Dispara automáticamente un mensaje a los{" "}
                     <strong className="font-semibold text-[#059669]">
                       {confirmadosList.length} invitados Confirmados
@@ -8287,7 +8321,7 @@ function GestorEvento({
               <div className="min-w-0 space-y-3.5 lg:col-span-5">
                 {/* 1. Disparar cuando falten (días) + su check individual */}
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Disparar cuando falten (días)
                   </label>
                   <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
@@ -8307,13 +8341,13 @@ function GestorEvento({
                           ).replace(/\{horas\}\s*horas?/gi, "{dias} días"),
                         }));
                       }}
-                      className="w-full shrink-0 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-bold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 sm:w-28"
+                      className="w-full shrink-0 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-extrabold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-28"
                     />
                     <label
-                      className={`flex min-w-0 cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition sm:flex-1 sm:justify-start ${
+                      className={`flex min-w-0 cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold backdrop-blur-md transition sm:flex-1 sm:justify-start ${
                         invForm.recordatorio_activo
-                          ? "border-[#6D28D9] bg-[#F5F3FF] text-[#6D28D9]"
-                          : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#6D28D9]/50"
+                          ? "border-[#6D28D9] bg-[#F5F3FF]/90 text-[#6D28D9]"
+                          : "border-white/85 bg-white/75 text-[#1B254B] hover:border-[#6D28D9]/50 hover:bg-white"
                       }`}
                     >
                       <input
@@ -8338,7 +8372,7 @@ function GestorEvento({
 
                 {/* 2. Disparar cuando falten (horas) + su check individual (debajo de días) */}
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Disparar cuando falten (horas)
                   </label>
                   <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
@@ -8358,13 +8392,13 @@ function GestorEvento({
                           ).replace(/\{dias\}\s*d[ií]as?/gi, "{horas} horas"),
                         }));
                       }}
-                      className="w-full shrink-0 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-bold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12 sm:w-28"
+                      className="w-full shrink-0 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-extrabold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-28"
                     />
                     <label
-                      className={`flex min-w-0 cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition sm:flex-1 sm:justify-start ${
+                      className={`flex min-w-0 cursor-pointer items-center justify-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold backdrop-blur-md transition sm:flex-1 sm:justify-start ${
                         invForm.recordatorio_horas_activo
-                          ? "border-[#6D28D9] bg-[#F5F3FF] text-[#6D28D9]"
-                          : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#6D28D9]/50"
+                          ? "border-[#6D28D9] bg-[#F5F3FF]/90 text-[#6D28D9]"
+                          : "border-white/85 bg-white/75 text-[#1B254B] hover:border-[#6D28D9]/50 hover:bg-white"
                       }`}
                     >
                       <input
@@ -8390,17 +8424,17 @@ function GestorEvento({
 
               <div className="flex min-w-0 flex-col justify-between space-y-2.5 lg:col-span-7">
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                  <label className="block text-[11px] font-medium text-[#9CA3AF]">
+                  <label className="block text-[11px] font-bold text-[#4E5A78]">
                     Mensaje del Recordatorio Automático
                   </label>
                   <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
                     <button
                       type="button"
                       onClick={() => handleSwitchReminderMode("dias")}
-                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border px-3 py-1.5 text-center text-[11px] font-semibold transition sm:py-1 ${
+                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border px-3 py-1.5 text-center text-[11px] font-semibold transition-all duration-200 hover:-translate-y-0.5 sm:py-1 ${
                         reminderPreviewMode !== "horas"
-                          ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-2xs"
-                          : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                          ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-2xs hover:bg-[#4338CA]"
+                          : "border-white/85 bg-white/80 text-[#4E5A78] hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                       }`}
                     >
                       <Hourglass className="h-3.5 w-3.5 stroke-[2]" />
@@ -8409,10 +8443,10 @@ function GestorEvento({
                     <button
                       type="button"
                       onClick={() => handleSwitchReminderMode("horas")}
-                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border px-3 py-1.5 text-center text-[11px] font-semibold transition sm:py-1 ${
+                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border px-3 py-1.5 text-center text-[11px] font-semibold transition-all duration-200 hover:-translate-y-0.5 sm:py-1 ${
                         reminderPreviewMode === "horas"
-                          ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-2xs"
-                          : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#6D28D9] hover:text-[#6D28D9]"
+                          ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-2xs hover:bg-[#4338CA]"
+                          : "border-white/85 bg-white/80 text-[#4E5A78] hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                       }`}
                     >
                       <AlarmClock className="h-3.5 w-3.5 stroke-[2]" />
@@ -8457,9 +8491,9 @@ function GestorEvento({
                   );
 
                   return (
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3.5 text-[#111827] sm:p-4">
-                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                    <div className="rounded-2xl border border-white/85 bg-white/60 p-3.5 text-[#1B254B] backdrop-blur-md sm:p-4">
+                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/75 pb-2">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                           <Eye className="h-3.5 w-3.5 stroke-[2]" />
                           <span>Vista Previa según el Evento (Invitados Confirmados)</span>
                         </span>
@@ -8474,7 +8508,7 @@ function GestorEvento({
                       </div>
 
                       <div className="flex items-start gap-3 sm:items-center">
-                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white sm:h-20 sm:w-20">
+                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/85 bg-white sm:h-20 sm:w-20">
                           <img
                             src={previewThumbSrc}
                             alt={invForm.nombre || evento.nombre}
@@ -8508,10 +8542,10 @@ function GestorEvento({
                               ✓ Confirmado
                             </span>
                           </div>
-                          <h5 className="mt-1 truncate text-sm font-bold text-[#111827] sm:text-base">
+                          <h5 className="mt-1 truncate text-sm font-extrabold text-[#1B254B] sm:text-base">
                             {invForm.nombre || evento.nombre}
                           </h5>
-                          <p className="mt-0.5 break-words text-[11px] text-[#6B7280]">
+                          <p className="mt-0.5 break-words text-[11px] text-[#4E5A78]">
                             {formatDateInput(
                               invForm.fecha_evento || evento.fecha_evento
                             )}{" "}
@@ -8525,7 +8559,7 @@ function GestorEvento({
                         </div>
                       </div>
 
-                      <div className="mt-3 break-words rounded-xl border border-[#E5E7EB] bg-white p-3 text-xs leading-relaxed text-[#374151]">
+                      <div className="mt-3 break-words rounded-xl border border-white/85 bg-white/85 p-3 text-xs leading-relaxed text-[#1B254B]">
                         {renderedReminderText}
                       </div>
                     </div>
@@ -8535,19 +8569,19 @@ function GestorEvento({
             </div>
 
             {/* SUBSECCIÓN INDEPENDIENTE: Envío Automático de Correo en Fecha y Hora Específica */}
-            <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-4 sm:p-5">
+            <div className="mt-5 rounded-2xl border border-white/85 bg-white/60 p-4 backdrop-blur-md sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-[#F3E8FF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                    <span className="rounded-md bg-[#EEF3FF] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                       INDEPENDIENTE DE &ldquo;DISPARAR CUANDO FALTEN (DÍAS)&rdquo;
                     </span>
                   </div>
-                  <h5 className="mt-1.5 flex items-center gap-1.5 text-sm font-bold tracking-tight text-[#111827] sm:text-base">
+                  <h5 className="mt-1.5 flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-[#1B254B] sm:text-base">
                     <Mail className="h-4 w-4 text-[#6D28D9]" />
                     <span>Envío Automático de Correo en Fecha y Hora Específica</span>
                   </h5>
-                  <p className="mt-0.5 text-xs text-[#9CA3AF]">
+                  <p className="mt-0.5 text-xs text-[#4E5A78]">
                     Programa uno o varios envíos automáticos de correo electrónico
                     para los{" "}
                     <strong className="font-semibold text-[#059669]">
@@ -8557,7 +8591,7 @@ function GestorEvento({
                     contador de días restantes.
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#F3E8FF] px-3 py-1.5 text-[11px] font-semibold text-[#6D28D9]">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/85 bg-white/80 px-3 py-1.5 text-[11px] font-bold text-[#6D28D9]">
                   <Calendar className="h-3.5 w-3.5 stroke-[2]" />
                   <span>
                     {correosProgramadosList.length} programado
@@ -8566,9 +8600,9 @@ function GestorEvento({
                 </span>
               </div>
 
-              <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-                <div className="lg:col-span-3">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+              <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-12">
+                <div className="xl:col-span-3">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Fecha de Envío *
                   </label>
                   <input
@@ -8580,12 +8614,12 @@ function GestorEvento({
                         fecha: e.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                    className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
 
-                <div className="lg:col-span-2">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                <div className="xl:col-span-2">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Hora Exacta *
                   </label>
                   <input
@@ -8597,12 +8631,12 @@ function GestorEvento({
                         hora: e.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                    className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
 
-                <div className="sm:col-span-1 lg:col-span-3">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                <div className="sm:col-span-1 xl:col-span-3">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Plantilla de Correo HTML
                   </label>
                   <select
@@ -8613,7 +8647,7 @@ function GestorEvento({
                         templateId: e.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                    className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   >
                     <option value="neon-vip">Neon VIP (Azul / Índigo)</option>
                     <option value="gala-gold">Gala Gold (Dorado)</option>
@@ -8623,8 +8657,8 @@ function GestorEvento({
                   </select>
                 </div>
 
-                <div className="sm:col-span-1 lg:col-span-4">
-                  <label className="mb-1.5 block text-[11px] font-medium text-[#9CA3AF]">
+                <div className="sm:col-span-1 xl:col-span-4">
+                  <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                     Nota / Mensaje Personalizado (Opcional)
                   </label>
                   <input
@@ -8637,7 +8671,7 @@ function GestorEvento({
                         mensaje: e.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111827] placeholder:text-[#9CA3AF] outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/12"
+                    className="w-full rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] placeholder:text-[#5E6B8A] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
               </div>
@@ -8647,7 +8681,7 @@ function GestorEvento({
                   type="button"
                   disabled={savingScheduledEmail}
                   onClick={handleCreateScheduledEmail}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6] disabled:opacity-50 sm:w-auto"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
                 >
                   {savingScheduledEmail ? (
                     <>
@@ -8664,8 +8698,8 @@ function GestorEvento({
               </div>
 
               {correosProgramadosList.length > 0 && (
-                <div className="mt-4 space-y-2 border-t border-[#E5E7EB] pt-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D28D9]">
+                <div className="mt-4 space-y-2 border-t border-white/80 pt-3.5">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                     Envíos Automáticos de Correo Programados ({correosProgramadosList.length}):
                   </p>
                   <div className="space-y-2">
@@ -8688,7 +8722,7 @@ function GestorEvento({
                       return (
                         <div
                           key={item.iditem}
-                          className="flex flex-col items-stretch justify-between gap-2.5 rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-xs sm:flex-row sm:items-center"
+                          className="flex flex-col items-stretch justify-between gap-2.5 rounded-xl border border-white/85 bg-white/80 p-3.5 text-xs sm:flex-row sm:items-center"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -8704,7 +8738,7 @@ function GestorEvento({
                                   isSent
                                     ? "bg-[#ECFDF5] text-[#059669]"
                                     : isPaused
-                                    ? "bg-[#F4F5F8] text-[#6B7280]"
+                                    ? "bg-white/85 text-[#5E6B8A]"
                                     : "bg-[#F3E8FF] text-[#6D28D9]"
                                 }`}
                               >
@@ -8714,12 +8748,12 @@ function GestorEvento({
                                   ? "Pausado"
                                   : "Programado"}
                               </span>
-                              <span className="rounded-md border border-[#E5E7EB] bg-[#FAFAFC] px-2 py-0.5 text-[10px] font-semibold text-[#6B7280]">
+                              <span className="rounded-md border border-white/85 bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-[#4E5A78]">
                                 {tplLabel}
                               </span>
                             </div>
                             {parsed.mensaje && (
-                              <p className="mt-1 truncate text-[11px] text-[#6B7280]">
+                              <p className="mt-1 truncate text-[11px] text-[#4E5A78]">
                                 {parsed.mensaje}
                               </p>
                             )}
@@ -8736,7 +8770,7 @@ function GestorEvento({
                               onClick={() =>
                                 handleToggleScheduledEmailStatus(item)
                               }
-                              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-3 py-1.5 text-center text-[11px] font-semibold text-[#374151] transition hover:border-[#6D28D9] hover:text-[#6D28D9] sm:flex-initial"
+                              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-none bg-[#6D28D9] px-3 py-1.5 text-center text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98] sm:flex-initial"
                             >
                               {isSent ? (
                                 <>
@@ -8758,7 +8792,7 @@ function GestorEvento({
                             <button
                               type="button"
                               onClick={() => handleDeleteLogistica(item.iditem)}
-                              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-3 py-1.5 text-center text-[11px] font-semibold text-rose-600 transition hover:border-rose-200 hover:bg-rose-50 sm:flex-initial"
+                              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-none border border-rose-200 bg-white/85 px-3 py-1.5 text-center text-[11px] font-semibold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-500 hover:bg-rose-600 hover:text-white sm:flex-initial"
                             >
                               <Trash2 className="h-3 w-3 stroke-[2]" />
                               <span>Eliminar</span>
@@ -8773,8 +8807,8 @@ function GestorEvento({
             </div>
 
             {pendientesList.length > 0 && (
-              <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#FAFAFC] p-3.5">
-                <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-[#6D28D9]">
+              <div className="mt-4 rounded-2xl border border-white/85 bg-white/60 p-3.5 backdrop-blur-md">
+                <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                   Invitados en estado &ldquo;Pendiente&rdquo; ({pendientesList.length})
                   {metaWaForm.configured
                     ? " — Envío Silencioso por WhatsApp API:"
@@ -8784,11 +8818,11 @@ function GestorEvento({
                   {pendientesList.map((g) => (
                     <div
                       key={g.idinvitado}
-                      className="flex flex-col items-stretch justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs sm:flex-row sm:flex-wrap sm:items-center"
+                      className="flex flex-col items-stretch justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 text-xs sm:flex-row sm:flex-wrap sm:items-center"
                     >
                       <div className="min-w-0">
-                        <span className="font-bold text-[#111827]">{g.nombre}</span>{" "}
-                        <span className="break-all text-[11px] text-[#9CA3AF]">
+                        <span className="font-extrabold text-[#1B254B]">{g.nombre}</span>{" "}
+                        <span className="break-all text-[11px] text-[#4E5A78]">
                           ({g.telefono || "Sin teléfono"} •{" "}
                           {g.correo || "Sin correo"})
                         </span>
@@ -8799,7 +8833,7 @@ function GestorEvento({
                             type="button"
                             disabled={sendingWaGuestId === g.idinvitado}
                             onClick={() => handleSendSilentWhatsAppReminder(g)}
-                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#059669] px-3 py-2 text-center text-[11px] font-semibold text-white transition hover:bg-[#047857] disabled:opacity-50 sm:flex-initial sm:py-1.5"
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-2 text-center text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98] disabled:opacity-50 sm:flex-initial sm:py-1.5"
                           >
                             {sendingWaGuestId === g.idinvitado ? (
                               <>
@@ -8864,7 +8898,7 @@ function GestorEvento({
                             });
                           }}
                           title="Abrir mi WhatsApp para enviar el recordatorio manualmente"
-                          className="inline-flex flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-3 py-2 text-center text-[11px] font-semibold text-[#6D28D9] transition hover:border-[#6D28D9] hover:bg-[#F5F3FF] sm:flex-initial sm:py-1.5"
+                          className="inline-flex flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-2 text-center text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98] sm:flex-initial sm:py-1.5"
                         >
                           <MessageCircle className="h-3.5 w-3.5 stroke-[2]" />
                           <span>Enviar por mi WhatsApp</span>
@@ -8876,11 +8910,11 @@ function GestorEvento({
               </div>
             )}
 
-            <div className="mt-5 flex flex-col items-stretch justify-end gap-2.5 border-t border-[#F1F2F6] pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <div className="mt-5 flex flex-col items-stretch justify-end gap-2.5 border-t border-white/75 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <button
                 type="button"
                 onClick={(e) => handleSaveEvento(e)}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#374151] transition hover:border-[#6D28D9] hover:text-[#6D28D9] sm:w-auto"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
               >
                 <Save className="h-3.5 w-3.5 stroke-[2]" />
                 <span>Guardar Regla de Recordatorio</span>
@@ -8889,7 +8923,7 @@ function GestorEvento({
                 type="button"
                 disabled={sendingWaBulk}
                 onClick={handleTriggerBulkReminders}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(109,40,217,0.22)] transition hover:bg-[#5B21B6] disabled:opacity-50 sm:w-auto"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
               >
                 {sendingWaBulk ? (
                   <>
@@ -9447,24 +9481,24 @@ function GestorEvento({
       )}
 
       {/* =====================================================================
-          TAB E: ⚙️ AJUSTES DEL EVENTO Y QR DE ACCESO (/events/[id]/settings)
+          TAB E: ⚙️ AJUSTES DEL EVENTO Y QR DE ACCESO (/events/[id]/settings) — ACRÍLICO CLARO & BOTONES RECTOS (#6D28D9)
          ===================================================================== */}
       {currentTab === "settings" && (
-        <div className="grid grid-cols-1 gap-6 rounded-3xl bg-[#F7F8FB] p-3 text-[#111827] sm:gap-8 sm:p-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 text-[#1B254B] sm:gap-7 xl:grid-cols-12">
           {/* Columna Izquierda (7 cols): Límite de Invitados, Duplicar, Pausar RSVP, Cambiar Propietario, Eliminar */}
-          <div className="space-y-6 lg:col-span-7">
+          <div className="space-y-6 xl:col-span-7">
             {/* Tarjeta Principal: Configuración del Número de Invitados Permitidos */}
-            <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
+            <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                     <Users className="h-5 w-5 stroke-[2]" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#6D28D9]">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#1652F0]">
                       CONFIGURACIÓN DE CAPACIDAD Y ENVÍOS
                     </span>
-                    <h3 className="mt-0.5 text-lg font-bold tracking-tight text-[#111827] sm:text-xl">
+                    <h3 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#1B254B] sm:text-xl">
                       Número de Invitados Permitidos
                     </h3>
                   </div>
@@ -9490,16 +9524,16 @@ function GestorEvento({
                 </span>
               </div>
 
-              <p className="mt-2 text-xs text-[#6B7280]">
+              <p className="mt-2 text-xs text-[#4E5A78]">
                 Especifica el número máximo de invitados permitidos para tu
                 evento. Si al compartir las invitaciones virtuales por{" "}
-                <strong className="text-[#111827]">WhatsApp</strong> o{" "}
-                <strong className="text-[#111827]">Correo Electrónico</strong>{" "}
+                <strong className="text-[#1B254B]">WhatsApp</strong> o{" "}
+                <strong className="text-[#1B254B]">Correo Electrónico</strong>{" "}
                 se sobrepasa esta cantidad, el sistema mostrará una advertencia.
               </p>
 
-              <div className="mt-4 rounded-2xl border border-[#F0F1F6] bg-[#FAFAFC] p-4">
-                <label className="mb-1.5 block text-[11px] font-semibold text-[#6B7280]">
+              <div className="mt-4 rounded-2xl border border-white/85 bg-white/60 p-4 backdrop-blur-md">
+                <label className="mb-1.5 block text-[11px] font-bold text-[#4E5A78]">
                   Número de Invitados Permitidos en este Evento *
                 </label>
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -9515,7 +9549,7 @@ function GestorEvento({
                       }))
                     }
                     placeholder="Ej. 100"
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-bold text-[#111827] shadow-2xs outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/15 sm:max-w-[220px]"
+                    className="w-full rounded-xl border border-white/85 bg-white/85 px-4 py-2.5 text-sm font-extrabold text-[#1B254B] shadow-2xs outline-none transition focus:border-[#1652F0] focus:bg-white sm:max-w-[220px]"
                   />
                   <button
                     type="button"
@@ -9532,7 +9566,7 @@ function GestorEvento({
                         capacidad: cleanCapacidad,
                       });
                     }}
-                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                   >
                     <Save className="h-3.5 w-3.5 stroke-[2]" />
                     <span>Guardar Límite de Invitados</span>
@@ -9541,20 +9575,20 @@ function GestorEvento({
 
                 {/* Resumen comparativo en vivo */}
                 <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-3.5 shadow-2xs">
-                    <span className="block text-[10px] font-bold uppercase text-[#9CA3AF]">
+                  <div className="rounded-xl border border-white/85 bg-white/80 p-3.5 shadow-2xs">
+                    <span className="block text-[10px] font-extrabold uppercase text-[#5E6B8A]">
                       Permitidos (Configuración)
                     </span>
-                    <p className="mt-0.5 text-lg font-extrabold text-[#111827]">
+                    <p className="mt-0.5 text-lg font-extrabold text-[#1B254B]">
                       {limiteInvitadosPermitidos}{" "}
-                      <span className="text-xs font-semibold text-[#6B7280]">
+                      <span className="text-xs font-semibold text-[#4E5A78]">
                         máx.
                       </span>
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-3.5 shadow-2xs">
-                    <span className="block text-[10px] font-bold uppercase text-[#9CA3AF]">
+                  <div className="rounded-xl border border-white/85 bg-white/80 p-3.5 shadow-2xs">
+                    <span className="block text-[10px] font-extrabold uppercase text-[#5E6B8A]">
                       En Lista Ahora
                     </span>
                     <p
@@ -9562,18 +9596,18 @@ function GestorEvento({
                         totalPasesLista > limiteInvitadosPermitidos ||
                         totalInvitadosCount > limiteInvitadosPermitidos
                           ? "text-[#D97706]"
-                          : "text-[#111827]"
+                          : "text-[#1B254B]"
                       }`}
                     >
                       {totalInvitadosCount} invitados registrados /{" "}
-                      <span className="font-semibold text-[#6B7280]">
+                      <span className="font-semibold text-[#4E5A78]">
                         {totalPasesLista} lugares
                       </span>
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-3.5 shadow-2xs">
-                    <span className="block text-[10px] font-bold uppercase text-[#9CA3AF]">
+                  <div className="rounded-xl border border-white/85 bg-white/80 p-3.5 shadow-2xs">
+                    <span className="block text-[10px] font-extrabold uppercase text-[#5E6B8A]">
                       Enviados (WhatsApp/Correo)
                     </span>
                     <p
@@ -9585,7 +9619,7 @@ function GestorEvento({
                       }`}
                     >
                       {invitadosEnviadosCount} env.{" "}
-                      <span className="text-xs font-semibold text-[#6B7280]">
+                      <span className="text-xs font-semibold text-[#4E5A78]">
                         ({pasesEnviadosCount} pases)
                       </span>
                     </p>
@@ -9593,7 +9627,7 @@ function GestorEvento({
                 </div>
 
                 {isGuestLimitExceeded && (
-                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FEF3C7]/60 px-3.5 py-2.5 text-[11px] font-semibold text-[#92400E]">
+                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FEF3C7]/80 px-3.5 py-2.5 text-[11px] font-semibold text-[#92400E]">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 stroke-[2]" />
                     <span>
                       Actualmente el número de invitados/pases supera el límite
@@ -9609,16 +9643,16 @@ function GestorEvento({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
+            <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                   <Settings className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#6D28D9]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#1652F0]">
                     GESTIÓN OPERATIVA DEL EVENTO
                   </span>
-                  <h3 className="mt-0.5 text-lg font-bold tracking-tight text-[#111827] sm:text-xl">
+                  <h3 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#1B254B] sm:text-xl">
                     Acciones de Control del Evento
                   </h3>
                 </div>
@@ -9626,9 +9660,9 @@ function GestorEvento({
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {/* 1. Pausar / Reanudar respuestas RSVP */}
-                <div className="flex flex-col justify-between rounded-2xl border border-[#F0F1F6] bg-[#FAFAFC] p-4">
+                <div className="flex flex-col justify-between rounded-2xl border border-white/85 bg-white/60 p-4 backdrop-blur-md">
                   <div>
-                    <h4 className="flex items-center gap-1.5 text-sm font-bold text-[#111827]">
+                    <h4 className="flex items-center gap-1.5 text-sm font-extrabold text-[#1B254B]">
                       {invForm.rsvp_habilitado ? (
                         <Pause className="h-4 w-4 text-[#D97706]" />
                       ) : (
@@ -9640,7 +9674,7 @@ function GestorEvento({
                           : "Reanudar Respuestas del Evento"}
                       </span>
                     </h4>
-                    <p className="mt-1 text-xs text-[#6B7280]">
+                    <p className="mt-1 text-xs text-[#4E5A78]">
                       Congela temporalmente el formulario de confirmación para
                       que nadie más modifique su asistencia.
                     </p>
@@ -9648,11 +9682,7 @@ function GestorEvento({
                   <button
                     type="button"
                     onClick={handleTogglePauseRsvp}
-                    className={`mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none py-2.5 text-xs font-semibold transition ${
-                      invForm.rsvp_habilitado
-                        ? "border border-[#FDE68A] bg-[#FEF3C7] text-[#D97706] hover:bg-[#F59E0B] hover:text-white"
-                        : "bg-[#059669] text-white hover:bg-[#047857]"
-                    }`}
+                    className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                   >
                     {invForm.rsvp_habilitado ? (
                       <>
@@ -9669,13 +9699,13 @@ function GestorEvento({
                 </div>
 
                 {/* 2. Duplicar Evento */}
-                <div className="flex flex-col justify-between rounded-2xl border border-[#F0F1F6] bg-[#FAFAFC] p-4">
+                <div className="flex flex-col justify-between rounded-2xl border border-white/85 bg-white/60 p-4 backdrop-blur-md">
                   <div>
-                    <h4 className="flex items-center gap-1.5 text-sm font-bold text-[#111827]">
+                    <h4 className="flex items-center gap-1.5 text-sm font-extrabold text-[#1B254B]">
                       <Copy className="h-4 w-4 text-[#6D28D9]" />
                       <span>Duplicar Evento</span>
                     </h4>
-                    <p className="mt-1 text-xs text-[#6B7280]">
+                    <p className="mt-1 text-xs text-[#4E5A78]">
                       Crea una copia exacta del diseño de invitación
                       <span className="hidden">, mesas, cronograma y presupuesto</span>{" "}
                       y configuración para otra fecha.
@@ -9684,7 +9714,7 @@ function GestorEvento({
                   <button
                     type="button"
                     onClick={handleDuplicateEvento}
-                    className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#DDD6FE] bg-[#F3E8FF] py-2.5 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#6D28D9] hover:text-white"
+                    className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                   >
                     <Copy className="h-3.5 w-3.5 stroke-[2]" />
                     <span>Duplicar Este Evento</span>
@@ -9692,21 +9722,21 @@ function GestorEvento({
                 </div>
 
                 {/* 2.B Compartir Fotos y Reels a Invitados Confirmados */}
-                <div className="flex flex-col justify-between rounded-2xl border border-[#F0F1F6] bg-[#FAFAFC] p-4 sm:col-span-2">
+                <div className="flex flex-col justify-between rounded-2xl border border-white/85 bg-white/60 p-4 backdrop-blur-md sm:col-span-2">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <h4 className="flex items-center gap-1.5 text-sm font-bold text-[#111827]">
+                      <h4 className="flex items-center gap-1.5 text-sm font-extrabold text-[#1B254B]">
                         <Camera className="h-4 w-4 text-[#6D28D9]" />
                         <span>Compartir Fotos y Reels a Invitados</span>
                       </h4>
-                      <p className="mt-1 text-xs text-[#6B7280]">
+                      <p className="mt-1 text-xs text-[#4E5A78]">
                         Otorga permiso para que todos los invitados que{" "}
-                        <strong className="text-[#111827]">
+                        <strong className="text-[#1B254B]">
                           confirmaron su invitación
                         </strong>{" "}
                         puedan ver y descargar las fotografías y reels de este
                         evento desde su sesión en el apartado{" "}
-                        <strong className="text-[#111827]">
+                        <strong className="text-[#1B254B]">
                           &ldquo;Mis Invitaciones&rdquo;
                         </strong>
                         .
@@ -9716,7 +9746,7 @@ function GestorEvento({
                       className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[10px] font-semibold ${
                         invForm.compartir_album_invitados
                           ? "border border-[#A7F3D0] bg-[#ECFDF5] text-[#059669]"
-                          : "border border-[#E5E7EB] bg-[#F4F5F8] text-[#6B7280]"
+                          : "border border-white/85 bg-white/80 text-[#4E5A78]"
                       }`}
                     >
                       {invForm.compartir_album_invitados ? (
@@ -9744,11 +9774,7 @@ function GestorEvento({
                         compartir_album_invitados: nextShare,
                       });
                     }}
-                    className={`mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none py-2.5 text-xs font-semibold transition ${
-                      invForm.compartir_album_invitados
-                        ? "bg-[#059669] text-white hover:bg-[#047857]"
-                        : "border border-[#DDD6FE] bg-[#F3E8FF] text-[#6D28D9] hover:bg-[#6D28D9] hover:text-white"
-                    }`}
+                    className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                   >
                     <Share2 className="h-3.5 w-3.5 stroke-[2]" />
                     <span>
@@ -9763,13 +9789,13 @@ function GestorEvento({
               {/* 3. Cambiar Propietario / Organizador */}
               <form
                 onSubmit={handleCambiarPropietario}
-                className="mt-5 rounded-2xl border border-[#F0F1F6] bg-[#FAFAFC] p-4"
+                className="mt-5 rounded-2xl border border-white/85 bg-white/60 p-4 backdrop-blur-md"
               >
-                <h4 className="flex items-center gap-1.5 text-sm font-bold text-[#111827]">
+                <h4 className="flex items-center gap-1.5 text-sm font-extrabold text-[#1B254B]">
                   <UserCheck className="h-4 w-4 text-[#6D28D9]" />
                   <span>Cambiar Propietario / Organizador Responsable</span>
                 </h4>
-                <p className="mt-1 text-xs text-[#6B7280]">
+                <p className="mt-1 text-xs text-[#4E5A78]">
                   Asigna el correo del organizador titular o transfiere el
                   evento a otra cuenta registrada en la plataforma.
                 </p>
@@ -9781,23 +9807,23 @@ function GestorEvento({
                     value={nuevoPropietarioEmail}
                     onChange={(e) => setNuevoPropietarioEmail(e.target.value)}
                     placeholder="correo@nuevo-organizador.com"
-                    className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] shadow-2xs outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/15"
+                    className="flex-1 rounded-xl border border-white/85 bg-white/85 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] shadow-2xs outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                   <button
                     type="submit"
-                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#6D28D9] bg-white px-4 py-2.5 text-xs font-semibold text-[#6D28D9] transition hover:bg-[#6D28D9] hover:text-white"
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                   >
                     <UserCheck className="h-3.5 w-3.5 stroke-[2]" />
                     <span>Actualizar Propietario</span>
                   </button>
                 </div>
 
-                <label className="mt-2.5 flex items-center gap-2 text-[11px] font-medium text-[#6B7280]">
+                <label className="mt-2.5 flex items-center gap-2 text-[11px] font-medium text-[#4E5A78]">
                   <input
                     type="checkbox"
                     checked={transferirCuenta}
                     onChange={(e) => setTransferirCuenta(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#D1D5DB] accent-[#6D28D9]"
+                    className="h-4 w-4 rounded border-white/85 accent-[#6D28D9]"
                   />
                   <span>
                     Transferir propiedad completa si el correo ya tiene cuenta
@@ -9808,17 +9834,17 @@ function GestorEvento({
             </div>
 
             {/* 4. Eliminar Evento */}
-            <div className="rounded-2xl border border-rose-200 bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6">
+            <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/65 via-rose-50/45 to-white/45 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-base text-rose-600">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-200/80 bg-rose-50 text-base text-rose-600">
                   <Trash2 className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div>
-                  <h4 className="flex items-center gap-1.5 text-sm font-bold text-rose-600">
+                  <h4 className="flex items-center gap-1.5 text-sm font-extrabold text-rose-600">
                     <AlertTriangle className="h-4 w-4 stroke-[2]" />
                     <span>Zona de Peligro: Eliminar Evento</span>
                   </h4>
-                  <p className="mt-1 text-xs text-[#6B7280]">
+                  <p className="mt-1 text-xs text-[#4E5A78]">
                     Esta acción eliminará permanentemente el evento, su lista de
                     invitados<span className="hidden">, mesas</span> y registros
                     asociados.
@@ -9828,7 +9854,7 @@ function GestorEvento({
               <button
                 type="button"
                 onClick={handleDeleteEvento}
-                className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none border border-rose-300 bg-rose-50 px-5 py-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white sm:w-auto"
+                className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none border border-rose-300 bg-rose-50/90 px-5 py-2.5 text-xs font-semibold text-rose-600 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-600 hover:bg-rose-600 hover:text-white hover:shadow-[0_10px_22px_rgba(225,29,72,0.32)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
               >
                 <Trash2 className="h-3.5 w-3.5 stroke-[2]" />
                 <span>Eliminar Evento Definitivamente</span>
@@ -9837,17 +9863,17 @@ function GestorEvento({
           </div>
 
           {/* Columna Derecha (5 cols): Generador de Código QR de Control de Acceso */}
-          <div className="rounded-2xl border border-[#F0F1F6] bg-white p-5 shadow-[0_4px_20px_rgba(17,24,39,0.03)] sm:p-6 lg:col-span-5">
+          <div className="self-start rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6 xl:col-span-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F8] text-base text-[#6D28D9]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-base text-[#6D28D9] shadow-2xs">
                   <QrCode className="h-5 w-5 stroke-[2]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#6D28D9]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#1652F0]">
                     CHECK-IN EN PUERTA
                   </span>
-                  <h3 className="mt-0.5 text-lg font-bold tracking-tight text-[#111827] sm:text-xl">
+                  <h3 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#1B254B] sm:text-xl">
                     Código QR de Control de Acceso
                   </h3>
                 </div>
@@ -9862,33 +9888,33 @@ function GestorEvento({
                   setInvForm((p) => ({ ...p, codigo_acceso_qr: newCode }));
                   handleSaveEvento(null, { codigo_acceso_qr: newCode });
                 }}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-[#F4F5F8] px-3 py-1.5 text-[11px] font-semibold text-[#374151] transition hover:border-[#DDD6FE] hover:bg-[#F3E8FF] hover:text-[#6D28D9]"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98]"
               >
                 <RefreshCw className="h-3 w-3 stroke-[2]" />
                 <span>Regenerar Llave</span>
               </button>
             </div>
 
-            <p className="mt-2 text-xs text-[#6B7280]">
+            <p className="mt-2 text-xs text-[#4E5A78]">
               Escanea este código en la entrada el día de la fiesta para validar
               pases y registrar el ingreso en tiempo real.
             </p>
 
             {/* Credencial / Pase con QR SVG */}
-            <div className="mt-5 flex flex-col items-center rounded-2xl border border-[#E5E7EB] bg-[#FAFAFC] p-5 text-center shadow-xs sm:p-6">
-              <span className="rounded-md bg-[#F3E8FF] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#6D28D9]">
+            <div className="mt-5 flex flex-col items-center rounded-2xl border border-white/85 bg-white/65 p-5 text-center shadow-xs backdrop-blur-md sm:p-6">
+              <span className="rounded-md bg-[#EEF3FF] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#1652F0]">
                 PASE DE CONTROL DE ACCESO
               </span>
-              <h4 className="mt-2.5 text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">
+              <h4 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#1B254B] sm:text-2xl">
                 {evento.nombre}
               </h4>
-              <p className="mt-0.5 text-xs font-medium text-[#6B7280]">
+              <p className="mt-0.5 text-xs font-medium text-[#4E5A78]">
                 {formatDateInput(evento.fecha_evento)} • {evento.hora_evento}{" "}
                 hrs
               </p>
 
               {/* Lienzo QR SVG */}
-              <div className="mt-4 rounded-2xl border border-[#F0F1F6] bg-white p-4 shadow-[0_8px_25px_rgba(109,40,217,0.1)]">
+              <div className="mt-4 rounded-2xl border border-white/90 bg-white p-4 shadow-[0_10px_28px_rgba(98,118,182,0.16)]">
                 <svg
                   viewBox={`0 0 ${qrMatrix.length} ${qrMatrix.length}`}
                   className="h-40 w-40 sm:h-44 sm:w-44"
@@ -9903,7 +9929,7 @@ function GestorEvento({
                           y={rIdx}
                           width={1}
                           height={1}
-                          fill="#111827"
+                          fill="#1B254B"
                         />
                       ) : null
                     )
@@ -9911,12 +9937,12 @@ function GestorEvento({
                 </svg>
               </div>
 
-              <p className="mt-3 font-mono text-xs font-bold tracking-widest text-[#6D28D9]">
+              <p className="mt-3 font-mono text-xs font-extrabold tracking-widest text-[#6D28D9]">
                 {invForm.codigo_acceso_qr || "QR-GATE-ACTIVO"}
               </p>
-              <p className="mt-1 text-[11px] font-medium text-[#6B7280]">
+              <p className="mt-1 text-[11px] font-medium text-[#4E5A78]">
                 Aforo confirmado:{" "}
-                <strong className="text-[#111827]">{pasesConfirmadosCount}</strong>{" "}
+                <strong className="text-[#1B254B]">{pasesConfirmadosCount}</strong>{" "}
                 / {evento.capacidad} pases
               </p>
 
@@ -9924,7 +9950,7 @@ function GestorEvento({
                 <button
                   type="button"
                   onClick={handleDownloadQrSvg}
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                 >
                   <Download className="h-3.5 w-3.5 stroke-[2]" />
                   <span>Descargar QR (SVG)</span>
@@ -9932,7 +9958,7 @@ function GestorEvento({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#374151] transition hover:border-[#DDD6FE] hover:bg-[#F3E8FF] hover:text-[#6D28D9]"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                 >
                   <Printer className="h-3.5 w-3.5 stroke-[2]" />
                   <span>Imprimir</span>
@@ -9954,6 +9980,7 @@ function GestorEvento({
           onConsumeShortcut={onConsumeMemoriesShortcut}
         />
       )}
+          </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
+  CalendarDays,
   Camera,
   Film,
   Home,
@@ -28,6 +29,7 @@ import GestorEvento from "../components/dashboard/GestorEvento.jsx";
 import CalendarioEventos from "../components/dashboard/CalendarioEventos.jsx";
 import CatalogoPaquetesEvento from "../components/dashboard/CatalogoPaquetesEvento.jsx";
 import DetalleInvitacionRecibida from "../components/dashboard/DetalleInvitacionRecibida.jsx";
+import OrganizerHomePromoView from "../components/dashboard/OrganizerHomePromoView.jsx";
 import {
   GESTOR_TABS,
   normalizeGestorTab,
@@ -78,12 +80,14 @@ function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(true);
 
-  // Navegación principal del Dashboard de Organizador: "inicio" | "wizard" | "gestor" | "catalogo-paquetes"
+  // Navegación principal del Dashboard de Organizador: "home" | "inicio" (Mis Eventos) | "wizard" | "gestor" | "catalogo-paquetes"
   const [activeSection, setActiveSection] = useState(() => {
     if (routeEventoId) return "gestor";
     if (sectionQuery === "paquetes" || sectionQuery === "carrito")
       return "catalogo-paquetes";
-    return "inicio";
+    if (sectionQuery === "eventos") return "inicio";
+    if (sectionQuery === "crear") return "wizard";
+    return "home";
   });
 
   const [catalogoTabRequest, setCatalogoTabRequest] = useState(() =>
@@ -207,6 +211,7 @@ function HomePage() {
   }, [user?.id]);
 
   useEffect(() => {
+    if (routeEventoId) return;
     if (sectionQuery === "proveedor") {
       navigate("/proveedores", { replace: true });
     } else if (sectionQuery === "paquetes") {
@@ -217,8 +222,14 @@ function HomePage() {
       setCatalogoTabRequest("carrito");
       setCatalogoTabSyncKey((k) => k + 1);
       setActiveSection("catalogo-paquetes");
+    } else if (sectionQuery === "eventos") {
+      setActiveSection("inicio");
+    } else if (sectionQuery === "crear") {
+      setActiveSection("wizard");
+    } else if (!sectionQuery) {
+      setActiveSection("home");
     }
-  }, [sectionQuery, navigate]);
+  }, [sectionQuery, routeEventoId, navigate]);
 
   // Sincronizar estado cuando cambia la URL (/events/:eventoId/:tab)
   useEffect(() => {
@@ -245,6 +256,7 @@ function HomePage() {
     const targetId = idEvento || selectedEventoId || eventos[0]?.idevento;
     if (!targetId) {
       setActiveSection("wizard");
+      navigate("/home?section=crear");
       return;
     }
     setDraftEvento(null);
@@ -264,12 +276,10 @@ function HomePage() {
 
   // Crear o actualizar el evento inmediatamente en la base de datos desde el Wizard y redirigir al Gestor con su ID real
   const handleCreateEvento = async (formData) => {
-    const esNinguno =
-      !formData.estado_evento || formData.estado_evento === "Ningúno";
     const payload = {
       ...formData,
-      estado_evento: esNinguno ? "Ningúno" : formData.estado_evento,
-      municipio: esNinguno ? "Ningúno" : formData.municipio || "Ningúno",
+      estado_evento: String(formData.estado_evento || "").trim(),
+      municipio: String(formData.municipio || "").trim(),
       color_secundario: formData.color_secundario || "#6C7EE1",
       imagen_portada: formData.imagen_portada || "",
       texto_boton_rsvp: "Confirmar Asistencia",
@@ -305,7 +315,7 @@ function HomePage() {
       } else {
         setSelectedEventoId(null);
         setActiveSection("inicio");
-        navigate("/home");
+        navigate("/home?section=eventos");
       }
     } else if (selectedEventoId === deletedId) {
       setSelectedEventoId(remaining[0]?.idevento || null);
@@ -431,11 +441,11 @@ function HomePage() {
             </button>
           </div>
 
-          {/* Tarjeta superior con logo Recuérdalo y correo del usuario */}
+          {/* Tarjeta superior con logo Recuérdalo y correo del organizador */}
           <div className="mx-3.5 mt-2 mb-4 rounded-2xl bg-[#23263A] p-3 sm:mx-4 sm:p-3.5 lg:mt-4">
             <div className="flex items-center gap-2.5">
               <img
-                src="/logo-recuerdalo.png?v=3"
+                src="/logo-recuerdalo.png?v=6"
                 alt="Recuérdalo"
                 className="h-9 w-9 shrink-0 rounded-xl object-cover"
               />
@@ -444,12 +454,9 @@ function HomePage() {
                   <p className="truncate text-[11px] font-bold text-white sm:text-xs">
                     Recuerdalo.com.mx
                   </p>
-                  {user?.isAdmin && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#4CE0B3]/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#4CE0B3]">
-                      <ShieldCheck className="h-3 w-3 stroke-[2.2]" />
-                      <span>Admin</span>
-                    </span>
-                  )}
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#6C7EE1]/25 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#A5B4FC]">
+                    <span>Organizador</span>
+                  </span>
                 </div>
                 <p className="truncate text-[10px] text-[#8E94B2]">
                   {user?.correoRegistro}
@@ -461,6 +468,30 @@ function HomePage() {
 
           {/* Navegación Principal */}
           <nav className="mt-2 space-y-1.5 px-4">
+            {/* 0. Home del Organizador (Mini Landing Publicitaria y Promociones) */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedInvitacionAlbum(null);
+                setActiveSection("home");
+                setSidebarOpen(false);
+                navigate("/home");
+              }}
+              className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
+                activeSection === "home"
+                  ? "bg-[#23263A] font-bold text-white shadow-inner"
+                  : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <Home className="h-4 w-4 shrink-0 stroke-[2]" />
+                <span>Home</span>
+              </span>
+              <span className="rounded-full bg-[#4CE0B3]/20 px-2 py-0.5 text-[10px] font-bold text-[#4CE0B3]">
+                Inicio
+              </span>
+            </button>
+
             {/* 1. Resumen / Mis Eventos */}
             <button
               type="button"
@@ -468,7 +499,7 @@ function HomePage() {
                 setSelectedInvitacionAlbum(null);
                 setActiveSection("inicio");
                 setSidebarOpen(false);
-                navigate("/home");
+                navigate("/home?section=eventos");
               }}
               className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
                 activeSection === "inicio"
@@ -477,7 +508,7 @@ function HomePage() {
               }`}
             >
               <span className="flex items-center gap-3">
-                <Home className="h-4 w-4 shrink-0 stroke-[2]" />
+                <CalendarDays className="h-4 w-4 shrink-0 stroke-[2]" />
                 <span>Mis Eventos</span>
               </span>
               <span className="rounded-full bg-[#6C7EE1]/25 px-2 py-0.5 text-[10px] font-bold text-[#9BA9FF]">
@@ -667,6 +698,34 @@ function HomePage() {
         {/* Contenido Dinámico */}
         <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-10 sm:px-6 lg:px-8">
           {/* =================================================================
+              SECCIÓN 0: HOME DEL ORGANIZADOR (MINI LANDING PUBLICITARIA Y PROMOS)
+             ================================================================= */}
+          {activeSection === "home" && (
+            <OrganizerHomePromoView
+              username={user?.username || "Organizador"}
+              totalEventos={eventos.length}
+              totalInvitadosConfirmados={totalPasesConfirmados}
+              totalPaquetesCatalogo={catalogoSidebarInfo.totalPaquetes}
+              onGoMisEventos={() => {
+                setSelectedInvitacionAlbum(null);
+                setActiveSection("inicio");
+                navigate("/home?section=eventos");
+              }}
+              onGoCrearEvento={() => {
+                setWizardInitialDate("");
+                setActiveSection("wizard");
+                navigate("/home?section=crear");
+              }}
+              onGoCatalogo={() => {
+                setCatalogoTabRequest("menu");
+                setCatalogoTabSyncKey((k) => k + 1);
+                setActiveSection("catalogo-paquetes");
+                navigate("/home?section=paquetes");
+              }}
+            />
+          )}
+
+          {/* =================================================================
               SECCIÓN 1: INICIO / MIS EVENTOS (PESTAÑAS Y CONTENEDOR ESTILO IMAGEN DE REFERENCIA)
              ================================================================= */}
           {activeSection === "inicio" && (
@@ -713,7 +772,7 @@ function HomePage() {
                     },
                   ].map((tab, idx) => {
                     const isTabActive = folderTab === tab.id;
-                    const fillHex = isTabActive ? "#FFFFFF" : tab.inactiveBg;
+                    const fillHex = isTabActive ? "#D6E4FF" : tab.inactiveBg;
                     return (
                       <button
                         key={tab.id}
@@ -730,8 +789,8 @@ function HomePage() {
                           idx > 0 ? "-ml-1.5 sm:-ml-2" : ""
                         } ${
                           isTabActive
-                            ? "z-20 -mb-px font-extrabold text-[#1E2235] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
-                            : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1E2235]`
+                            ? "z-20 -mb-px font-extrabold text-[#1B254B] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
+                            : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1B254B]`
                         }`}
                       >
                         {/* Curva cóncava izquierda estilo pestaña de carpeta */}
@@ -769,14 +828,22 @@ function HomePage() {
                   })}
                 </div>
 
-                {/* Contenedor General Blanco de "Mis Eventos" */}
+                {/* Contenedor General Unificado de "Mis Eventos" con Degradado Azul-Lavanda y Transparencia Acrílica */}
                 <div
-                  className={`rounded-b-[20px] rounded-tr-[20px] bg-white p-3 text-[#1E2235] shadow-[0_10px_30px_rgba(30,42,70,0.04)] sm:p-7 lg:p-8 ${
+                  className={`relative overflow-hidden rounded-b-[28px] rounded-tr-[28px] border border-white/95 bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-4 text-[#1B254B] shadow-[0_20px_50px_rgba(122,140,192,0.22)] sm:p-6 lg:p-7 ${
                     folderTab === "all"
                       ? "rounded-tl-none"
                       : "rounded-tl-[16px] sm:rounded-tl-[20px]"
                   }`}
                 >
+                  {/* Esferas ambientales azul/lavanda detrás del contenedor para reflejarse en la transparencia acrílica */}
+                  <div className="pointer-events-none absolute -top-16 left-12 h-72 w-96 rounded-full bg-[#60A5FA]/42 blur-3xl" />
+                  <div className="pointer-events-none absolute top-36 right-10 h-80 w-96 rounded-full bg-[#A855F7]/34 blur-3xl" />
+                  <div className="pointer-events-none absolute top-1/2 left-1/3 h-72 w-80 -translate-y-1/2 rounded-full bg-[#818CF8]/38 blur-3xl" />
+                  <div className="pointer-events-none absolute -bottom-16 left-16 h-64 w-80 rounded-full bg-[#38BDF8]/36 blur-3xl" />
+                  <div className="pointer-events-none absolute right-1/4 bottom-6 h-64 w-72 rounded-full bg-[#C084FC]/36 blur-3xl" />
+
+                  <div className="relative z-10">
                   {folderTab === "calendar" ? (
                     <CalendarioEventos
                       eventos={eventos}
@@ -786,6 +853,7 @@ function HomePage() {
                           typeof dateStr === "string" ? dateStr : ""
                         );
                         setActiveSection("wizard");
+                        navigate("/home?section=crear");
                       }}
                     />
                   ) : folderTab === "invitations" ? (
@@ -796,122 +864,129 @@ function HomePage() {
                         onInvitacionUpdated={fetchMisInvitaciones}
                       />
                     ) : (
-                      <div>
-                        {/* Filtros rápidos de estado RSVP dentro de Mis Invitaciones */}
-                        <div className="mb-4 flex flex-wrap items-center gap-2">
-                          {[
-                            {
-                              id: "all",
-                              label: `Todas (${misInvitaciones.length})`,
-                            },
-                            {
-                              id: "confirmed",
-                              label: "Asistencia Confirmada",
-                            },
-                            {
-                              id: "pending",
-                              label: "Pendientes / Por Confirmar",
-                            },
-                          ].map((subTab) => {
-                            const active = invFolderTab === subTab.id;
-                            return (
+                      <div className="space-y-5">
+                        {/* Barra Acrílica de Filtros rápidos + Búsqueda de Mis Invitaciones */}
+                        <div className="space-y-4 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_30px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {[
+                              {
+                                id: "all",
+                                label: `Todas (${misInvitaciones.length})`,
+                              },
+                              {
+                                id: "confirmed",
+                                label: "Asistencia Confirmada",
+                              },
+                              {
+                                id: "pending",
+                                label: "Pendientes / Por Confirmar",
+                              },
+                            ].map((subTab) => {
+                              const active = invFolderTab === subTab.id;
+                              return (
+                                <button
+                                  key={subTab.id}
+                                  type="button"
+                                  onClick={() => setInvFolderTab(subTab.id)}
+                                  className={`cursor-pointer rounded-none px-4 py-2 text-xs font-semibold transition-all duration-200 ${
+                                    active
+                                      ? "bg-[#6D28D9] text-white shadow-[0_8px_18px_rgba(109,40,217,0.32)] hover:bg-[#4338CA]"
+                                      : "border border-white/80 bg-white/55 text-[#1B254B] backdrop-blur-md hover:-translate-y-0.5 hover:bg-[#6D28D9] hover:text-white"
+                                  }`}
+                                >
+                                  {subTab.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Barra de Búsqueda, Filtro y Botón Actualizar */}
+                          <div className="flex flex-col justify-between gap-4 border-t border-white/55 pt-4 lg:flex-row lg:items-center">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+                                <label className="text-xs font-extrabold text-[#1B254B]">
+                                  Nombre del Evento
+                                </label>
+                                <input
+                                  type="text"
+                                  value={invSearchKeyword}
+                                  onChange={(e) =>
+                                    setInvSearchKeyword(e.target.value)
+                                  }
+                                  placeholder="Buscar por evento o lugar..."
+                                  className="w-full rounded-xl border border-white/80 bg-white/65 px-3.5 py-2 text-xs font-medium text-[#1B254B] placeholder:text-[#6E7891] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-56"
+                                />
+                              </div>
+
+                              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+                                <label className="text-xs font-extrabold text-[#1B254B]">
+                                  Categoría
+                                </label>
+                                <select
+                                  value={invTypeFilter}
+                                  onChange={(e) =>
+                                    setInvTypeFilter(e.target.value)
+                                  }
+                                  className="w-full cursor-pointer rounded-xl border border-white/80 bg-white/65 px-3.5 py-2 text-xs font-bold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-48"
+                                >
+                                  {invitacionTypes.map((t) => (
+                                    <option key={t} value={t}>
+                                      {t}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
                               <button
-                                key={subTab.id}
                                 type="button"
-                                onClick={() => setInvFolderTab(subTab.id)}
-                                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                                  active
-                                    ? "bg-[#2B7FFF] text-white shadow-[0_4px_10px_rgba(43,127,255,0.25)]"
-                                    : "bg-[#EEF2F9] text-[#55617C] hover:bg-[#DCE5F2] hover:text-[#1E2235]"
-                                }`}
+                                onClick={() => {
+                                  setInvSearchKeyword("");
+                                  setInvTypeFilter("Todos");
+                                  setInvFolderTab("all");
+                                }}
+                                className="inline-flex w-fit cursor-pointer items-center justify-center self-start rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:self-auto"
                               >
-                                {subTab.label}
+                                Ver Todas
                               </button>
-                            );
-                          })}
-                        </div>
-
-                        {/* Barra de Búsqueda, Filtro y Botón Actualizar */}
-                        <div className="flex flex-col justify-between gap-4 pb-6 lg:flex-row lg:items-center">
-                          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
-                            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                              <label className="text-xs font-bold text-[#1E2235] sm:text-[13px]">
-                                Nombre del Evento
-                              </label>
-                              <input
-                                type="text"
-                                value={invSearchKeyword}
-                                onChange={(e) =>
-                                  setInvSearchKeyword(e.target.value)
-                                }
-                                placeholder="Buscar por evento o lugar..."
-                                className="w-full rounded-lg border border-[#DCE0E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2235] placeholder:text-[#B4BAC8] outline-none transition focus:border-[#2B7FFF] focus:ring-2 focus:ring-[#2B7FFF]/15 sm:w-56"
-                              />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                              <label className="text-xs font-bold text-[#1E2235] sm:text-[13px]">
-                                Categoría
-                              </label>
-                              <select
-                                value={invTypeFilter}
-                                onChange={(e) =>
-                                  setInvTypeFilter(e.target.value)
-                                }
-                                className="w-full rounded-lg border border-[#DCE0E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2235] outline-none transition focus:border-[#2B7FFF] focus:ring-2 focus:ring-[#2B7FFF]/15 sm:w-48"
-                              >
-                                {invitacionTypes.map((t) => (
-                                  <option key={t} value={t}>
-                                    {t}
-                                  </option>
-                                ))}
-                              </select>
                             </div>
 
                             <button
                               type="button"
-                              onClick={() => {
-                                setInvSearchKeyword("");
-                                setInvTypeFilter("Todos");
-                                setInvFolderTab("all");
-                              }}
-                              className="w-fit cursor-pointer self-start rounded-lg border border-[#2B7FFF] bg-white px-5 py-2 text-xs font-semibold text-[#2B7FFF] transition hover:bg-[#2B7FFF]/8 sm:self-auto"
+                              onClick={fetchMisInvitaciones}
+                              className="inline-flex w-fit cursor-pointer items-center justify-center gap-1.5 self-start rounded-none bg-[#6D28D9] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] lg:self-auto"
                             >
-                              Ver Todas
+                              <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+                              <span>Actualizar Invitaciones</span>
                             </button>
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={fetchMisInvitaciones}
-                            className="inline-flex w-fit cursor-pointer items-center justify-center gap-1.5 self-start rounded-lg bg-[#2B7FFF] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-[0_4px_12px_rgba(43,127,255,0.28)] transition hover:bg-[#1A6FEF] lg:self-auto"
-                          >
-                            <RefreshCw className="h-3.5 w-3.5 shrink-0" />
-                            <span>Actualizar Invitaciones</span>
-                          </button>
                         </div>
 
-                        {/* Cuadrícula de Tarjetas de Invitaciones */}
+                        {/* Cuadrícula de Tarjetas de Invitaciones en Acrílico */}
                         {loadingMisInvitaciones ? (
-                          <p className="py-12 text-center text-sm font-medium text-[#55617C]">
-                            Cargando tus invitaciones vinculadas a{" "}
-                            <strong>{user?.correoRegistro}</strong>...
-                          </p>
+                          <div className="rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 py-12 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] backdrop-blur-2xl backdrop-saturate-[1.85]">
+                            <p className="text-sm font-bold text-[#1B254B]">
+                              Cargando tus invitaciones vinculadas a{" "}
+                              <strong>{user?.correoRegistro}</strong>...
+                            </p>
+                          </div>
                         ) : filteredMisInvitaciones.length === 0 ? (
-                          <div className="py-12 text-center">
-                            <h3 className="text-lg font-bold text-[#1E2235]">
+                          <div className="rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 p-10 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_16px_38px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85]">
+                            <h3 className="text-lg font-extrabold text-[#1B254B]">
                               Aún no tienes invitaciones registradas en esta
                               vista
                             </h3>
-                            <p className="mx-auto mt-1 max-w-lg text-xs font-medium text-[#55617C]">
+                            <p className="mx-auto mt-1.5 max-w-lg text-xs font-medium text-[#4E5A78]">
                               Cuando alguien te envíe una invitación y confirmes
                               tu asistencia usando tu correo{" "}
-                              <strong>{user?.correoRegistro}</strong>, aparecerá
-                              automáticamente aquí con tu pase y código QR.
+                              <strong className="text-[#1B254B]">
+                                {user?.correoRegistro}
+                              </strong>
+                              , aparecerá automáticamente aquí con tu pase y
+                              código QR.
                             </p>
                           </div>
                         ) : (
-                          <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-2xl bg-[#EAECF3] p-2.5 sm:gap-5 sm:rounded-3xl sm:p-5 lg:gap-6 lg:p-6 xl:grid-cols-3">
+                          <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 sm:gap-5 xl:grid-cols-3">
                             {filteredMisInvitaciones.map((inv) => {
                               const fechaStr = String(
                                 inv.fecha_evento || ""
@@ -930,10 +1005,10 @@ function HomePage() {
                               );
                               const statusDotColor =
                                 inv.estado_rsvp === "Confirmado"
-                                  ? "bg-[#4ADE80]"
+                                  ? "bg-[#10B981]"
                                   : inv.estado_rsvp === "Rechazado"
-                                  ? "bg-[#F87171]"
-                                  : "bg-[#FBBF24]";
+                                  ? "bg-[#EF4444]"
+                                  : "bg-[#F59E0B]";
 
                               return (
                                 <div
@@ -941,10 +1016,10 @@ function HomePage() {
                                   onClick={() =>
                                     setSelectedInvitacionAlbum(inv)
                                   }
-                                  className="group relative flex w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_10px_28px_rgba(20,24,45,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(20,24,45,0.14)] sm:rounded-[22px]"
+                                  className="group relative flex w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[18px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] transition duration-300 hover:-translate-y-1 hover:from-white/75 hover:via-white/60 hover:to-white/48 hover:shadow-[0_20px_42px_rgba(67,56,202,0.18)] sm:rounded-[22px]"
                                 >
                                   {/* Imagen superior del evento */}
-                                  <div className="relative h-28 w-full overflow-hidden bg-[#181B2C] sm:h-48 xl:h-52">
+                                  <div className="relative h-28 w-full overflow-hidden bg-[#1B254B] sm:h-48 xl:h-52">
                                     <img
                                       src={coverThumb}
                                       alt={`Invitación de ${inv.nombre}`}
@@ -958,10 +1033,10 @@ function HomePage() {
                                     />
                                   </div>
 
-                                  {/* Cuerpo inferior blanco estilo tarjeta de referencia */}
-                                  <div className="relative -mt-3.5 flex flex-1 flex-col justify-between rounded-t-[14px] bg-white px-2.5 pt-2.5 pb-3 text-left sm:-mt-4 sm:rounded-t-[18px] sm:px-5 sm:pt-4 sm:pb-5">
+                                  {/* Cuerpo inferior con transparencia acrílica */}
+                                  <div className="relative -mt-3.5 flex flex-1 flex-col justify-between rounded-t-[14px] border-t border-white/75 bg-white/58 px-2.5 pt-2.5 pb-3 text-left backdrop-blur-xl sm:-mt-4 sm:rounded-t-[18px] sm:px-5 sm:pt-4 sm:pb-5">
                                     {/* Avatar circular superpuesto en el borde derecho */}
-                                    <div className="absolute -top-4 right-2.5 h-8 w-8 overflow-hidden rounded-full border-2 border-white bg-[#2D3047] shadow-md sm:-top-6 sm:right-5 sm:h-12 sm:w-12 sm:border-[3px]">
+                                    <div className="absolute -top-4 right-2.5 h-8 w-8 overflow-hidden rounded-full border-2 border-white bg-[#1B254B] shadow-md sm:-top-6 sm:right-5 sm:h-12 sm:w-12 sm:border-[3px]">
                                       <img
                                         src={coverThumb}
                                         alt={inv.nombre}
@@ -975,9 +1050,8 @@ function HomePage() {
                                     </div>
 
                                     <div>
-                                      {/* Subtítulo superior + punto verde/ámbar/rojo de estado */}
                                       <div className="flex items-center gap-1 pr-9 sm:gap-1.5 sm:pr-14">
-                                        <span className="truncate text-[9px] font-medium text-[#7B819A] sm:text-xs">
+                                        <span className="truncate text-[9px] font-semibold text-[#4E5A78] sm:text-xs">
                                           {inv.tipo_evento || "Evento"} •{" "}
                                           {inv.estado_rsvp === "Confirmado"
                                             ? `Confirmado (${inv.pases})`
@@ -990,54 +1064,50 @@ function HomePage() {
                                         />
                                       </div>
 
-                                      {/* Título principal en negro/carbón oscuro */}
-                                      <h3 className="mt-1 truncate pr-1 text-[12px] font-extrabold tracking-tight text-[#1E2029] sm:mt-1.5 sm:pr-2 sm:text-[17px]">
+                                      <h3 className="mt-1 truncate pr-1 text-[12px] font-extrabold tracking-tight text-[#1B254B] sm:mt-1.5 sm:pr-2 sm:text-[17px]">
                                         {inv.nombre}
                                       </h3>
                                     </div>
 
-                                    {/* Fila inferior de 2 columnas con etiquetas grises y valores en negrita */}
                                     <div className="mt-2 grid grid-cols-2 gap-1.5 pt-0.5 sm:mt-4 sm:gap-3 sm:pt-1">
                                       <div className="min-w-0">
-                                        <span className="block truncate text-[8px] font-medium text-[#8C92A8] sm:text-[11px]">
+                                        <span className="block truncate text-[8px] font-semibold text-[#5E6B8A] sm:text-[11px]">
                                           Fecha del Evento
                                         </span>
-                                        <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1E2029] sm:text-[15px]">
+                                        <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1B254B] sm:text-[15px]">
                                           {fechaStr || "Por definir"}
                                         </span>
                                       </div>
                                       <div className="min-w-0">
-                                        <span className="block truncate text-[8px] font-medium text-[#8C92A8] sm:text-[11px]">
+                                        <span className="block truncate text-[8px] font-semibold text-[#5E6B8A] sm:text-[11px]">
                                           Hora / Pase QR
                                         </span>
-                                        <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1E2029] sm:text-[15px]">
+                                        <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1B254B] sm:text-[15px]">
                                           {inv.hora_evento || "20:00"} hrs ↗
                                         </span>
                                       </div>
                                     </div>
 
                                     {puedeVerAlbum && (
-                                      <div className="mt-2 border-t border-[#ECEFF6] pt-2 sm:mt-3.5 sm:pt-3">
+                                      <div className="mt-2 flex flex-col items-start border-t border-white/60 pt-2 sm:mt-3.5 sm:pt-3">
                                         <button
                                           type="button"
                                           onClick={(e) => {
                                             e.stopPropagation();
                                             setSelectedInvitacionAlbum(inv);
                                           }}
-                                          className="flex w-full cursor-pointer flex-wrap items-center justify-center gap-1 rounded-lg bg-[#1E2029] px-2 py-1.5 text-center text-[9px] font-extrabold text-white shadow-sm transition hover:bg-[#2D3047] sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-2 sm:text-[11px]"
+                                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 self-start rounded-none bg-[#6D28D9] px-2.5 py-2 text-center text-[9px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] sm:w-[60%] sm:min-w-fit sm:px-3.5 sm:text-[11px]"
                                           title="El anfitrión compartió las fotos y reels de este evento contigo"
                                         >
-                                          <Camera className="h-3 w-3 shrink-0 text-[#4ADE80] sm:h-3.5 sm:w-3.5" />
+                                          <Camera className="h-3 w-3 shrink-0 text-[#6EE7B7] sm:h-3.5 sm:w-3.5" />
                                           <span className="truncate">
                                             Ver Fotos y Reels
                                           </span>
                                           {(numFotos > 0 || numReels > 0) && (
-                                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/15 px-1 py-0.5 text-[8px] text-[#4ADE80] sm:px-1.5 sm:text-[9px]">
+                                            <span className="inline-flex shrink-0 items-center gap-1 bg-white/18 px-1 py-0.5 text-[8px] text-white sm:px-1.5 sm:text-[9px]">
                                               <span>{numFotos}</span>
-                                              <Camera className="h-2.5 w-2.5 shrink-0" />
                                               <span>·</span>
                                               <span>{numReels}</span>
-                                              <Film className="h-2.5 w-2.5 shrink-0" />
                                             </span>
                                           )}
                                         </button>
@@ -1052,218 +1122,210 @@ function HomePage() {
                       </div>
                     )
                   ) : (
-                    <>
-                      {/* Barra de Búsqueda, Filtro y Botón "+ Crear Evento" (mismos colores y estilos que la imagen de referencia) */}
-                  <div className="flex flex-col justify-between gap-4 pb-6 lg:flex-row lg:items-center">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
-                      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                        <label className="text-xs font-bold text-[#1E2235] sm:text-[13px]">
-                          Nombre del Evento
-                        </label>
-                        <input
-                          type="text"
-                          value={searchKeyword}
-                          onChange={(e) => setSearchKeyword(e.target.value)}
-                          placeholder="Buscar por nombre o lugar..."
-                          className="w-full rounded-lg border border-[#DCE0E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2235] placeholder:text-[#B4BAC8] outline-none transition focus:border-[#2B7FFF] focus:ring-2 focus:ring-[#2B7FFF]/15 sm:w-56"
-                        />
-                      </div>
+                    <div className="space-y-5">
+                      {/* Barra Acrílica de Búsqueda, Filtro y Botón "+ Crear Evento" */}
+                      <div className="flex flex-col justify-between gap-4 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_30px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-5 lg:flex-row lg:items-center">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+                            <label className="text-xs font-extrabold text-[#1B254B]">
+                              Nombre del Evento
+                            </label>
+                            <input
+                              type="text"
+                              value={searchKeyword}
+                              onChange={(e) => setSearchKeyword(e.target.value)}
+                              placeholder="Buscar por nombre o lugar..."
+                              className="w-full rounded-xl border border-white/80 bg-white/65 px-3.5 py-2 text-xs font-medium text-[#1B254B] placeholder:text-[#6E7891] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-56"
+                            />
+                          </div>
 
-                      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                        <label className="text-xs font-bold text-[#1E2235] sm:text-[13px]">
-                          Categoría
-                        </label>
-                        <select
-                          value={typeFilter}
-                          onChange={(e) => setTypeFilter(e.target.value)}
-                          className="w-full rounded-lg border border-[#DCE0E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1E2235] outline-none transition focus:border-[#2B7FFF] focus:ring-2 focus:ring-[#2B7FFF]/15 sm:w-48"
-                        >
-                          {eventTypes.map((t) => (
-                            <option key={t} value={t}>
-                              {t}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+                            <label className="text-xs font-extrabold text-[#1B254B]">
+                              Categoría
+                            </label>
+                            <select
+                              value={typeFilter}
+                              onChange={(e) => setTypeFilter(e.target.value)}
+                              className="w-full cursor-pointer rounded-xl border border-white/80 bg-white/65 px-3.5 py-2 text-xs font-bold text-[#1B254B] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white sm:w-48"
+                            >
+                              {eventTypes.map((t) => (
+                                <option key={t} value={t}>
+                                  {t}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearchKeyword("");
-                          setTypeFilter("Todos");
-                          setFolderTab("all");
-                        }}
-                        className="w-fit cursor-pointer self-start rounded-lg border border-[#2B7FFF] bg-white px-5 py-2 text-xs font-semibold text-[#2B7FFF] transition hover:bg-[#2B7FFF]/8 sm:self-auto"
-                      >
-                        Ver Todos
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveSection("wizard")}
-                      className="inline-flex w-fit cursor-pointer items-center justify-center gap-1.5 self-start rounded-lg bg-[#2B7FFF] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-[0_4px_12px_rgba(43,127,255,0.28)] transition hover:bg-[#1A6FEF] lg:self-auto"
-                    >
-                      <span>＋ Crear Evento</span>
-                    </button>
-                  </div>
-
-                  {/* Cuadrícula de Tarjetas de Eventos */}
-                  {loadingEventos ? (
-                    <p className="py-12 text-center text-sm font-medium text-[#55617C]">
-                      Cargando tus eventos...
-                    </p>
-                  ) : filteredEventos.length === 0 ? (
-                    <div className="py-12 text-center">
-                      <h3 className="text-lg font-bold text-[#1E2235]">
-                        No se encontraron eventos en esta vista
-                      </h3>
-                      <p className="mt-1 text-xs font-medium text-[#55617C]">
-                        Crea un nuevo evento con el Wizard paso a paso o cambia
-                        los filtros de búsqueda.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setActiveSection("wizard")}
-                        className="mt-5 cursor-pointer rounded-lg bg-[#2B7FFF] px-6 py-2.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(43,127,255,0.28)] transition hover:bg-[#1A6FEF]"
-                      >
-                        ＋ Iniciar Wizard de Creación
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-2xl bg-[#EAECF3] p-2.5 sm:gap-5 sm:rounded-3xl sm:p-5 lg:gap-6 lg:p-6 xl:grid-cols-3">
-                      {filteredEventos.map((ev) => {
-                        const fechaStr = String(ev.fecha_evento || "").slice(
-                          0,
-                          10
-                        );
-                        const coverThumb =
-                          String(ev.imagen_portada || "").trim() ||
-                          DEFAULT_INVITACION_THUMB;
-                        const rsvpActive = ev.rsvp_habilitado !== false;
-
-                        return (
-                          <div
-                            key={ev.idevento}
-                            onClick={() =>
-                              openEventManager(ev.idevento, "invitation")
-                            }
-                            className="group relative flex w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_10px_28px_rgba(20,24,45,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(20,24,45,0.14)] sm:rounded-[22px]"
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchKeyword("");
+                              setTypeFilter("Todos");
+                              setFolderTab("all");
+                            }}
+                            className="inline-flex w-fit cursor-pointer items-center justify-center self-start rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:self-auto"
                           >
-                            {/* Imagen superior del evento */}
-                            <div className="relative h-28 w-full overflow-hidden bg-[#181B2C] sm:h-48 xl:h-52">
-                              <img
-                                src={coverThumb}
-                                alt={`Invitación de ${ev.nombre}`}
-                                loading="lazy"
-                                onError={(e) => {
-                                  e.currentTarget.onerror = null;
-                                  e.currentTarget.src =
-                                    DEFAULT_INVITACION_THUMB;
-                                }}
-                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                              />
-                            </div>
+                            Ver Todos
+                          </button>
+                        </div>
 
-                            {/* Cuerpo inferior blanco estilo tarjeta de referencia */}
-                            <div className="relative -mt-3.5 flex flex-1 flex-col justify-between rounded-t-[14px] bg-white px-2.5 pt-2.5 pb-3 text-left sm:-mt-4 sm:rounded-t-[18px] sm:px-5 sm:pt-4 sm:pb-5">
-                              {/* Avatar circular superpuesto en el borde derecho entre imagen y texto */}
-                              <div className="absolute -top-4 right-2.5 h-8 w-8 overflow-hidden rounded-full border-2 border-white bg-[#2D3047] shadow-md sm:-top-6 sm:right-5 sm:h-12 sm:w-12 sm:border-[3px]">
-                                <img
-                                  src={coverThumb}
-                                  alt={ev.nombre}
-                                  onError={(e) => {
-                                    e.currentTarget.onerror = null;
-                                    e.currentTarget.src =
-                                      DEFAULT_INVITACION_THUMB;
-                                  }}
-                                  className="h-full w-full object-cover"
-                                />
-                              </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setWizardInitialDate("");
+                            setActiveSection("wizard");
+                            navigate("/home?section=crear");
+                          }}
+                          className="inline-flex w-fit cursor-pointer items-center justify-center gap-1.5 self-start rounded-none bg-[#6D28D9] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] lg:self-auto"
+                        >
+                          <span>＋ Crear Evento</span>
+                        </button>
+                      </div>
 
-                              <div>
-                                {/* Subtítulo superior + punto verde de estado */}
-                                <div className="flex items-center gap-1 pr-9 sm:gap-1.5 sm:pr-14">
-                                  <span className="truncate text-[9px] font-medium text-[#7B819A] sm:text-xs">
-                                    {ev.tipo_evento || "Evento"}
-                                  </span>
-                                  <span
-                                    className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2 ${
-                                      rsvpActive
-                                        ? "bg-[#4ADE80]"
-                                        : "bg-[#F87171]"
-                                    }`}
-                                    title={
-                                      rsvpActive
-                                        ? "Evento Activo"
-                                        : "Evento Pausado"
-                                    }
+                      {/* Cuadrícula de Tarjetas de Eventos en Acrílico */}
+                      {loadingEventos ? (
+                        <div className="rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 py-12 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] backdrop-blur-2xl backdrop-saturate-[1.85]">
+                          <p className="text-sm font-bold text-[#1B254B]">
+                            Cargando tus eventos...
+                          </p>
+                        </div>
+                      ) : filteredEventos.length === 0 ? (
+                        <div className="rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 p-10 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_16px_38px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85]">
+                          <h3 className="text-lg font-extrabold text-[#1B254B]">
+                            No se encontraron eventos en esta vista
+                          </h3>
+                          <p className="mt-1 text-xs font-medium text-[#4E5A78]">
+                            Crea un nuevo evento con el Wizard paso a paso o
+                            cambia los filtros de búsqueda.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setWizardInitialDate("");
+                              setActiveSection("wizard");
+                              navigate("/home?section=crear");
+                            }}
+                            className="mt-5 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-6 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
+                          >
+                            ＋ Iniciar Wizard de Creación
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+                          {filteredEventos.map((ev) => {
+                            const fechaStr = String(
+                              ev.fecha_evento || ""
+                            ).slice(0, 10);
+                            const coverThumb =
+                              String(ev.imagen_portada || "").trim() ||
+                              DEFAULT_INVITACION_THUMB;
+                            const rsvpActive = ev.rsvp_habilitado !== false;
+
+                            return (
+                              <div
+                                key={ev.idevento}
+                                onClick={() =>
+                                  openEventManager(ev.idevento, "invitation")
+                                }
+                                className="group relative flex w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[18px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] transition duration-300 hover:-translate-y-1 hover:from-white/75 hover:via-white/60 hover:to-white/48 hover:shadow-[0_20px_42px_rgba(67,56,202,0.18)] sm:rounded-[22px]"
+                              >
+                                {/* Imagen superior del evento */}
+                                <div className="relative h-28 w-full overflow-hidden bg-[#1B254B] sm:h-48 xl:h-52">
+                                  <img
+                                    src={coverThumb}
+                                    alt={`Invitación de ${ev.nombre}`}
+                                    loading="lazy"
+                                    onError={(e) => {
+                                      e.currentTarget.onerror = null;
+                                      e.currentTarget.src =
+                                        DEFAULT_INVITACION_THUMB;
+                                    }}
+                                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                   />
                                 </div>
 
-                                {/* Título principal en negro/carbón oscuro */}
-                                <h3 className="mt-1 truncate pr-1 text-[12px] font-extrabold tracking-tight text-[#1E2029] sm:mt-1.5 sm:pr-2 sm:text-[17px]">
-                                  {ev.nombre}
-                                </h3>
-                              </div>
+                                {/* Cuerpo inferior con transparencia acrílica */}
+                                <div className="relative -mt-3.5 flex flex-1 flex-col justify-between rounded-t-[14px] border-t border-white/75 bg-white/58 px-2.5 pt-2.5 pb-3 text-left backdrop-blur-xl sm:-mt-4 sm:rounded-t-[18px] sm:px-5 sm:pt-4 sm:pb-5">
+                                  {/* Avatar circular superpuesto en el borde derecho */}
+                                  <div className="absolute -top-4 right-2.5 h-8 w-8 overflow-hidden rounded-full border-2 border-white bg-[#1B254B] shadow-md sm:-top-6 sm:right-5 sm:h-12 sm:w-12 sm:border-[3px]">
+                                    <img
+                                      src={coverThumb}
+                                      alt={ev.nombre}
+                                      onError={(e) => {
+                                        e.currentTarget.onerror = null;
+                                        e.currentTarget.src =
+                                          DEFAULT_INVITACION_THUMB;
+                                      }}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  </div>
 
-                              {/* Fila inferior responsiva: Fecha, Hora/Lugar e icono de eliminar en esquina inferior derecha */}
-                              <div className="mt-2 flex items-end justify-between gap-1.5 pt-0.5 sm:mt-4 sm:gap-3 sm:pt-1">
-                                <div className="min-w-0 flex-1">
-                                  <span className="block truncate text-[8px] font-medium text-[#8C92A8] sm:text-[11px]">
-                                    Fecha del Evento
-                                  </span>
-                                  <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1E2029] sm:text-[15px]">
-                                    {fechaStr || "Por definir"}
-                                  </span>
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <span className="block truncate text-[8px] font-medium text-[#8C92A8] sm:text-[11px]">
-                                    Hora / Lugar
-                                  </span>
-                                  <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1E2029] sm:text-[15px]">
-                                    {ev.hora_evento || "20:00"} hrs
-                                  </span>
-                                </div>
+                                  <div>
+                                    <div className="flex items-center gap-1 pr-9 sm:gap-1.5 sm:pr-14">
+                                      <span className="truncate text-[9px] font-semibold text-[#4E5A78] sm:text-xs">
+                                        {ev.tipo_evento || "Evento"}
+                                      </span>
+                                      <span
+                                        className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2 ${
+                                          rsvpActive
+                                            ? "bg-[#10B981]"
+                                            : "bg-[#EF4444]"
+                                        }`}
+                                        title={
+                                          rsvpActive
+                                            ? "Evento Activo"
+                                            : "Evento Pausado"
+                                        }
+                                      />
+                                    </div>
 
-                                {/* Icono pequeño de basura en la esquina inferior derecha para eliminar evento */}
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setDeleteError("");
-                                    setEventoToDelete(ev);
-                                  }}
-                                  title={`Eliminar evento "${ev.nombre}"`}
-                                  aria-label={`Eliminar evento ${ev.nombre}`}
-                                  className="-mr-0.5 -mb-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent text-[#8C92A8] transition duration-200 hover:border-[#F98880]/40 hover:bg-[#FFF2F1] hover:text-[#E05349] active:scale-95 sm:-mr-1 sm:-mb-1 sm:h-7 sm:w-7 md:h-8 md:w-8"
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    className="h-3.5 w-3.5 sm:h-4 sm:w-4"
-                                  >
-                                    <path d="M3 6h18" />
-                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                                    <line x1="10" x2="10" y1="11" y2="17" />
-                                    <line x1="14" x2="14" y1="11" y2="17" />
-                                  </svg>
-                                </button>
+                                    <h3 className="mt-1 truncate pr-1 text-[12px] font-extrabold tracking-tight text-[#1B254B] sm:mt-1.5 sm:pr-2 sm:text-[17px]">
+                                      {ev.nombre}
+                                    </h3>
+                                  </div>
+
+                                  <div className="mt-2 flex items-end justify-between gap-1.5 pt-0.5 sm:mt-4 sm:gap-3 sm:pt-1">
+                                    <div className="min-w-0 flex-1">
+                                      <span className="block truncate text-[8px] font-semibold text-[#5E6B8A] sm:text-[11px]">
+                                        Fecha del Evento
+                                      </span>
+                                      <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1B254B] sm:text-[15px]">
+                                        {fechaStr || "Por definir"}
+                                      </span>
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                      <span className="block truncate text-[8px] font-semibold text-[#5E6B8A] sm:text-[11px]">
+                                        Hora / Lugar
+                                      </span>
+                                      <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#1B254B] sm:text-[15px]">
+                                        {ev.hora_evento || "20:00"} hrs
+                                      </span>
+                                    </div>
+
+                                    {/* Botón eliminar evento homologado */}
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setDeleteError("");
+                                        setEventoToDelete(ev);
+                                      }}
+                                      title={`Eliminar evento "${ev.nombre}"`}
+                                      aria-label={`Eliminar evento ${ev.nombre}`}
+                                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-none bg-[#6D28D9] text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:scale-95 sm:h-8 sm:w-8"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                    </button>
+                                  </div>
+                                </div>
                               </div>
-                            </div>
-                          </div>
-                        );
-                      })}
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
-                    </>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1279,7 +1341,7 @@ function HomePage() {
               onCancel={() => {
                 setWizardInitialDate("");
                 setActiveSection("inicio");
-                navigate("/home");
+                navigate("/home?section=eventos");
               }}
             />
           )}
@@ -1305,7 +1367,11 @@ function HomePage() {
                 setDeleteError("");
                 setEventoToDelete(ev);
               }}
-              onGoToWizard={() => setActiveSection("wizard")}
+              onGoToWizard={() => {
+                setWizardInitialDate("");
+                setActiveSection("wizard");
+                navigate("/home?section=crear");
+              }}
               mostrarAccesoPaquetes={catalogoSidebarInfo.mostrarEnMenu}
               onOpenCatalogoPaquetes={() => {
                 setCatalogoTabRequest("menu");
@@ -1403,30 +1469,27 @@ function HomePage() {
         </div>
       )}
 
-      {/* Formulario Flotante de Confirmación para Eliminar Evento */}
+      {/* Formulario Flotante de Confirmación para Eliminar Evento (Estilo Acrílico Unificado) */}
       {eventoToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D3047]/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-xs"
           onClick={() => !deletingEvento && setEventoToDelete(null)}
         >
           <form
             onSubmit={handleConfirmDeleteFromModal}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#DCE0F0] bg-white p-5 shadow-[0_24px_60px_rgba(45,48,71,0.32)] sm:p-7"
+            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-7"
           >
-            {/* Franja superior Coral-Salmón */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-[#FA938B] to-[#F77D75]" />
-
             <div className="text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF2F1] text-2xl text-[#E05349] shadow-xs">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-white/80 bg-[#FDE8E8] text-2xl text-[#D94343] shadow-2xs">
                 <Trash2 className="h-6 w-6 shrink-0" />
               </div>
-              <h3 className="mt-4 text-2xl font-extrabold text-[#2D3047]">
+              <h3 className="mt-4 text-xl font-extrabold text-[#1B254B] sm:text-2xl">
                 ¿Eliminar este evento?
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#6E748A] sm:text-sm">
+              <p className="mt-2 text-xs font-medium leading-relaxed text-[#4E5A78] sm:text-sm">
                 Estás a punto de eliminar permanentemente el evento{" "}
-                <strong className="text-[#2D3047]">
+                <strong className="text-[#1B254B]">
                   &ldquo;{eventoToDelete.nombre}&rdquo;
                 </strong>{" "}
                 y toda su lista de invitados
@@ -1435,22 +1498,22 @@ function HomePage() {
               </p>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-[#ECEFFA] bg-[#F7F8FC] p-3.5 text-xs text-[#6E748A] sm:mt-5 sm:p-4">
+            <div className="mt-4 rounded-2xl border border-white/80 bg-white/65 p-3.5 text-xs text-[#4E5A78] backdrop-blur-md sm:mt-5 sm:p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="shrink-0 font-bold text-[#2D3047]">Evento:</span>
-                <span className="truncate text-right font-semibold text-[#1E2235]">
+                <span className="shrink-0 font-bold text-[#1B254B]">Evento:</span>
+                <span className="truncate text-right font-semibold text-[#1B254B]">
                   {eventoToDelete.nombre}
                 </span>
               </div>
               <div className="mt-1.5 flex items-center justify-between gap-3">
-                <span className="shrink-0 font-bold text-[#2D3047]">Fecha:</span>
+                <span className="shrink-0 font-bold text-[#1B254B]">Fecha:</span>
                 <span className="truncate text-right">
                   {String(eventoToDelete.fecha_evento || "").slice(0, 10)} •{" "}
                   {eventoToDelete.hora_evento || "20:00"} hrs
                 </span>
               </div>
               <div className="mt-1.5 flex items-center justify-between gap-3">
-                <span className="shrink-0 font-bold text-[#2D3047]">Lugar:</span>
+                <span className="shrink-0 font-bold text-[#1B254B]">Lugar:</span>
                 <span className="truncate text-right">
                   {eventoToDelete.nombre_lugar || eventoToDelete.lugar || "Por definir"}
                 </span>
@@ -1458,7 +1521,7 @@ function HomePage() {
             </div>
 
             {deleteError && (
-              <p className="mt-4 rounded-xl border border-[#F98880]/40 bg-[#FFF2F1] px-3.5 py-2.5 text-xs font-semibold text-[#E05349]">
+              <p className="mt-4 rounded-xl bg-[#FDE8E8] px-3.5 py-2.5 text-xs font-bold text-[#D94343]">
                 {deleteError}
               </p>
             )}
@@ -1468,14 +1531,14 @@ function HomePage() {
                 type="button"
                 disabled={deletingEvento}
                 onClick={() => setEventoToDelete(null)}
-                className="w-full cursor-pointer rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-4 py-3 text-xs font-extrabold text-[#2D3047] transition hover:bg-[#ECEFFA] disabled:opacity-60 sm:flex-1"
+                className="w-full cursor-pointer rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] disabled:opacity-60 sm:flex-1"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={deletingEvento}
-                className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#FA938B] to-[#E05349] px-4 py-3 text-xs font-extrabold text-white shadow-[0_10px_24px_rgba(249,136,128,0.35)] transition hover:opacity-95 disabled:opacity-60 sm:flex-1"
+                className="w-full cursor-pointer rounded-none bg-[#D94343] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#B91C1C] hover:shadow-[0_10px_22px_rgba(217,67,67,0.38)] disabled:opacity-60 sm:flex-1"
               >
                 {deletingEvento ? "Eliminando..." : "Sí, Eliminar Evento"}
               </button>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -1492,14 +1493,14 @@ export default function CamaraAlbumEvento({
 
   if (!evento?.idevento) {
     return (
-      <div className="rounded-3xl border border-[#2A2C4A] bg-[#141526] p-6 text-center shadow-[0_24px_60px_rgba(10,8,28,0.65)] sm:p-10">
-        <span className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#8A4FFF]/20 text-[#B794FF] ring-1 ring-[#8A4FFF]/40">
+      <div className="rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-6 text-center text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_16px_40px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-10">
+        <span className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-white/85 bg-white/85 text-[#6D28D9] shadow-sm">
           <Camera className="h-8 w-8 shrink-0" />
         </span>
-        <h3 className="mt-3 text-lg font-extrabold text-[#F4F5FB]">
+        <h3 className="mt-3 text-lg font-extrabold text-[#1B254B]">
           Guarda primero tu evento para activar su Álbum de Fotografías HD
         </h3>
-        <p className="mx-auto mt-1 max-w-md text-xs text-[#8E92B2]">
+        <p className="mx-auto mt-1 max-w-md text-xs text-[#4E5A78]">
           Cada evento cuenta con su propio álbum de recuerdos independiente con
           toma de fotos ilimitada en Alta Definición.
         </p>
@@ -1511,7 +1512,7 @@ export default function CamaraAlbumEvento({
     QUALITY_PRESETS[photoQuality] || QUALITY_PRESETS.hd;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#2A2C4A] bg-[#141526] p-2.5 text-[#F4F5FB] shadow-[0_24px_65px_rgba(12,9,34,0.75)] sm:space-y-5 sm:rounded-3xl sm:p-5">
+    <div className="space-y-5 text-[#1B254B] sm:space-y-6">
       {/* Input oculto para subir una o múltiples fotos de galería */}
       <input
         ref={fileInputRef}
@@ -1534,7 +1535,7 @@ export default function CamaraAlbumEvento({
       {/* =====================================================================
           1. CABECERA DEL ÁLBUM DEL EVENTO + ACCIONES DE CÁMARA Y DESCARGA
          ===================================================================== */}
-      <div className="rounded-2xl border border-[#2F324D] bg-[#222437] p-3.5 shadow-[0_12px_30px_rgba(8,9,20,0.45)] sm:p-6">
+      <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
         <div className="flex flex-col gap-4">
           {/* Fila 1 y 2: Insignias superiores, Título y Descripción a ancho completo */}
           <div className="min-w-0 w-full">
@@ -1543,14 +1544,14 @@ export default function CamaraAlbumEvento({
                 <button
                   type="button"
                   onClick={onCloseModoInvitado}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#4BA6FF]/40 bg-[#4BA6FF]/15 px-3 py-1 text-[10px] font-extrabold text-[#7DD3FC] transition hover:bg-[#4BA6FF] hover:text-white sm:text-[11px]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] active:translate-y-0 active:scale-[0.98] sm:text-[11px]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                   <span>Volver a Mis Invitaciones</span>
                 </button>
               )}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3CE7B6]/20 to-[#2BC496]/20 px-2.5 py-1 text-[10px] font-extrabold text-[#3CE7B6] ring-1 ring-[#3CE7B6]/35 sm:px-3 sm:text-[11px]">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#3CE7B6]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-[#ECFDF5] px-2.5 py-1 text-[10px] font-extrabold text-[#059669] sm:px-3 sm:text-[11px]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
                 {modoInvitado ? (
                   <span className="inline-flex items-center gap-1">
                     <PartyPopper className="h-3.5 w-3.5 shrink-0" />
@@ -1563,17 +1564,17 @@ export default function CamaraAlbumEvento({
                   </span>
                 )}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8A4FFF]/20 to-[#6E38E0]/20 px-2.5 py-1 text-[10px] font-extrabold text-[#B794FF] ring-1 ring-[#8A4FFF]/40 sm:px-3 sm:text-[11px]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F3E8FF] px-2.5 py-1 text-[10px] font-extrabold text-[#6D28D9] sm:px-3 sm:text-[11px]">
                 <Sparkles className="h-3.5 w-3.5 shrink-0" />
                 <span>{activePreset.label.split("(")[0].trim()}</span>
               </span>
-              <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-[#262942] bg-[#141526] px-2.5 py-1 text-[10px] font-bold text-[#9CA0C3] sm:px-3 sm:text-[11px]">
-                <Camera className="h-3.5 w-3.5 shrink-0 text-[#4BA6FF]" />
+              <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-white/85 bg-white/80 px-2.5 py-1 text-[10px] font-bold text-[#4E5A78] sm:px-3 sm:text-[11px]">
+                <Camera className="h-3.5 w-3.5 shrink-0 text-[#1652F0]" />
                 <span>
                   {fotos.length} {fotos.length === 1 ? "foto" : "fotos"}
                 </span>
                 <span>·</span>
-                <Film className="h-3.5 w-3.5 shrink-0 text-[#E1306C]" />
+                <Film className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                 <span>
                   {reels.length} {reels.length === 1 ? "reel" : "reels"} ({totalMb}{" "}
                   MB)
@@ -1581,8 +1582,10 @@ export default function CamaraAlbumEvento({
               </span>
             </div>
 
-            <h2 className="mt-2.5 flex items-center gap-2 break-words font-display text-lg font-extrabold uppercase tracking-wide text-white sm:text-xl lg:text-2xl">
-              <Camera className="h-5 w-5 shrink-0 text-[#4BA6FF] sm:h-6 sm:w-6" />
+            <h2 className="mt-2.5 flex items-center gap-2 break-words text-lg font-extrabold tracking-tight text-[#1B254B] sm:text-xl lg:text-2xl">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-[#6D28D9] shadow-2xs">
+                <Camera className="h-5 w-5 shrink-0" />
+              </span>
               <span className="min-w-0 break-words">
                 {modoInvitado
                   ? `Fotos y Reels del Evento — ${evento.nombre}`
@@ -1590,21 +1593,21 @@ export default function CamaraAlbumEvento({
               </span>
             </h2>
             {modoInvitado && (
-              <p className="mt-1 text-xs leading-relaxed text-[#8E92B2]">
+              <p className="mt-1 text-xs leading-relaxed text-[#4E5A78]">
                 El anfitrión de este evento te otorgó permiso para ver y descargar en Alta Definición las fotografías y reels oficiales por haber confirmado tu invitación.
               </p>
             )}
           </div>
 
-          {/* Fila Inferior: Botones de Acción organizados en una sola fila (row) debajo de los textos */}
-          <div className="grid grid-cols-1 gap-2.5 border-t border-[#2E314B] pt-3.5 min-[420px]:grid-cols-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center">
+          {/* Fila Inferior: Botones de Acción Rectangulares con Hover (#6D28D9 -> #4338CA) */}
+          <div className="grid grid-cols-1 gap-2.5 border-t border-white/75 pt-3.5 min-[420px]:grid-cols-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center">
             {!modoInvitado && (
               <>
                 <label
-                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 py-2.5 text-xs font-extrabold transition select-none min-[420px]:col-span-2 sm:col-span-1 sm:w-auto ${
+                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-none border px-4 py-2.5 text-xs font-semibold transition-all duration-200 select-none min-[420px]:col-span-2 sm:col-span-1 sm:w-auto ${
                     compartirConInvitados
-                      ? "border-[#38CB89]/55 bg-[#38CB89]/15 text-[#3CE7B6] shadow-[0_6px_20px_rgba(46,212,122,0.18)] hover:bg-[#38CB89]/25"
-                      : "border-[#323552] bg-[#141526] text-[#D5D8F0] hover:border-[#4BA6FF]/60 hover:bg-[#1B1D33] hover:text-white"
+                      ? "border-[#6D28D9] bg-[#F5F3FF]/90 text-[#6D28D9] shadow-2xs hover:bg-white"
+                      : "border-white/85 bg-white/80 text-[#1B254B] hover:-translate-y-0.5 hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                   } ${togglingCompartir ? "cursor-wait opacity-70" : ""}`}
                   title="Otorga o revoca el permiso para que los invitados con asistencia confirmada vean las fotos y reels en su sección Mis Invitaciones"
                 >
@@ -1613,7 +1616,7 @@ export default function CamaraAlbumEvento({
                     checked={Boolean(compartirConInvitados)}
                     disabled={togglingCompartir}
                     onChange={handleToggleCompartirConInvitados}
-                    className="h-4 w-4 shrink-0 cursor-pointer rounded border-[#475569] bg-[#0D0E1B] accent-[#2ED47A] focus:ring-2 focus:ring-[#2ED47A]/40 disabled:cursor-wait"
+                    className="h-4 w-4 shrink-0 cursor-pointer rounded border-white/80 accent-[#6D28D9] disabled:cursor-wait"
                   />
                   <span>Compartir Fotos y Reels a invitados</span>
                 </label>
@@ -1621,10 +1624,10 @@ export default function CamaraAlbumEvento({
                 <button
                   type="button"
                   onClick={handleToggleCameraOpen}
-                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold text-white transition sm:w-auto ${
+                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] sm:w-auto ${
                     cameraOpen
-                      ? "bg-gradient-to-r from-[#F25767] to-[#E03E52] shadow-[0_6px_18px_rgba(242,87,103,0.38)] hover:brightness-110"
-                      : "bg-gradient-to-r from-[#2ED47A] to-[#38CB89] shadow-[0_6px_18px_rgba(56,203,137,0.35)] hover:brightness-110"
+                      ? "bg-rose-600 hover:bg-rose-700 hover:shadow-[0_10px_22px_rgba(225,29,72,0.35)]"
+                      : "bg-[#6D28D9] hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)]"
                   }`}
                 >
                   {cameraOpen ? (
@@ -1644,7 +1647,7 @@ export default function CamaraAlbumEvento({
                   type="button"
                   onClick={() => nativeCameraInputRef.current?.click()}
                   disabled={uploadingFiles}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#3CE7B6]/40 bg-[#3CE7B6]/15 px-4 py-2.5 text-xs font-extrabold text-[#3CE7B6] transition hover:bg-[#3CE7B6]/25 disabled:opacity-50 sm:hidden"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:hidden"
                 >
                   <Smartphone className="h-4 w-4 shrink-0" />
                   <span>Cámara del Celular</span>
@@ -1654,7 +1657,7 @@ export default function CamaraAlbumEvento({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingFiles}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#8A4FFF] to-[#6E38E0] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(138,79,255,0.38)] transition hover:brightness-110 disabled:opacity-50 sm:w-auto"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
                 >
                   {uploadingFiles ? (
                     <>
@@ -1675,7 +1678,7 @@ export default function CamaraAlbumEvento({
               type="button"
               onClick={handleDownloadZip}
               disabled={downloadingZip || fotos.length === 0}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#323552] bg-[#141526] px-4 py-2.5 text-xs font-extrabold text-[#D5D8F0] shadow-xs transition hover:border-[#4BA6FF]/60 hover:bg-[#1B1D33] hover:text-white disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 sm:w-auto"
             >
               {downloadingZip ? (
                 <>
@@ -1694,15 +1697,15 @@ export default function CamaraAlbumEvento({
 
         {/* Mensaje de error de cámara si el navegador bloqueó el permiso */}
         {cameraError && (
-          <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-[#F25767]/40 bg-[#F25767]/15 p-3.5 text-xs text-[#FFB3BC] sm:flex-row sm:items-center sm:justify-between">
-            <span className="flex items-start gap-2">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F25767]" />
+          <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-rose-200 bg-rose-50/90 p-3.5 text-xs text-rose-700 sm:flex-row sm:items-center sm:justify-between">
+            <span className="flex items-start gap-2 font-medium">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
               <span>{cameraError}</span>
             </span>
             <button
               type="button"
               onClick={() => nativeCameraInputRef.current?.click()}
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#F25767] px-3.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#E03E52]"
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA]"
             >
               <Smartphone className="h-3.5 w-3.5 shrink-0" />
               <span>Abrir Cámara Nativa / Elegir Foto</span>
@@ -1714,7 +1717,8 @@ export default function CamaraAlbumEvento({
             3. CÁMARA EN VIVO EN PANTALLA COMPLETA (TOMA LIMPIA EN HD CON TOMAR FOTO, IR A GALERÍA Y CERRAR)
            ===================================================================== */}
         {cameraOpen && (
-          <div
+          createPortal(
+<div
             ref={cameraSectionRef}
             className="fixed inset-0 z-[70] flex h-[100dvh] w-screen flex-col justify-between overflow-hidden bg-black text-white overscroll-none select-none"
           >
@@ -1841,24 +1845,25 @@ export default function CamaraAlbumEvento({
                 </button>
               </div>
             </div>
-          </div>
+          </div>,
+ document.body)
         )}
       </div>
 
       {/* =====================================================================
-          5. CUADRÍCULA DE GALERÍA DEL EVENTO (MINIATURAS LIGERAS + ACCIONES HD)
+          5. CUADRÍCULA DE GALERÍA DEL EVENTO (ACRÍLICO CLARO + BOTONES RECTOS CON HOVER)
          ===================================================================== */}
       <div
         ref={gallerySectionRef}
-        className="rounded-2xl border border-[#2F324D] bg-[#222437] p-3.5 shadow-[0_12px_30px_rgba(8,9,20,0.45)] sm:p-6"
+        className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6"
       >
-        <div className="mb-4 flex flex-col gap-3 border-b border-[#2E314B] pb-4">
+        <div className="mb-4 flex flex-col gap-3 border-b border-white/75 pb-4">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4BA6FF] to-[#2B82EB] text-xs text-white shadow-[0_4px_12px_rgba(75,166,255,0.35)]">
-                <ImageIcon className="h-3.5 w-3.5 shrink-0" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-xs text-[#6D28D9] shadow-2xs">
+                <ImageIcon className="h-4 w-4 shrink-0" />
               </span>
-              <h3 className="text-sm font-extrabold uppercase tracking-wider text-white">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#1B254B]">
                 Galería Fotográfica del Evento ({fotos.length})
               </h3>
             </div>
@@ -1867,10 +1872,10 @@ export default function CamaraAlbumEvento({
                 <button
                   type="button"
                   onClick={handleOpenReelCreator}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-black px-4 py-2 text-center text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition hover:border-white/30 hover:bg-[#141414] sm:w-auto"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                   title="Abrir el creador flotante de Reels 9:16 para Instagram"
                 >
-                  <Film className="h-4 w-4 shrink-0 text-[#E1306C]" />
+                  <Film className="h-4 w-4 shrink-0" />
                   <span>
                     Crear Reel para Instagram
                     {reels.length > 0 ? ` (${reels.length})` : ""}
@@ -1882,7 +1887,7 @@ export default function CamaraAlbumEvento({
                   type="button"
                   onClick={handleDownloadZip}
                   disabled={downloadingZip}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#343857] bg-[#141526] px-4 py-2 text-center text-xs font-extrabold text-[#D5D8F0] transition hover:border-[#8A4FFF] hover:bg-[#1B1D34] hover:text-white sm:w-auto"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
                 >
                   {downloadingZip ? (
                     <>
@@ -1900,33 +1905,33 @@ export default function CamaraAlbumEvento({
             </div>
           </div>
 
-          {/* Tarjeta de aviso de vigencia de 30 días reemplazando el texto descriptivo anterior */}
-          <div className="rounded-2xl border border-[#FFAE73]/30 bg-gradient-to-r from-[#2B2239] via-[#26233A] to-[#2B2438] p-3 sm:p-4">
+          {/* Tarjeta de aviso de vigencia de 30 días con transparencia acrílica */}
+          <div className="rounded-2xl border border-amber-200/85 bg-gradient-to-r from-amber-50/85 via-white/75 to-[#F3E8FF]/75 p-3.5 backdrop-blur-md sm:p-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="flex items-start gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFB836]/20 text-base leading-none text-[#FFB836] ring-1 ring-[#FFB836]/35">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-200/80 bg-amber-100/85 text-base leading-none text-amber-700">
                   <Hourglass className="h-4 w-4 shrink-0" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold text-[#FFE2B8]">
+                  <p className="text-xs font-extrabold text-[#1B254B]">
                     Importante: Tienes un periodo de {retention.retentionDays} días para descargar tus fotografías a tu dispositivo
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#B8B5D1]">
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#4E5A78]">
                     Puedes tomar y subir fotografías{" "}
-                    <strong className="text-white">de forma ilimitada</strong> en este evento. Pasando los{" "}
-                    <strong className="text-[#FFB836]">{retention.retentionDays} días</strong> (fecha programada
+                    <strong className="text-[#1B254B]">de forma ilimitada</strong> en este evento. Pasando los{" "}
+                    <strong className="text-[#6D28D9]">{retention.retentionDays} días</strong> (fecha programada
                     de autolimpieza:{" "}
-                    <strong className="text-white">{formatShortDate(retention.expiresAt)}</strong>), el álbum
+                    <strong className="text-[#1B254B]">{formatShortDate(retention.expiresAt)}</strong>), el álbum
                     de este evento se eliminará automáticamente del servidor para
                     liberar espacio.
                   </p>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#FFAE73]/40 bg-[#141526] px-3.5 py-1.5 text-xs font-extrabold text-[#FFE2B8] shadow-2xs md:self-center">
-                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#FFB836]" />
+              <div className="flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-white/85 bg-white/85 px-3.5 py-1.5 text-xs font-extrabold text-[#1B254B] shadow-2xs md:self-center">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                 <span>Restan:</span>
-                <span className="text-sm text-[#FFB836]">
+                <span className="text-sm text-[#6D28D9]">
                   {retention.daysRemaining} días
                 </span>
               </div>
@@ -1935,29 +1940,29 @@ export default function CamaraAlbumEvento({
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-center text-xs font-semibold text-[#8E92B2]">
-            <Hourglass className="h-4 w-4 shrink-0 text-[#4BA6FF]" />
+          <div className="flex items-center justify-center gap-2 py-12 text-center text-xs font-semibold text-[#4E5A78]">
+            <Hourglass className="h-4 w-4 shrink-0 text-[#6D28D9]" />
             <span>Cargando álbum fotográfico del evento...</span>
           </div>
         ) : fotos.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#343857] bg-[#181A2C] px-4 py-10 text-center sm:py-12">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8A4FFF]/25 to-[#6E38E0]/25 text-2xl text-[#B794FF] ring-1 ring-[#8A4FFF]/40">
+          <div className="rounded-2xl border border-dashed border-white/85 bg-white/55 px-4 py-10 text-center backdrop-blur-md sm:py-12">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/90 bg-white/85 text-2xl text-[#6D28D9] shadow-2xs">
               <Camera className="h-7 w-7 shrink-0" />
             </div>
-            <h4 className="mt-3 text-sm font-extrabold text-white">
+            <h4 className="mt-3 text-sm font-extrabold text-[#1B254B]">
               Aún no hay fotografías en el álbum de "{evento.nombre}"
             </h4>
-            <p className="mx-auto mt-1 max-w-md text-xs text-[#8E92B2]">
+            <p className="mx-auto mt-1 max-w-md text-xs text-[#4E5A78]">
               {modoInvitado ? (
                 "El anfitrión aún no ha subido fotografías a este evento."
               ) : (
                 <>
                   Presiona{" "}
-                  <strong className="text-[#3CE7B6]">
+                  <strong className="text-[#6D28D9]">
                     "Abrir Cámara en Vivo"
                   </strong>{" "}
                   o{" "}
-                  <strong className="text-[#B794FF]">"Subir Foto(s)"</strong>{" "}
+                  <strong className="text-[#1652F0]">"Subir Foto(s)"</strong>{" "}
                   para capturar tus primeros recuerdos en Alta Definición y
                   personalízalos con los overlays al abrir cada foto.
                 </>
@@ -1969,11 +1974,11 @@ export default function CamaraAlbumEvento({
             {fotos.map((foto, idx) => (
               <div
                 key={foto.idFoto}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[#2E314B] bg-[#181A2C] shadow-[0_8px_20px_rgba(7,8,19,0.4)] transition hover:border-[#8A4FFF]/60 hover:shadow-[0_12px_28px_rgba(138,79,255,0.2)]"
+                className="group flex flex-col overflow-hidden rounded-[20px] border-[7px] border-transparent bg-white/65 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_10px_26px_rgba(98,118,182,0.14)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-[0_14px_32px_rgba(98,118,182,0.20)]"
               >
                 <div
                   onClick={() => setLightboxIndex(idx)}
-                  className="relative aspect-4/3 w-full cursor-pointer overflow-hidden bg-[#0D0E1B]"
+                  className="relative aspect-4/3 w-full cursor-pointer overflow-hidden bg-[#1B254B]/10"
                 >
                   <img
                     src={getAlbumPhotoUrl(foto.thumbUrl)}
@@ -1981,39 +1986,39 @@ export default function CamaraAlbumEvento({
                     loading="lazy"
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
-                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#0D0E1B]/90 via-[#0D0E1B]/45 to-transparent px-3 py-2 text-[10px] font-bold text-[#F4F5FB]">
-                    <span className="rounded-full bg-[#141526]/80 px-2 py-0.5 text-[9px] text-[#3CE7B6] ring-1 ring-[#3CE7B6]/30">
+                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#1B254B]/85 via-[#1B254B]/40 to-transparent px-3 py-2 text-[10px] font-bold text-white">
+                    <span className="rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-extrabold text-[#6D28D9]">
                       {foto.width && foto.height
                         ? `${foto.width}×${foto.height}px`
                         : "HD"}
                     </span>
-                    <span className="text-[#C5C8E6]">{foto.sizeKb ? `${foto.sizeKb} KB` : ""}</span>
+                    <span className="text-white/95">{foto.sizeKb ? `${foto.sizeKb} KB` : ""}</span>
                   </div>
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between p-3">
                   <div>
                     <p
-                      className="truncate text-xs font-extrabold text-[#F4F5FB]"
+                      className="truncate text-xs font-extrabold text-[#1B254B]"
                       title={foto.titulo}
                     >
                       {foto.titulo}
                     </p>
-                    <p className="mt-0.5 flex items-center gap-1 text-[10px] text-[#8E92B2]">
+                    <p className="mt-0.5 flex items-center gap-1 text-[10px] text-[#4E5A78]">
                       <Clock className="h-3 w-3 shrink-0" />
                       <span className="truncate">{formatDateTime(foto.capturadaEn)}</span>
                     </p>
                   </div>
 
                   <div
-                    className={`mt-3 grid gap-1.5 border-t border-[#262942] pt-2.5 ${
-                      modoInvitado ? "grid-cols-3" : "grid-cols-4"
+                    className={`mt-3 grid gap-1.5 border-t border-white/75 pt-2.5 ${
+                      modoInvitado ? "grid-cols-3" : "grid-cols-2 2xl:grid-cols-4"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setLightboxIndex(idx)}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#4BA6FF]/15 px-1 py-1.5 text-[10px] font-extrabold text-[#5EB2FF] ring-1 ring-[#4BA6FF]/30 transition hover:bg-[#4BA6FF] hover:text-white"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-none bg-[#6D28D9] px-1 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA]"
                       title="Abrir en el Visor HD"
                     >
                       <Eye className="h-3 w-3 shrink-0" />
@@ -2022,7 +2027,7 @@ export default function CamaraAlbumEvento({
                     <button
                       type="button"
                       onClick={() => handleDownloadSinglePhoto(foto, idx)}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#38CB89]/15 px-1 py-1.5 text-[10px] font-extrabold text-[#3CE7B6] ring-1 ring-[#38CB89]/30 transition hover:bg-[#38CB89] hover:text-white"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-none bg-[#6D28D9] px-1 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA]"
                       title="Descargar en resolución guardada (HD)"
                     >
                       <Download className="h-3 w-3 shrink-0" />
@@ -2032,7 +2037,7 @@ export default function CamaraAlbumEvento({
                       type="button"
                       onClick={() => handleDownloadPhoto2K(foto, idx)}
                       disabled={downloading2KId === foto.idFoto}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#FFB836]/15 px-1 py-1.5 text-[10px] font-extrabold text-[#FFB836] ring-1 ring-[#FFB836]/35 transition hover:bg-[#FFB836] hover:text-[#141526] disabled:opacity-45"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-none bg-[#6D28D9] px-1 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] disabled:opacity-45"
                       title="Convertir al momento a 2K (2560px) en memoria y descargar sin guardar en servidor"
                     >
                       {downloading2KId === foto.idFoto ? (
@@ -2049,7 +2054,7 @@ export default function CamaraAlbumEvento({
                         type="button"
                         onClick={() => handleDeletePhoto(foto)}
                         disabled={deletingPhotoId === foto.idFoto}
-                        className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-[#F25767]/15 px-1 py-1.5 text-[10px] font-extrabold text-[#FF7A88] ring-1 ring-[#F25767]/30 transition hover:bg-[#F25767] hover:text-white disabled:opacity-45"
+                        className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-none border border-rose-200 bg-white/85 px-1 py-1.5 text-[10px] font-semibold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-500 hover:bg-rose-600 hover:text-white disabled:opacity-45"
                         title="Eliminar fotografía"
                       >
                         {deletingPhotoId === foto.idFoto ? (
@@ -2071,17 +2076,17 @@ export default function CamaraAlbumEvento({
           5.B SECCIÓN DE REELS DEL EVENTO (VISIBLE PARA INVITADOS CONFIRMADOS Y ANFITRIÓN)
          ===================================================================== */}
       {(modoInvitado || reels.length > 0) && (
-        <div className="rounded-2xl border border-[#2F324D] bg-[#222437] p-3.5 shadow-[0_12px_30px_rgba(8,9,20,0.45)] sm:p-6">
-          <div className="mb-4 flex flex-col gap-2.5 border-b border-[#2E314B] pb-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6">
+          <div className="mb-4 flex flex-col gap-2.5 border-b border-white/75 pb-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8A4FFF] via-[#E1306C] to-[#FF8E53] text-xs text-white shadow-[0_4px_12px_rgba(225,48,108,0.35)]">
-                <Film className="h-3.5 w-3.5 shrink-0" />
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-xs text-[#6D28D9] shadow-2xs">
+                <Film className="h-4 w-4 shrink-0" />
               </span>
               <div className="min-w-0">
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-white">
+                <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#1B254B]">
                   Reels del Evento ({reels.length})
                 </h3>
-                <p className="text-[11px] text-[#8E92B2]">
+                <p className="text-[11px] text-[#4E5A78]">
                   Reels verticales (9:16) creados con los mejores momentos y música del evento. Toca cualquier Reel para reproducirlo o descargarlo.
                 </p>
               </div>
@@ -2089,11 +2094,11 @@ export default function CamaraAlbumEvento({
           </div>
 
           {reels.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#343857] bg-[#181A2C] px-4 py-8 text-center">
-              <p className="text-xs font-extrabold text-white">
+            <div className="rounded-2xl border border-dashed border-white/85 bg-white/55 px-4 py-8 text-center backdrop-blur-md">
+              <p className="text-xs font-extrabold text-[#1B254B]">
                 Aún no hay Reels publicados en este evento
               </p>
-              <p className="mt-1 text-[11px] text-[#8E92B2]">
+              <p className="mt-1 text-[11px] text-[#4E5A78]">
                 Cuando el anfitrión genere Reels del evento aparecerán aquí para que puedas reproducirlos y descargarlos.
               </p>
             </div>
@@ -2111,9 +2116,9 @@ export default function CamaraAlbumEvento({
                 return (
                   <div
                     key={reel.idReel}
-                    className="flex flex-col overflow-hidden rounded-2xl border border-[#2E314B] bg-[#181A2C] shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition hover:border-[#E1306C]/60"
+                    className="flex flex-col overflow-hidden rounded-[20px] border-[7px] border-transparent bg-white/65 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_10px_26px_rgba(98,118,182,0.14)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80"
                   >
-                    <div className="relative aspect-9/16 w-full overflow-hidden bg-[#0B0C17]">
+                    <div className="relative aspect-9/16 w-full overflow-hidden bg-[#1B254B]/90">
                       {isPlayingInline && videoSrc ? (
                         <video
                           src={videoSrc}
@@ -2136,16 +2141,16 @@ export default function CamaraAlbumEvento({
                               className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-3xl text-[#8E92B2]">
+                            <div className="flex h-full w-full items-center justify-center text-3xl text-white/75">
                               <Film className="h-8 w-8 shrink-0" />
                             </div>
                           )}
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/35 transition group-hover:bg-black/20">
-                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-base text-[#0F141D] shadow-lg transition group-hover:scale-110">
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/30 transition group-hover:bg-black/15">
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-base text-[#6D28D9] shadow-lg transition group-hover:scale-110">
                               <Play className="h-5 w-5 shrink-0 fill-current" />
                             </span>
                           </div>
-                          <span className="absolute right-2.5 top-2.5 rounded-full bg-[#141526]/85 px-2.5 py-0.5 text-[10px] font-extrabold text-[#7DD3FC] ring-1 ring-white/15">
+                          <span className="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-extrabold text-[#6D28D9] shadow-xs">
                             {reel.durationSec || 15}s
                           </span>
                         </div>
@@ -2155,12 +2160,12 @@ export default function CamaraAlbumEvento({
                     <div className="flex flex-1 flex-col justify-between p-3">
                       <div>
                         <p
-                          className="truncate text-xs font-extrabold text-[#F4F5FB]"
+                          className="truncate text-xs font-extrabold text-[#1B254B]"
                           title={reel.titulo}
                         >
                           {reel.titulo}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1 text-[10px] text-[#8E92B2]">
+                        <p className="mt-0.5 flex items-center gap-1 text-[10px] text-[#4E5A78]">
                           <Film className="h-3 w-3 shrink-0" />
                           <span>
                             {reel.photosCount || 1} fotos ·{" "}
@@ -2169,13 +2174,13 @@ export default function CamaraAlbumEvento({
                         </p>
                       </div>
 
-                      <div className="mt-3 flex items-center gap-1.5 border-t border-[#262942] pt-2.5">
+                      <div className="mt-3 flex items-center gap-1.5 border-t border-white/75 pt-2.5">
                         <button
                           type="button"
                           onClick={() =>
                             setGuestActiveReel(isPlayingInline ? null : reel)
                           }
-                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#4BA6FF]/15 px-2 py-1.5 text-center text-[10px] font-extrabold text-[#5EB2FF] ring-1 ring-[#4BA6FF]/30 transition hover:bg-[#4BA6FF] hover:text-white"
+                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-none bg-[#6D28D9] px-2 py-1.5 text-center text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA]"
                         >
                           {isPlayingInline ? (
                             <>
@@ -2192,7 +2197,7 @@ export default function CamaraAlbumEvento({
                         <button
                           type="button"
                           onClick={() => handleDownloadSavedReel(reel, idx)}
-                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#38CB89]/15 px-2 py-1.5 text-center text-[10px] font-extrabold text-[#3CE7B6] ring-1 ring-[#38CB89]/30 transition hover:bg-[#38CB89] hover:text-white"
+                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-none bg-[#6D28D9] px-2 py-1.5 text-center text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA]"
                         >
                           <Download className="h-3 w-3 shrink-0" />
                           <span>Descargar</span>
@@ -2211,45 +2216,47 @@ export default function CamaraAlbumEvento({
           6. MODAL VISOR EN PANTALLA COMPLETA (LIGHTBOX ALTA DEFINICIÓN + SELECTOR DE OVERLAY EN VIVO)
          ===================================================================== */}
       {activeLightboxPhoto && (
-        <div
+        createPortal(
+<div
           className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain p-1.5 backdrop-blur-xl sm:p-4 lg:p-6"
           style={{
             background:
-              "radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.16) 0%, rgba(129, 140, 248, 0.12) 42%, rgba(9, 12, 18, 0.94) 100%)",
+              "radial-gradient(circle at 18% 22%, rgba(96, 165, 250, 0.38) 0%, rgba(168, 85, 247, 0.30) 45%, rgba(27, 37, 75, 0.62) 100%)",
           }}
           onClick={() => setLightboxIndex(null)}
         >
+          {/* Panel principal del visor con Efecto de transparencia acrílica clara */}
           <div
-            className="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[22px] border border-white/[0.10] bg-gradient-to-br from-[#191E29]/95 via-[#141821]/98 to-[#1A1726]/95 text-[#F1F5F9] shadow-[0_32px_90px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] sm:max-h-[95vh] sm:rounded-[30px]"
+            className="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_32px_80px_rgba(27,37,75,0.38)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:max-h-[95vh] sm:rounded-[30px]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Luz ambiental decorativa superior izquierda e inferior derecha tipo Smart Home Glass */}
-            <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-[#38BDF8]/10 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-[#EC4899]/10 blur-3xl" />
+            {/* Esferas ambientales azul/lavanda que se reflejan en la transparencia acrílica */}
+            <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-[#60A5FA]/30 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-[#A855F7]/26 blur-3xl" />
 
             {/* Barra superior del visor (Compacta y responsiva en móvil, tablet y desktop) */}
-            <div className="relative z-10 shrink-0 flex flex-col gap-2.5 border-b border-white/[0.07] bg-[#161B24]/85 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative z-10 shrink-0 flex flex-col gap-2.5 border-b border-white/70 bg-white/45 px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-3.5 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#56B4FC]/35 bg-[#56B4FC]/15 text-xs text-[#7DD3FC] shadow-[0_0_14px_rgba(56,189,248,0.2)] sm:h-7 sm:w-7">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-xs text-[#6D28D9] shadow-2xs sm:h-7 sm:w-7">
                     <Camera className="h-3.5 w-3.5 shrink-0" />
                   </span>
-                  <h3 className="max-w-[180px] truncate text-xs font-semibold tracking-tight text-white/95 min-[400px]:max-w-[240px] sm:max-w-md sm:text-lg">
+                  <h3 className="max-w-[180px] truncate text-xs font-extrabold tracking-tight text-[#1B254B] min-[400px]:max-w-[240px] sm:max-w-md sm:text-lg">
                     {activeLightboxPhoto.titulo}
                   </h3>
                   {applyingOverlayInVisor ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-2 py-0.5 text-[10px] font-medium text-[#7DD3FC] sm:px-2.5 sm:text-[11px]">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#DDD6FE] bg-[#F3E8FF] px-2 py-0.5 text-[10px] font-semibold text-[#6D28D9] sm:px-2.5 sm:text-[11px]">
                       <Hourglass className="h-3 w-3 shrink-0" />
                       <span>Aplicando overlay...</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.09] bg-[#232936]/90 px-2 py-0.5 text-[10px] font-medium text-[#CBD5E1] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:px-2.5 sm:text-[11px]">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399] shadow-[0_0_8px_#34D399]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/85 bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[#4E5A78] sm:px-2.5 sm:text-[11px]">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" />
                       <span>Overlay:</span>
-                      <strong className="inline-flex items-center gap-1 font-semibold text-white">
+                      <strong className="inline-flex items-center gap-1 font-extrabold text-[#1B254B]">
                         {visorOverlayId === "none" ? (
                           <>
-                            <Ban className="h-3 w-3 shrink-0 text-[#9AA4B8]" />
+                            <Ban className="h-3 w-3 shrink-0 text-[#5E6B8A]" />
                             <span>Sin Overlay</span>
                           </>
                         ) : (
@@ -2260,8 +2267,8 @@ export default function CamaraAlbumEvento({
                     </span>
                   )}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-[#8A94A6] sm:text-[11px]">
-                  <span className="text-[#38BDF8]">●</span>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-[#4E5A78] sm:text-[11px]">
+                  <span className="text-[#6D28D9]">●</span>
                   <span className="truncate">
                     Fotografía {lightboxIndex + 1} de {fotos.length} · HD (
                     {activeLightboxPhoto.width}×{activeLightboxPhoto.height}px ·{" "}
@@ -2277,7 +2284,7 @@ export default function CamaraAlbumEvento({
                   onClick={() =>
                     handleDownloadSinglePhoto(activeLightboxPhoto, lightboxIndex)
                   }
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#56B4FC]/45 bg-gradient-to-r from-[#2563EB] to-[#38BDF8] px-3 py-1.5 text-center text-[11px] font-semibold text-white shadow-[0_6px_18px_rgba(56,189,248,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] transition hover:brightness-110 sm:px-4 sm:text-xs"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-1.5 text-center text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] sm:px-4 sm:text-xs"
                 >
                   <Download className="h-3.5 w-3.5 shrink-0" />
                   <span>Descargar HD</span>
@@ -2292,7 +2299,7 @@ export default function CamaraAlbumEvento({
                       visorOverlayId
                     )
                   }
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/[0.12] bg-[#2B3344] px-3 py-1.5 text-center text-[11px] font-medium text-[#7DD3FC] shadow-[0_4px_12px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-[#353F54] hover:text-white disabled:opacity-50 sm:px-4 sm:text-xs"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-1.5 text-center text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] disabled:opacity-50 sm:px-4 sm:text-xs"
                   title="Convierte la imagen y el overlay activo a 2K (2560px) en memoria RAM y la descarga al instante sin guardarla en BD local"
                 >
                   {downloading2KId === activeLightboxPhoto.idFoto ? (
@@ -2311,7 +2318,7 @@ export default function CamaraAlbumEvento({
                   <button
                     type="button"
                     onClick={() => handleDeletePhoto(activeLightboxPhoto)}
-                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/[0.08] bg-[#222836] px-3 py-1.5 text-center text-[11px] font-medium text-[#FCA5A5] shadow-[0_4px_12px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-[#F87171]/40 hover:bg-[#35232B] hover:text-white sm:px-3.5 sm:text-xs"
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-rose-200 bg-white/85 px-3 py-1.5 text-center text-[11px] font-semibold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-600 hover:bg-rose-600 hover:text-white sm:px-3.5 sm:text-xs"
                   >
                     <Trash2 className="h-3.5 w-3.5 shrink-0" />
                     <span>Eliminar</span>
@@ -2320,7 +2327,7 @@ export default function CamaraAlbumEvento({
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(null)}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/[0.09] bg-[#232936]/90 px-3 py-1.5 text-center text-[11px] font-medium text-[#CBD5E1] shadow-[0_4px_12px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] transition hover:bg-[#2E3646] hover:text-white sm:px-4 sm:text-xs"
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-white/85 bg-white/80 px-3 py-1.5 text-center text-[11px] font-semibold text-[#4E5A78] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9] sm:px-4 sm:text-xs"
                 >
                   <X className="h-3.5 w-3.5 shrink-0" />
                   <span>Cerrar</span>
@@ -2334,11 +2341,11 @@ export default function CamaraAlbumEvento({
               className="smart-glass-scroll relative z-10 flex flex-1 flex-col overflow-y-auto overscroll-contain"
             >
               {/* Escenario central de la Imagen en Alta Definición (shrink-0 + aire superior e inferior garantizado) */}
-              <div className="relative flex shrink-0 items-center justify-center bg-[#0E121A]/90 px-3 py-5 shadow-inner sm:px-6 sm:py-6 lg:px-8 lg:py-7">
-                <div className="relative flex max-w-[calc(100%-4.5rem)] items-center justify-center rounded-[18px] bg-gradient-to-tr from-[#38BDF8]/30 via-[#818CF8]/25 to-[#F472B6]/30 p-[2px] shadow-[0_20px_55px_rgba(0,0,0,0.75)] sm:max-w-[calc(100%-6.5rem)] sm:rounded-[20px] lg:max-w-[calc(100%-7.5rem)]">
+              <div className="relative flex shrink-0 items-center justify-center bg-[#1B254B]/[0.06] px-3 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
+                <div className="relative flex max-w-[calc(100%-4.5rem)] items-center justify-center rounded-[18px] bg-gradient-to-tr from-[#60A5FA]/70 via-[#818CF8]/60 to-[#C084FC]/70 p-[3px] shadow-[0_20px_50px_rgba(27,37,75,0.30)] sm:max-w-[calc(100%-6.5rem)] sm:rounded-[20px] lg:max-w-[calc(100%-7.5rem)]">
                   <canvas
                     ref={lightboxCanvasRef}
-                    className={`max-h-[35dvh] w-auto max-w-full rounded-[16px] bg-[#0B0E14] object-contain sm:max-h-[38dvh] sm:rounded-[18px] lg:max-h-[40vh] ${
+                    className={`max-h-[35dvh] w-auto max-w-full rounded-[16px] bg-white/70 object-contain sm:max-h-[38dvh] sm:rounded-[18px] lg:max-h-[40vh] ${
                       visorLiveCanvasReady ? "block" : "hidden"
                     }`}
                   />
@@ -2346,7 +2353,7 @@ export default function CamaraAlbumEvento({
                     <img
                       src={getAlbumPhotoUrl(activeLightboxPhoto.hdUrl)}
                       alt={activeLightboxPhoto.titulo}
-                      className="block max-h-[35dvh] w-auto max-w-full rounded-[16px] bg-[#0B0E14] object-contain sm:max-h-[38dvh] sm:rounded-[18px] lg:max-h-[40vh]"
+                      className="block max-h-[35dvh] w-auto max-w-full rounded-[16px] bg-white/70 object-contain sm:max-h-[38dvh] sm:rounded-[18px] lg:max-h-[40vh]"
                     />
                   )}
                 </div>
@@ -2360,7 +2367,7 @@ export default function CamaraAlbumEvento({
                           (lightboxIndex - 1 + fotos.length) % fotos.length
                         )
                       }
-                      className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-[#242B38]/90 text-xs font-semibold text-[#E2E8F0] shadow-[0_6px_18px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md transition hover:border-[#56B4FC]/50 hover:bg-[#30394B] hover:text-white sm:left-4 sm:h-11 sm:w-11 sm:text-sm"
+                      className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/85 text-xs font-semibold text-[#6D28D9] shadow-[0_8px_20px_rgba(27,37,75,0.22)] backdrop-blur-md transition-all duration-200 hover:border-[#6D28D9] hover:bg-[#6D28D9] hover:text-white sm:left-4 sm:h-11 sm:w-11 sm:text-sm"
                       title="Fotografía anterior"
                     >
                       <ChevronLeft className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
@@ -2370,7 +2377,7 @@ export default function CamaraAlbumEvento({
                       onClick={() =>
                         setLightboxIndex((lightboxIndex + 1) % fotos.length)
                       }
-                      className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/[0.12] bg-[#242B38]/90 text-xs font-semibold text-[#E2E8F0] shadow-[0_6px_18px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md transition hover:border-[#56B4FC]/50 hover:bg-[#30394B] hover:text-white sm:right-4 sm:h-11 sm:w-11 sm:text-sm"
+                      className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/90 bg-white/85 text-xs font-semibold text-[#6D28D9] shadow-[0_8px_20px_rgba(27,37,75,0.22)] backdrop-blur-md transition-all duration-200 hover:border-[#6D28D9] hover:bg-[#6D28D9] hover:text-white sm:right-4 sm:h-11 sm:w-11 sm:text-sm"
                       title="Siguiente fotografía"
                     >
                       <ChevronRight className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
@@ -2381,13 +2388,13 @@ export default function CamaraAlbumEvento({
 
               {/* Panel Inferior del Visor estilo tarjetas "Lighting Master / Living Room / Smart Lock" (Solo Anfitrión) */}
               {!modoInvitado && (
-              <div className="shrink-0 space-y-2.5 border-t border-white/[0.08] bg-gradient-to-b from-[#212735]/95 to-[#171B24]/95 px-3 py-3 backdrop-blur-md sm:space-y-3.5 sm:px-6 sm:py-4">
+              <div className="shrink-0 space-y-2.5 border-t border-white/70 bg-white/35 px-3 py-3 backdrop-blur-md sm:space-y-3.5 sm:px-6 sm:py-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#56B4FC]/35 bg-[#56B4FC]/15 text-xs text-[#7DD3FC]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-xs text-[#6D28D9] shadow-2xs">
                       <Palette className="h-3.5 w-3.5 shrink-0" />
                     </span>
-                    <span className="text-xs font-semibold tracking-tight text-white/95 sm:text-sm">
+                    <span className="text-xs font-extrabold tracking-tight text-[#1B254B] sm:text-sm">
                       Selecciona un Overlay para aplicarlo al instante a esta fotografía
                     </span>
                   </div>
@@ -2398,7 +2405,7 @@ export default function CamaraAlbumEvento({
                       onClick={() =>
                         handleSelectAndApplyOverlayInVisor(visorOverlayId)
                       }
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#56B4FC]/45 bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-[#818CF8] px-4 py-1.5 text-center text-xs font-semibold text-white shadow-[0_6px_18px_rgba(56,189,248,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] transition hover:brightness-110 disabled:opacity-50 sm:w-auto"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-1.5 text-center text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] disabled:opacity-50 sm:w-auto"
                     >
                       {applyingOverlayInVisor ? (
                         <>
@@ -2430,14 +2437,14 @@ export default function CamaraAlbumEvento({
                         onClick={() =>
                           handleSelectAndApplyOverlayInVisor(design.id)
                         }
-                        className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[14px] border px-3 py-1.5 text-xs font-medium transition-all disabled:opacity-60 sm:px-3.5 sm:py-2 ${
+                        className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-none border px-3 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 disabled:opacity-60 sm:px-3.5 sm:py-2 ${
                           isSelected
-                            ? "border-[#56B4FC]/55 bg-gradient-to-br from-[#273549] via-[#202938] to-[#2C4663] text-white shadow-[0_6px_18px_rgba(56,189,248,0.22),inset_0_1px_0_rgba(255,255,255,0.18)]"
-                            : "border-white/[0.07] bg-[#181C26]/90 text-[#9AA4B8] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-white/15 hover:bg-[#232937] hover:text-white"
+                            ? "border-[#6D28D9] bg-[#6D28D9] text-white shadow-[0_6px_16px_rgba(109,40,217,0.28)] hover:bg-[#4338CA]"
+                            : "border-white/85 bg-white/75 text-[#4E5A78] hover:border-[#6D28D9] hover:bg-white hover:text-[#6D28D9]"
                         }`}
                       >
                         <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/30"
+                          className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/80"
                           style={{ backgroundColor: design.accentHex }}
                         />
                         <span className="whitespace-nowrap">{design.shortName}</span>
@@ -2448,9 +2455,9 @@ export default function CamaraAlbumEvento({
 
                 {/* Campos para personalizar el Título Principal y los 2 Subtítulos (1 col en móvil, 2 en tablet, 3 en desktop) */}
                 <div className="grid grid-cols-1 gap-2 pt-0.5 sm:grid-cols-2 sm:gap-2.5 lg:grid-cols-3 lg:gap-3">
-                  <div className="rounded-[16px] border border-white/[0.07] bg-[#181C26]/90 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-                    <label className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-[#9AA4B8]">
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#38BDF8] shadow-[0_0_6px_#38BDF8]" />
+                  <div className="rounded-[18px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-2.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_10px_24px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85]">
+                    <label className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#38BDF8] " />
                       <span className="truncate">Título Principal</span>
                     </label>
                     <input
@@ -2464,12 +2471,12 @@ export default function CamaraAlbumEvento({
                       }}
                       placeholder={defaultMainText}
                       maxLength={80}
-                      className="w-full rounded-[12px] border border-white/[0.08] bg-[#11151D] px-3 py-1.5 text-xs font-medium text-white placeholder-[#647084] shadow-inner outline-none transition focus:border-[#56B4FC]/60 focus:bg-[#141923]"
+                      className="w-full rounded-xl border border-white/85 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#1B254B] placeholder-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     />
                   </div>
-                  <div className="rounded-[16px] border border-white/[0.07] bg-[#181C26]/90 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-                    <label className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-[#9AA4B8]">
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#34D399] shadow-[0_0_6px_#34D399]" />
+                  <div className="rounded-[18px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-2.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_10px_24px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85]">
+                    <label className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#34D399] " />
                       <span className="truncate">Subtítulo 1 / Ej. Fecha-Lugar</span>
                     </label>
                     <input
@@ -2483,12 +2490,12 @@ export default function CamaraAlbumEvento({
                       }}
                       placeholder="Ej. 26 Oct 2026 • Recuerdo Especial"
                       maxLength={80}
-                      className="w-full rounded-[12px] border border-white/[0.08] bg-[#11151D] px-3 py-1.5 text-xs font-medium text-white placeholder-[#647084] shadow-inner outline-none transition focus:border-[#56B4FC]/60 focus:bg-[#141923]"
+                      className="w-full rounded-xl border border-white/85 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#1B254B] placeholder-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     />
                   </div>
-                  <div className="rounded-[16px] border border-white/[0.07] bg-[#181C26]/90 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:col-span-2 lg:col-span-1">
-                    <label className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-[#9AA4B8]">
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#F472B6] shadow-[0_0_6px_#F472B6]" />
+                  <div className="rounded-[18px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-2.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_10px_24px_rgba(98,118,182,0.14)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:col-span-2 lg:col-span-1">
+                    <label className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-[#4E5A78]">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#F472B6] " />
                       <span className="truncate">Subtítulo 2 (Opcional)</span>
                     </label>
                     <input
@@ -2502,7 +2509,7 @@ export default function CamaraAlbumEvento({
                       }}
                       placeholder="Ej. MUSIC & CHAMPAGNE / #MiEvento"
                       maxLength={80}
-                      className="w-full rounded-[12px] border border-white/[0.08] bg-[#11151D] px-3 py-1.5 text-xs font-medium text-white placeholder-[#647084] shadow-inner outline-none transition focus:border-[#56B4FC]/60 focus:bg-[#141923]"
+                      className="w-full rounded-xl border border-white/85 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#1B254B] placeholder-[#5E6B8A] outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                     />
                   </div>
                 </div>
@@ -2510,38 +2517,42 @@ export default function CamaraAlbumEvento({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+ document.body)
       )}
 
       {/* =====================================================================
           7. MODAL FLOTANTE CREADOR DE REELS PARA INSTAGRAM / REDES SOCIALES (9:16)
          ===================================================================== */}
       {reelModalOpen && (
-        <div
+        createPortal(
+<div
           className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain p-1.5 backdrop-blur-xl sm:p-4 lg:p-6"
           style={{
             background:
-              "radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.16) 0%, rgba(129, 140, 248, 0.12) 42%, rgba(9, 12, 18, 0.94) 100%)",
+              "radial-gradient(circle at 18% 22%, rgba(96, 165, 250, 0.28) 0%, rgba(168, 85, 247, 0.20) 42%, rgba(214, 228, 255, 0.90) 100%)",
           }}
           onClick={() => !reelGenerating && setReelModalOpen(false)}
         >
           <div
-            className="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[22px] border border-white/[0.10] bg-gradient-to-br from-[#191E29]/95 via-[#141821]/98 to-[#1A1726]/95 text-[#F1F5F9] shadow-[0_32px_90px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] sm:max-h-[94vh] sm:rounded-[30px]"
+            className="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[22px] border border-white/95 bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] text-[#1B254B] shadow-[0_32px_90px_rgba(98,118,182,0.38),inset_0_1px_0_rgba(255,255,255,0.6)] sm:max-h-[94vh] sm:rounded-[30px]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Luz ambiental decorativa superior izquierda e inferior derecha tipo Smart Home Glass */}
-            <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-[#38BDF8]/10 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-[#EC4899]/10 blur-3xl" />
+            {/* Ondas y esferas de color azul/lavanda detrás del panel para reflejarse en la transparencia acrílica */}
+            <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-[#60A5FA]/42 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-[#A855F7]/34 blur-3xl" />
+            <div className="pointer-events-none absolute top-1/3 left-1/3 h-64 w-72 -translate-y-1/2 rounded-full bg-[#818CF8]/38 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-16 left-16 h-56 w-72 rounded-full bg-[#38BDF8]/36 blur-3xl" />
 
             {/* Barra superior del Creador de Reels (Responsiva en móvil, tablet y desktop) */}
-            <div className="relative z-10 shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.07] bg-[#161B24]/80 px-3.5 py-3 backdrop-blur-md sm:gap-3 sm:px-6 sm:py-4">
+            <div className="relative z-10 shrink-0 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/60 bg-white/50 px-3.5 py-3 backdrop-blur-2xl sm:gap-3 sm:px-6 sm:py-4">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="truncate text-sm font-semibold tracking-tight text-white/95 sm:text-xl">
+                  <h3 className="truncate text-sm font-extrabold tracking-tight text-[#1B254B] sm:text-xl">
                     Creador de Reels para Instagram
                   </h3>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#56B4FC]/30 bg-[#56B4FC]/10 px-2.5 py-0.5 text-[10px] font-medium text-[#7DD3FC] sm:text-[11px]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1652F0]/25 bg-[#EEF3FF] px-2.5 py-0.5 text-[10px] font-bold text-[#1652F0] sm:text-[11px]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]" />
                     {reelSelectedIds.length}{" "}
                     {reelSelectedIds.length === 1
                       ? "foto seleccionada"
@@ -2549,14 +2560,14 @@ export default function CamaraAlbumEvento({
                     · {reelDurationSec}s
                   </span>
                 </div>
-                <p className="mt-0.5 hidden truncate text-xs font-medium text-[#8A94A6] sm:block">
+                <p className="mt-0.5 hidden truncate text-xs font-medium text-[#8F9BBA] sm:block">
                   Formato vertical 9:16 · Elige diseño, duración, fotografías y música personalizada
                 </p>
               </div>
 
               {/* Selector segmentado central estilo "Devices | Automations" + Botón cerrar matte */}
               <div className="flex items-center gap-2 sm:gap-2.5">
-                <div className="hidden items-center rounded-full border border-white/[0.07] bg-[#0E1117]/90 p-1 shadow-inner md:inline-flex">
+                <div className="hidden items-center gap-1.5 md:inline-flex">
                   {[10, 15, 20].map((sec) => (
                     <button
                       key={sec}
@@ -2576,10 +2587,10 @@ export default function CamaraAlbumEvento({
                           setReelAudioPlayheadSec(clampedStart);
                         }
                       }}
-                      className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition-all ${
+                      className={`cursor-pointer rounded-none px-3.5 py-1 text-xs font-bold text-white transition-all duration-200 ${
                         reelDurationSec === sec
-                          ? "border border-white/[0.10] bg-[#2B3240] text-white shadow-[0_2px_8px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
-                          : "text-[#8A94A6] hover:text-white/90"
+                          ? "bg-[#4338CA] shadow-[0_4px_12px_rgba(67,56,202,0.35)] ring-1 ring-white/40"
+                          : "bg-[#6D28D9] hover:bg-[#5B21B6]"
                       }`}
                     >
                       {sec}s
@@ -2591,7 +2602,7 @@ export default function CamaraAlbumEvento({
                   type="button"
                   disabled={reelGenerating}
                   onClick={() => setReelModalOpen(false)}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.09] bg-[#232936]/90 px-3 text-xs font-medium text-[#CBD5E1] shadow-[0_4px_12px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] transition hover:bg-[#2E3646] hover:text-white disabled:opacity-50 sm:h-9 sm:px-3.5"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-3 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.35)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:h-9 sm:px-3.5"
                 >
                   <X className="h-3.5 w-3.5 shrink-0" />
                   <span>Cerrar</span>
@@ -2605,21 +2616,21 @@ export default function CamaraAlbumEvento({
               className="smart-glass-scroll relative z-10 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5"
             >
               {/* Aviso de vigencia de 30 días estilo tarjeta "Security · Armed Away" */}
-              <div className="mb-3.5 rounded-[18px] border border-white/[0.08] bg-gradient-to-r from-[#212735]/90 via-[#1D222E]/90 to-[#221F30]/90 p-3 shadow-[0_10px_28px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.08)] sm:mb-4 sm:rounded-[20px] sm:p-3.5">
+              <div className="mb-3.5 rounded-[18px] border border-white/70 bg-gradient-to-r from-white/62 via-white/48 to-[#F3E8FF]/60 p-3 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_12px_30px_rgba(104,124,184,0.14)] backdrop-blur-2xl backdrop-saturate-[1.8] sm:mb-4 sm:rounded-[20px] sm:p-3.5">
                 <div className="flex items-start gap-2.5 sm:gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/15 text-xs text-[#38BDF8] shadow-[0_0_14px_rgba(56,189,248,0.2)] sm:h-8 sm:w-8 sm:text-sm">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#6D28D9]/25 bg-[#EEF3FF] text-xs text-[#6D28D9] shadow-2xs sm:h-8 sm:w-8 sm:text-sm">
                     <Hourglass className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                   </span>
-                  <div className="min-w-0 text-[11px] leading-relaxed text-[#B0B8C8] sm:text-xs">
-                    <strong className="font-semibold text-white/95">
+                  <div className="min-w-0 text-[11px] leading-relaxed text-[#4E5A78] sm:text-xs">
+                    <strong className="font-extrabold text-[#1B254B]">
                       Reels guardados en el álbum (Vigencia de {retention.retentionDays || 30} días):
                     </strong>{" "}
                     Cada Reel que crees se guardará aquí abajo con su miniatura para que puedas{" "}
-                    <strong className="font-medium text-[#7DD3FC]">
+                    <strong className="font-bold text-[#6D28D9]">
                       reproducirlo, descargarlo o eliminarlo
                     </strong>{" "}
                     cuando gustes. Al igual que las fotografías del evento, los Reels se eliminan automáticamente después de{" "}
-                    <strong className="font-semibold text-white">
+                    <strong className="font-extrabold text-[#1B254B]">
                       {retention.retentionDays || 30} días
                     </strong>
                     .
@@ -2631,19 +2642,19 @@ export default function CamaraAlbumEvento({
                 {/* Columna Izquierda Superior (7 cols en desktop): 1. Diseño y Duración + 2. Selección de Fotos + 3. Audio */}
                 <div className="order-1 space-y-3.5 sm:space-y-4 lg:col-span-7">
                   {/* PASO 1: Escoger el Diseño y Duración del Reel (10s, 15s, 20s) */}
-                  <div className="rounded-[20px] border border-white/[0.08] bg-gradient-to-b from-[#232936]/90 to-[#1B202B]/90 p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md sm:rounded-[22px] sm:p-4">
+                  <div className="rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:rounded-[22px] sm:p-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-2 text-xs font-semibold tracking-tight text-white/95 sm:text-sm">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#56B4FC]/40 bg-[#56B4FC]/15 text-xs font-bold text-[#7DD3FC]">
+                      <label className="flex items-center gap-2 text-xs font-extrabold tracking-tight text-[#1B254B] sm:text-sm">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/80 bg-white/70 text-xs font-extrabold text-[#1652F0] shadow-2xs">
                           1
                         </span>
                         <span>Elige el Diseño y Duración</span>
                       </label>
                       <div className="flex items-center gap-1.5 sm:gap-2">
-                        <span className="text-[11px] font-medium text-[#8A94A6]">
+                        <span className="text-[11px] font-semibold text-[#5E6B8A]">
                           Duración:
                         </span>
-                        <div className="inline-flex items-center rounded-full border border-white/[0.07] bg-[#12161F] p-0.5">
+                        <div className="inline-flex items-center gap-1">
                           {[10, 15, 20].map((sec) => (
                             <button
                               key={sec}
@@ -2664,10 +2675,10 @@ export default function CamaraAlbumEvento({
                                   setReelAudioPlayheadSec(clampedStart);
                                 }
                               }}
-                              className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-all sm:px-3 ${
+                              className={`cursor-pointer rounded-none px-2.5 py-1 text-[11px] font-bold text-white transition-all duration-200 sm:px-3 ${
                                 reelDurationSec === sec
-                                  ? "border border-white/[0.12] bg-[#323A4B] text-white shadow-[0_2px_8px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.14)]"
-                                  : "text-[#8A94A6] hover:text-white"
+                                  ? "bg-[#4338CA] shadow-[0_4px_12px_rgba(67,56,202,0.35)] ring-1 ring-white/40"
+                                  : "bg-[#6D28D9] hover:bg-[#5B21B6]"
                               }`}
                             >
                               {sec}s
@@ -2694,19 +2705,19 @@ export default function CamaraAlbumEvento({
                             }}
                             className={`flex cursor-pointer flex-col items-start rounded-[16px] border p-3 text-left transition-all sm:rounded-[18px] sm:p-3.5 ${
                               isSelected
-                                ? "border-[#56B4FC]/50 bg-gradient-to-br from-[#273447]/95 via-[#202836]/95 to-[#2C4663]/90 text-white shadow-[0_10px_26px_rgba(56,189,248,0.18),inset_0_1px_0_rgba(255,255,255,0.16)]"
-                                : "border-white/[0.06] bg-[#181C26]/85 text-[#9AA4B8] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-white/15 hover:bg-[#222836] hover:text-white"
+                                ? "border-[#6D28D9]/45 bg-gradient-to-br from-white/78 via-white/62 to-[#EDE9FE]/75 text-[#1B254B] shadow-[0_10px_26px_rgba(109,40,217,0.16),inset_0_1px_0_rgba(255,255,255,0.9)]"
+                                : "border-white/60 bg-white/45 text-[#5E6B8A] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] hover:border-white/80 hover:bg-white/65 hover:text-[#1B254B]"
                             }`}
                           >
                             <div className="flex w-full items-center justify-between gap-2">
-                              <span className="truncate text-xs font-semibold text-white/95">
+                              <span className="truncate text-xs font-extrabold text-[#1B254B]">
                                 {design.shortName}
                               </span>
                               <span
-                                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                   isSelected
-                                    ? "border border-[#56B4FC]/40 bg-[#56B4FC]/20 text-[#7DD3FC]"
-                                    : "border border-white/[0.07] bg-[#252B39] text-[#9AA4B8]"
+                                    ? "border border-[#6D28D9]/35 bg-[#EDE9FE] text-[#6D28D9]"
+                                    : "border border-white/70 bg-white/55 text-[#2457C5]"
                                 }`}
                               >
                                 {design.badge || "9:16"}
@@ -2714,7 +2725,7 @@ export default function CamaraAlbumEvento({
                             </div>
                             <span
                               className={`mt-1 text-[11px] leading-snug ${
-                                isSelected ? "text-[#CBD5E1]" : "text-[#8A94A6]"
+                                isSelected ? "text-[#4E5A78]" : "text-[#8F9BBA]"
                               }`}
                             >
                               {design.subtitle}
@@ -2727,7 +2738,7 @@ export default function CamaraAlbumEvento({
                     {/* Textos del Reel (sincronizados con los del evento y editables al vuelo) */}
                     <div className="mt-3 grid grid-cols-1 gap-2.5 sm:mt-3.5 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-[11px] font-medium text-[#9AA4B8]">
+                        <label className="mb-1 block text-[11px] font-semibold text-[#5E6B8A]">
                           Título Principal en el Reel
                         </label>
                         <input
@@ -2736,11 +2747,11 @@ export default function CamaraAlbumEvento({
                           onChange={(e) => setOverlayMainText(e.target.value)}
                           placeholder={defaultMainText}
                           maxLength={80}
-                          className="w-full rounded-[14px] border border-white/[0.08] bg-[#141821] px-3 py-2 text-xs font-medium text-white placeholder-[#647084] shadow-inner outline-none transition focus:border-[#56B4FC]/60 focus:bg-[#171C27]"
+                          className="w-full rounded-[14px] border border-white/85 bg-white/80 px-3 py-2 text-xs font-semibold text-[#1B254B] placeholder-[#5E6B8A] shadow-inner outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] font-medium text-[#9AA4B8]">
+                        <label className="mb-1 block text-[11px] font-semibold text-[#5E6B8A]">
                           Subtítulo / Fecha-Lugar
                         </label>
                         <input
@@ -2749,17 +2760,17 @@ export default function CamaraAlbumEvento({
                           onChange={(e) => setOverlaySubText(e.target.value)}
                           placeholder={defaultSubText}
                           maxLength={80}
-                          className="w-full rounded-[14px] border border-white/[0.08] bg-[#141821] px-3 py-2 text-xs font-medium text-white placeholder-[#647084] shadow-inner outline-none transition focus:border-[#56B4FC]/60 focus:bg-[#171C27]"
+                          className="w-full rounded-[14px] border border-white/85 bg-white/80 px-3 py-2 text-xs font-semibold text-[#1B254B] placeholder-[#5E6B8A] shadow-inner outline-none backdrop-blur-md transition focus:border-[#1652F0] focus:bg-white"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* PASO 2: Listado de Fotos en Miniatura para Seleccionar */}
-                  <div className="rounded-[20px] border border-white/[0.08] bg-gradient-to-b from-[#232936]/90 to-[#1B202B]/90 p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md sm:rounded-[22px] sm:p-4">
+                  <div className="rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:rounded-[22px] sm:p-4">
                     <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-2 text-xs font-semibold tracking-tight text-white/95 sm:text-sm">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#56B4FC]/40 bg-[#56B4FC]/15 text-xs font-bold text-[#7DD3FC]">
+                      <label className="flex items-center gap-2 text-xs font-extrabold tracking-tight text-[#1B254B] sm:text-sm">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/80 bg-white/70 text-xs font-extrabold text-[#1652F0] shadow-2xs">
                           2
                         </span>
                         <span>
@@ -2775,7 +2786,7 @@ export default function CamaraAlbumEvento({
                             setActivePreviewReel(null);
                             setReelSelectedIds(fotos.map((f) => f.idFoto));
                           }}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/[0.10] bg-[#2B3242] px-2.5 py-1 text-[10px] font-medium text-[#E2E8F0] shadow-[0_3px_10px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.1)] transition hover:bg-[#353E52] hover:text-white sm:px-3 sm:text-[11px]"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1 text-[10px] font-bold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] active:translate-y-0 active:scale-[0.98] sm:px-3 sm:text-[11px]"
                         >
                           <Check className="h-3 w-3 shrink-0" />
                           <span>Seleccionar Todas</span>
@@ -2789,7 +2800,7 @@ export default function CamaraAlbumEvento({
                               handleRemoveReelAudio(true);
                             }
                           }}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/[0.08] bg-[#1B202B] px-2.5 py-1 text-[10px] font-medium text-[#9AA4B8] transition hover:border-[#F87171]/40 hover:bg-[#2A2028] hover:text-[#FCA5A5] sm:px-3 sm:text-[11px]"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1 text-[10px] font-bold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] active:translate-y-0 active:scale-[0.98] sm:px-3 sm:text-[11px]"
                         >
                           <X className="h-3 w-3 shrink-0" />
                           <span>Limpiar</span>
@@ -2797,16 +2808,16 @@ export default function CamaraAlbumEvento({
                       </div>
                     </div>
 
-                    <p className="mb-2.5 text-[11px] text-[#8A94A6] sm:mb-3 sm:text-xs">
+                    <p className="mb-2.5 text-[11px] font-medium text-[#5E6B8A] sm:mb-3 sm:text-xs">
                       Toca las miniaturas en el orden en que deseas que aparezcan en tu Reel de Instagram:
                     </p>
 
                     {fotos.length === 0 ? (
-                      <div className="rounded-[16px] border border-dashed border-white/15 bg-[#151923] p-4 text-center">
-                        <p className="text-xs font-bold text-white/95">
+                      <div className="rounded-[16px] border border-dashed border-white/70 bg-white/40 p-4 text-center backdrop-blur-md">
+                        <p className="text-xs font-extrabold text-[#1B254B]">
                           Aún no hay fotografías en el álbum de este evento
                         </p>
-                        <p className="mt-1 text-[11px] text-[#9AA4B8]">
+                        <p className="mt-1 text-[11px] font-medium text-[#4E5A78]">
                           Sube fotografías desde tu dispositivo o toma una foto en vivo para armar tu Reel:
                         </p>
                         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -2814,7 +2825,7 @@ export default function CamaraAlbumEvento({
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={uploadingFiles}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8A4FFF] to-[#6E38E0] px-4 py-2 text-xs font-extrabold text-white shadow-md transition hover:brightness-110 disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:opacity-50"
                           >
                             {uploadingFiles ? (
                               <>
@@ -2840,7 +2851,7 @@ export default function CamaraAlbumEvento({
                                 });
                               }, 150);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2ED47A] to-[#1E9E63] px-4 py-2 text-xs font-extrabold text-white shadow-md transition hover:brightness-110"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98]"
                           >
                             <Camera className="h-3.5 w-3.5 shrink-0" />
                             <span>Ir a Cámara en Vivo</span>
@@ -2862,8 +2873,8 @@ export default function CamaraAlbumEvento({
                               onClick={() => handleToggleReelPhoto(foto.idFoto)}
                               className={`group relative aspect-square cursor-pointer overflow-hidden rounded-[14px] border text-left transition-all sm:rounded-[16px] ${
                                 isSelected
-                                  ? "border-[#56B4FC] shadow-[0_6px_18px_rgba(56,189,248,0.28)] ring-2 ring-[#56B4FC]/40"
-                                  : "border-white/[0.08] opacity-75 hover:border-white/25 hover:opacity-100"
+                                  ? "border-[#6D28D9] shadow-[0_8px_20px_rgba(109,40,217,0.24)] ring-2 ring-[#6D28D9]/30"
+                                  : "border-white/70 opacity-85 hover:border-white hover:opacity-100"
                               }`}
                             >
                               <img
@@ -2875,20 +2886,20 @@ export default function CamaraAlbumEvento({
                               <div
                                 className={`absolute inset-0 transition ${
                                   isSelected
-                                    ? "bg-gradient-to-t from-[#0F141D]/80 via-transparent to-[#0F141D]/30"
-                                    : "bg-black/25"
+                                    ? "bg-gradient-to-t from-[#1B254B]/75 via-transparent to-[#1B254B]/20"
+                                    : "bg-[#1B254B]/25"
                                 }`}
                               />
                               <span
-                                className={`absolute right-1.5 top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold shadow-md ${
+                                className={`absolute right-1.5 top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold shadow-md ${
                                   isSelected
-                                    ? "bg-[#38BDF8] text-[#0F141D]"
-                                    : "border border-white/30 bg-[#181C26]/80 text-white/90"
+                                    ? "bg-[#6D28D9] text-white"
+                                    : "border border-white/60 bg-white/85 text-[#1B254B]"
                                 }`}
                               >
                                 {isSelected ? `#${orderIdx + 1}` : "+"}
                               </span>
-                              <span className="absolute inset-x-1.5 bottom-1.5 truncate text-[10px] font-medium text-white/95 drop-shadow">
+                              <span className="absolute inset-x-1.5 bottom-1.5 truncate text-[10px] font-semibold text-white drop-shadow">
                                 {foto.titulo}
                               </span>
                             </button>
@@ -2899,7 +2910,7 @@ export default function CamaraAlbumEvento({
                   </div>
 
                   {/* PASO 3: Subir Audio / Música para el Reel (Bloqueado si no hay fotos seleccionadas) */}
-                  <div className="rounded-[20px] border border-white/[0.08] bg-gradient-to-b from-[#232936]/90 to-[#1B202B]/90 p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md sm:rounded-[22px] sm:p-4">
+                  <div className="rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:rounded-[22px] sm:p-4">
                     <input
                       ref={reelAudioInputRef}
                       type="file"
@@ -2908,8 +2919,8 @@ export default function CamaraAlbumEvento({
                       className="hidden"
                     />
                     <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
-                      <label className="flex items-center gap-2 text-xs font-semibold tracking-tight text-white/95 sm:text-sm">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#56B4FC]/40 bg-[#56B4FC]/15 text-xs font-bold text-[#7DD3FC]">
+                      <label className="flex items-center gap-2 text-xs font-extrabold tracking-tight text-[#1B254B] sm:text-sm">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/80 bg-white/70 text-xs font-extrabold text-[#1652F0] shadow-2xs">
                           3
                         </span>
                         <span>Subir Audio para el Reel (Opcional)</span>
@@ -2918,30 +2929,30 @@ export default function CamaraAlbumEvento({
                         <button
                           type="button"
                           onClick={() => handleRemoveReelAudio(false)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/[0.09] bg-[#262B38] px-3 py-1 text-[11px] font-medium text-[#FCA5A5] transition hover:border-[#F87171]/40 hover:bg-[#33242B] hover:text-white"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-3 py-1 text-[11px] font-bold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] active:translate-y-0 active:scale-[0.98]"
                         >
                           <X className="h-3 w-3 shrink-0" />
                           <span>Quitar Audio</span>
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#181C26] px-2.5 py-0.5 text-[10px] font-medium text-[#9AA4B8]">
-                          <Music className="h-3 w-3 shrink-0 text-[#7DD3FC]" />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/55 px-2.5 py-0.5 text-[10px] font-bold text-[#2457C5]">
+                          <Music className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                           <span>.MP3 / .M4A / .WAV</span>
                         </span>
                       )}
                     </div>
 
                     {reelSelectedIds.length === 0 ? (
-                      <div className="rounded-[16px] border border-white/[0.07] bg-[#171B24] px-3.5 py-3">
+                      <div className="rounded-[16px] border border-white/70 bg-gradient-to-r from-[#FEF3C7]/60 via-white/50 to-white/40 px-3.5 py-3 backdrop-blur-md">
                         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                          <p className="flex items-start gap-1.5 text-xs font-medium text-[#9AA4B8]">
-                            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFB836]" />
+                          <p className="flex items-start gap-1.5 text-xs font-semibold text-[#4E5A78]">
+                            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D97706]" />
                             <span>Selecciona primero al menos 1 fotografía en el Paso 2 para poder subir audio al Reel.</span>
                           </p>
                           <button
                             type="button"
                             onClick={handleClickSelectReelAudio}
-                            className="inline-flex w-full shrink-0 cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-white/[0.06] bg-[#1E232E] px-3.5 py-1.5 text-center text-[11px] font-medium text-[#647084] opacity-60 sm:w-auto"
+                            className="inline-flex w-full shrink-0 cursor-not-allowed items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3.5 py-1.5 text-center text-[11px] font-bold text-white opacity-50 sm:w-auto"
                           >
                             <Lock className="h-3 w-3 shrink-0" />
                             <span>Subir Audio</span>
@@ -2949,12 +2960,12 @@ export default function CamaraAlbumEvento({
                         </div>
                       </div>
                     ) : !reelAudioFile ? (
-                      <div className="flex flex-col gap-3 rounded-[18px] border border-white/[0.07] bg-[#181C26]/90 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-col gap-3 rounded-[18px] border border-white/70 bg-white/45 p-3.5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-white/95">
+                          <p className="text-xs font-extrabold text-[#1B254B]">
                             Agrega música o audio de fondo a tu Reel de {reelDurationSec}s
                           </p>
-                          <p className="mt-0.5 text-[11px] text-[#8A94A6]">
+                          <p className="mt-0.5 text-[11px] font-medium text-[#5E6B8A]">
                             El audio se mezclará automáticamente con tus {reelSelectedIds.length} fotos seleccionadas.
                           </p>
                         </div>
@@ -2962,27 +2973,27 @@ export default function CamaraAlbumEvento({
                           type="button"
                           disabled={reelGenerating}
                           onClick={handleClickSelectReelAudio}
-                          className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/[0.12] bg-[#2D3546] px-4 py-2 text-xs font-medium text-white shadow-[0_6px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#384257] disabled:opacity-50 sm:w-auto"
+                          className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] active:translate-y-0 active:scale-[0.98] disabled:opacity-50 sm:w-auto"
                         >
-                          <Music className="h-3.5 w-3.5 shrink-0 text-[#7DD3FC]" />
+                          <Music className="h-3.5 w-3.5 shrink-0" />
                           <span>Subir Audio</span>
                         </button>
                       </div>
                     ) : (
-                      <div className="space-y-3 rounded-[18px] border border-white/[0.08] bg-[#171B24]/95 p-3 sm:p-3.5">
+                      <div className="space-y-3 rounded-[18px] border border-white/70 bg-white/45 p-3 backdrop-blur-md sm:p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#34D399]/35 bg-[#34D399]/15 text-xs text-[#34D399]">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#10B981]/30 bg-[#DDF7EC] text-xs text-[#17875D]">
                               <Music className="h-4 w-4 shrink-0" />
                             </span>
                             <div className="min-w-0">
                               <p
-                                className="truncate text-xs font-semibold text-white/95"
+                                className="truncate text-xs font-extrabold text-[#1B254B]"
                                 title={reelAudioFile.name}
                               >
                                 {reelAudioFile.name}
                               </p>
-                              <p className="text-[11px] font-medium text-[#34D399]">
+                              <p className="text-[11px] font-bold text-[#17875D]">
                                 {(reelAudioFile.size / 1024).toFixed(0)} KB
                                 {reelAudioDurationSec > 0
                                   ? ` · Duración pista: ${Math.round(reelAudioDurationSec)}s`
@@ -2994,7 +3005,7 @@ export default function CamaraAlbumEvento({
                             type="button"
                             disabled={reelGenerating}
                             onClick={handleClickSelectReelAudio}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.10] bg-[#282F3E] px-3 py-1 text-[11px] font-medium text-[#E2E8F0] shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.1)] transition hover:bg-[#333C4F] hover:text-white"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-1 text-[11px] font-bold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] active:translate-y-0 active:scale-[0.98]"
                           >
                             <RefreshCw className="h-3 w-3 shrink-0" />
                             <span>Cambiar Audio</span>
@@ -3052,13 +3063,13 @@ export default function CamaraAlbumEvento({
                         />
 
                         {/* Selector interactivo del punto de inicio y ventana de duración del audio (10s, 15s o 20s) */}
-                        <div className="space-y-3 rounded-[16px] border border-white/[0.07] bg-[#1E232F]/90 p-3 shadow-inner sm:p-3.5">
+                        <div className="space-y-3 rounded-[16px] border border-white/70 bg-white/40 p-3 shadow-inner backdrop-blur-md sm:p-3.5">
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/95">
-                              <Scissors className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B254B]">
+                              <Scissors className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                               <span>Elige desde qué punto empezará a sonar la canción:</span>
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#56B4FC]/30 bg-[#56B4FC]/15 px-2.5 py-0.5 text-[10px] font-medium text-[#7DD3FC]">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#1652F0]/25 bg-[#EEF3FF] px-2.5 py-0.5 text-[10px] font-bold text-[#1652F0]">
                               <Clock className="h-3 w-3 shrink-0" />
                               <span>Se tomarán {reelDurationSec}s de audio</span>
                             </span>
@@ -3066,24 +3077,24 @@ export default function CamaraAlbumEvento({
 
                           {/* Resumen de Inicio, Fin y Duración Tomada (responsivo en móviles pequeños, tablets y desktop) */}
                           <div className="grid grid-cols-1 gap-2 text-center min-[420px]:grid-cols-3">
-                            <div className="rounded-[14px] border border-[#56B4FC]/35 bg-gradient-to-br from-[#253244] to-[#1C2330] px-2.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
-                              <span className="inline-flex items-center justify-center gap-1 text-[10px] font-medium text-[#9AA4B8]">
-                                <MapPin className="h-3 w-3 shrink-0 text-[#7DD3FC]" />
+                            <div className="rounded-[14px] border border-[#6D28D9]/30 bg-gradient-to-br from-white/78 to-[#EDE9FE]/70 px-2.5 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+                              <span className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-[#5E6B8A]">
+                                <MapPin className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                                 <span>Inicia en</span>
                               </span>
-                              <span className="mt-0.5 block text-xs font-semibold text-white">
+                              <span className="mt-0.5 block text-xs font-extrabold text-[#1B254B]">
                                 {formatAudioMinSec(reelAudioStartSec)}{" "}
-                                <span className="text-[10px] font-normal text-[#7DD3FC]">
+                                <span className="text-[10px] font-bold text-[#6D28D9]">
                                   ({reelAudioStartSec}s)
                                 </span>
                               </span>
                             </div>
-                            <div className="rounded-[14px] border border-white/[0.07] bg-[#181C26] px-2.5 py-2">
-                              <span className="inline-flex items-center justify-center gap-1 text-[10px] font-medium text-[#8A94A6]">
-                                <Flag className="h-3 w-3 shrink-0 text-[#34D399]" />
+                            <div className="rounded-[14px] border border-white/70 bg-white/55 px-2.5 py-2">
+                              <span className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-[#5E6B8A]">
+                                <Flag className="h-3 w-3 shrink-0 text-[#10B981]" />
                                 <span>Termina en</span>
                               </span>
-                              <span className="mt-0.5 block text-xs font-semibold text-white/95">
+                              <span className="mt-0.5 block text-xs font-extrabold text-[#1B254B]">
                                 {formatAudioMinSec(
                                   reelAudioDurationSec > 0
                                     ? Math.min(
@@ -3092,7 +3103,7 @@ export default function CamaraAlbumEvento({
                                       )
                                     : reelAudioStartSec + reelDurationSec
                                 )}{" "}
-                                <span className="text-[10px] font-normal text-[#8A94A6]">
+                                <span className="text-[10px] font-bold text-[#5E6B8A]">
                                   (
                                   {reelAudioDurationSec > 0
                                     ? Math.round(
@@ -3106,23 +3117,23 @@ export default function CamaraAlbumEvento({
                                 </span>
                               </span>
                             </div>
-                            <div className="rounded-[14px] border border-white/[0.07] bg-[#181C26] px-2.5 py-2">
-                              <span className="inline-flex items-center justify-center gap-1 text-[10px] font-medium text-[#8A94A6]">
-                                <Music className="h-3 w-3 shrink-0 text-[#7DD3FC]" />
+                            <div className="rounded-[14px] border border-white/70 bg-white/55 px-2.5 py-2">
+                              <span className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-[#5E6B8A]">
+                                <Music className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                                 <span>Fragmento Reel</span>
                               </span>
-                              <span className="mt-0.5 block text-xs font-semibold text-[#7DD3FC]">
+                              <span className="mt-0.5 block text-xs font-extrabold text-[#6D28D9]">
                                 {reelDurationSec} segundos
                               </span>
                             </div>
                           </div>
 
-                          {/* Barra visual del tramo con el gradiente cyan-indigo-coral de "Lighting Master" */}
+                          {/* Barra visual del tramo con el gradiente de acento del Menú de Servicios */}
                           {reelAudioDurationSec > 0 && (
                             <div className="space-y-1.5">
-                              <div className="relative h-2.5 w-full overflow-hidden rounded-full border border-white/[0.08] bg-[#11151D]">
+                              <div className="relative h-2.5 w-full overflow-hidden rounded-full border border-white/70 bg-white/50">
                                 <div
-                                  className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-[#38BDF8] via-[#818CF8] to-[#F472B6] shadow-[0_0_12px_rgba(56,189,248,0.55)] transition-all duration-100"
+                                  className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-[#6D28D9] via-[#1652F0] to-[#38BDF8] shadow-[0_0_12px_rgba(109,40,217,0.45)] transition-all duration-100"
                                   style={{
                                     left: `${Math.min(
                                       100,
@@ -3143,12 +3154,12 @@ export default function CamaraAlbumEvento({
                                   }}
                                 />
                               </div>
-                              <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-medium text-[#8A94A6]">
+                              <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold text-[#5E6B8A]">
                                 <span
                                   className={`tabular-nums transition-colors ${
                                     reelAudioPreviewPlaying
-                                      ? "font-semibold text-[#38BDF8]"
-                                      : "text-[#CBD5E1]"
+                                      ? "font-extrabold text-[#6D28D9]"
+                                      : "text-[#4E5A78]"
                                   }`}
                                 >
                                   {formatAudioMinSec(
@@ -3159,7 +3170,7 @@ export default function CamaraAlbumEvento({
                                 </span>
                                 <span className="text-center">
                                   Ventana:{" "}
-                                  <strong className="font-medium text-white/90">
+                                  <strong className="font-extrabold text-[#1B254B]">
                                     {formatAudioMinSec(reelAudioStartSec)} —{" "}
                                     {formatAudioMinSec(
                                       Math.min(
@@ -3176,7 +3187,7 @@ export default function CamaraAlbumEvento({
                             </div>
                           )}
 
-                          {/* Control deslizable estilo barra blanca/azul cielo de "Lighting Master" */}
+                          {/* Control deslizable */}
                           <div>
                             <input
                               type="range"
@@ -3196,11 +3207,11 @@ export default function CamaraAlbumEvento({
                               onChange={(e) =>
                                 handleSelectReelAudioStart(e.target.value, true)
                               }
-                              className="w-full cursor-pointer accent-[#38BDF8] disabled:cursor-not-allowed disabled:opacity-50"
+                              className="w-full cursor-pointer accent-[#6D28D9] disabled:cursor-not-allowed disabled:opacity-50"
                             />
                           </div>
 
-                          {/* Botones rápidos estilo "Climate Control" + botón pill de prueba */}
+                          {/* Botones rápidos + botón de prueba */}
                           <div className="flex flex-col gap-2 pt-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                             <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
                               {[-5, -1, 1, 5].map((delta) => (
@@ -3214,7 +3225,7 @@ export default function CamaraAlbumEvento({
                                       true
                                     )
                                   }
-                                  className="cursor-pointer rounded-full border border-white/[0.09] bg-[#282F3D] px-3 py-1 text-[11px] font-medium text-[#D8E0EE] shadow-[0_2px_8px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.1)] transition hover:bg-[#343D4F] hover:text-white disabled:opacity-40"
+                                  className="cursor-pointer rounded-none bg-[#6D28D9] px-3 py-1 text-[11px] font-bold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
                                 >
                                   {delta > 0 ? `+${delta}s` : `${delta}s`}
                                 </button>
@@ -3224,10 +3235,10 @@ export default function CamaraAlbumEvento({
                             <button
                               type="button"
                               onClick={handleTogglePreviewAudioSegment}
-                              className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-center text-[11px] font-medium transition-all sm:w-auto sm:py-1.5 ${
+                              className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none px-3.5 py-2 text-center text-[11px] font-semibold text-white transition-all duration-200 sm:w-auto sm:py-1.5 ${
                                 reelAudioPreviewPlaying
-                                  ? "border border-[#F472B6]/50 bg-gradient-to-r from-[#E11D48] to-[#EC4899] text-white shadow-[0_4px_14px_rgba(236,72,153,0.4)]"
-                                  : "border border-[#56B4FC]/40 bg-gradient-to-r from-[#2563EB] to-[#38BDF8] text-white shadow-[0_4px_14px_rgba(56,189,248,0.32),inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110"
+                                  ? "bg-[#4338CA] hover:bg-[#5B21B6]"
+                                  : "bg-[#6D28D9] hover:bg-[#4338CA]"
                               }`}
                             >
                               {reelAudioPreviewPlaying ? (
@@ -3250,28 +3261,28 @@ export default function CamaraAlbumEvento({
                 </div>
 
                 {/* Miniaturas de los Reels Creados: Al final (order-3) en móviles y tablets (< lg), y debajo del Paso 3 en columna izquierda en escritorio (lg:col-span-7) */}
-                <div className="order-3 rounded-[20px] border border-white/[0.08] bg-gradient-to-b from-[#232936]/90 to-[#1B202B]/90 p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md sm:rounded-[22px] sm:p-4 lg:col-span-7">
+                <div className="order-3 rounded-[20px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:rounded-[22px] sm:p-4 lg:col-span-7">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-2 text-xs font-semibold tracking-tight text-white/95 sm:text-sm">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#56B4FC]/40 bg-[#56B4FC]/15 text-xs text-[#7DD3FC]">
+                      <label className="flex items-center gap-2 text-xs font-extrabold tracking-tight text-[#1B254B] sm:text-sm">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/80 bg-white/70 text-xs text-[#1652F0] shadow-2xs">
                           <Film className="h-3.5 w-3.5 shrink-0" />
                         </span>
                         <span>Reels Creados ({reels.length})</span>
                       </label>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#181C26] px-2.5 py-0.5 text-[10px] font-medium text-[#9AA4B8]">
-                        <Hourglass className="h-3 w-3 shrink-0 text-[#38BDF8]" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/55 px-2.5 py-0.5 text-[10px] font-bold text-[#2457C5]">
+                        <Hourglass className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                         <span>Se borran a los {retention.retentionDays || 30} días</span>
                       </span>
                     </div>
 
                     {reels.length === 0 ? (
-                      <div className="rounded-[18px] border border-dashed border-white/[0.10] bg-[#171B24]/80 px-4 py-6 text-center">
-                        <p className="text-xs font-semibold text-white/90">
+                      <div className="rounded-[18px] border border-dashed border-white/70 bg-white/40 px-4 py-6 text-center backdrop-blur-md">
+                        <p className="text-xs font-extrabold text-[#1B254B]">
                           Aún no has creado ningún Reel en este evento
                         </p>
-                        <p className="mt-1 text-[11px] text-[#8A94A6]">
+                        <p className="mt-1 text-[11px] font-medium text-[#4E5A78]">
                           Selecciona tus fotos arriba, elige la duración (10s, 15s o 20s) y presiona{" "}
-                          <strong className="font-semibold text-[#7DD3FC]">
+                          <strong className="font-bold text-[#6D28D9]">
                             "Crear y Guardar Reel"
                           </strong>{" "}
                           para que aparezcan aquí sus miniaturas listas para reproducir, descargar o eliminar.
@@ -3299,10 +3310,10 @@ export default function CamaraAlbumEvento({
                           return (
                             <div
                               key={reel.idReel}
-                              className={`group flex flex-col overflow-hidden rounded-[18px] border bg-[#181C26]/95 shadow-[0_8px_22px_rgba(0,0,0,0.4)] transition-all ${
+                              className={`group flex flex-col overflow-hidden rounded-[18px] border bg-white/45 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_12px_28px_rgba(98,118,182,0.16)] backdrop-blur-md transition-all ${
                                 isPlayingInPreview
-                                  ? "border-[#56B4FC] ring-2 ring-[#56B4FC]/40"
-                                  : "border-white/[0.08] hover:border-white/20"
+                                  ? "border-[#6D28D9] ring-2 ring-[#6D28D9]/30"
+                                  : "border-white/70 hover:border-white"
                               }`}
                             >
                               <div
@@ -3332,31 +3343,31 @@ export default function CamaraAlbumEvento({
                                   <span
                                     className={`flex h-10 w-10 items-center justify-center rounded-full border text-sm shadow-lg backdrop-blur-md transition group-hover:scale-110 ${
                                       isPlayingInPreview
-                                        ? "border-[#7DD3FC] bg-[#38BDF8] text-[#0F141D]"
-                                        : "border-white/20 bg-[#232936]/90 text-white"
+                                        ? "border-white bg-[#6D28D9] text-white"
+                                        : "border-white/50 bg-white/85 text-[#1B254B]"
                                     }`}
                                   >
                                     <Play className="h-4 w-4 shrink-0 fill-current" />
                                   </span>
                                 </div>
 
-                                <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-[#0E1117]/85 to-transparent p-2">
-                                  <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#232936]/90 px-2 py-0.5 text-[9px] font-semibold text-white backdrop-blur-sm">
+                                <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-[#1B254B]/70 to-transparent p-2">
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-white/45 bg-white/85 px-2 py-0.5 text-[9px] font-bold text-[#1B254B] backdrop-blur-sm">
                                     <Clock className="h-2.5 w-2.5 shrink-0" />
                                     <span>{reel.durationSec || 15}s</span>
                                   </span>
-                                  <span className="rounded-full border border-[#56B4FC]/30 bg-[#141821]/90 px-2 py-0.5 text-[9px] font-medium text-[#7DD3FC]">
+                                  <span className="rounded-full border border-[#6D28D9]/30 bg-white/85 px-2 py-0.5 text-[9px] font-bold text-[#6D28D9]">
                                     {reel.photosCount || 0} fotos
                                   </span>
                                 </div>
-                                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0E1117]/95 via-[#0E1117]/65 to-transparent p-2.5">
+                                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1B254B]/95 via-[#1B254B]/60 to-transparent p-2.5">
                                   <p
                                     className="truncate text-[10px] font-semibold text-white"
                                     title={reel.titulo}
                                   >
                                     {reel.titulo}
                                   </p>
-                                  <p className="text-[9px] font-medium text-[#34D399]">
+                                  <p className="text-[9px] font-medium text-[#6EE7B7]">
                                     {reel.sizeKb
                                       ? reel.sizeKb >= 1024
                                         ? `${(reel.sizeKb / 1024).toFixed(1)} MB · Activo`
@@ -3370,10 +3381,10 @@ export default function CamaraAlbumEvento({
                                 <button
                                   type="button"
                                   onClick={() => handleSelectPreviewReel(reel)}
-                                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-medium transition-all ${
+                                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-none px-2.5 py-1.5 text-[10px] font-semibold text-white transition-all duration-200 hover:bg-[#4338CA] ${
                                     isPlayingInPreview
-                                      ? "border border-[#56B4FC]/50 bg-gradient-to-r from-[#2563EB] to-[#38BDF8] text-white shadow-[0_4px_12px_rgba(56,189,248,0.3)]"
-                                      : "border border-white/[0.09] bg-[#282F3E] text-[#E2E8F0] hover:bg-[#333C4F] hover:text-white"
+                                      ? "bg-[#4338CA]"
+                                      : "bg-[#6D28D9]"
                                   }`}
                                 >
                                   {isPlayingInPreview ? (
@@ -3392,7 +3403,7 @@ export default function CamaraAlbumEvento({
                                   <button
                                     type="button"
                                     onClick={() => handleDownloadSavedReel(reel, idx)}
-                                    className="inline-flex cursor-pointer items-center justify-center gap-1 truncate rounded-full border border-white/[0.08] bg-[#222836] px-2 py-1.5 text-[10px] font-medium text-[#7DD3FC] transition hover:border-[#56B4FC]/40 hover:bg-[#2A3346] hover:text-white"
+                                    className="inline-flex cursor-pointer items-center justify-center gap-1 truncate rounded-none bg-[#6D28D9] px-2 py-1.5 text-[10px] font-semibold text-white transition-all duration-200 hover:bg-[#4338CA]"
                                     title="Descargar este Reel"
                                   >
                                     <Download className="h-3 w-3 shrink-0" />
@@ -3402,7 +3413,7 @@ export default function CamaraAlbumEvento({
                                     type="button"
                                     disabled={deletingReelId === reel.idReel}
                                     onClick={() => handleDeleteSavedReel(reel)}
-                                    className="inline-flex cursor-pointer items-center justify-center gap-1 truncate rounded-full border border-white/[0.08] bg-[#222836] px-2 py-1.5 text-[10px] font-medium text-[#FCA5A5] transition hover:border-[#F87171]/40 hover:bg-[#35232B] hover:text-white disabled:opacity-45"
+                                    className="inline-flex cursor-pointer items-center justify-center gap-1 truncate rounded-none bg-[#6D28D9] px-2 py-1.5 text-[10px] font-semibold text-white transition-all duration-200 hover:bg-[#4338CA] disabled:pointer-events-none disabled:opacity-45"
                                     title="Eliminar este Reel"
                                   >
                                     {deletingReelId === reel.idReel ? (
@@ -3428,22 +3439,22 @@ export default function CamaraAlbumEvento({
                   ref={reelPreviewSectionRef}
                   className="order-2 lg:sticky lg:top-0 lg:col-span-5 lg:row-span-2"
                 >
-                  <div className="flex flex-col items-center rounded-[22px] border border-white/[0.09] bg-gradient-to-b from-[#232936]/95 to-[#181C26]/95 p-3.5 shadow-[0_18px_42px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md sm:rounded-[24px] sm:p-5">
+                  <div className="flex flex-col items-center rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/58 via-white/44 to-white/34 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:rounded-[24px] sm:p-5">
                     <div className="mb-3 flex w-full items-center justify-between gap-2">
-                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-semibold tracking-tight text-white/95">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs font-extrabold tracking-tight text-[#1B254B]">
                         {activePreviewReel ? (
                           <>
-                            <Film className="h-3.5 w-3.5 shrink-0 text-[#7DD3FC]" />
+                            <Film className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                             <span className="truncate">Reproductor de Reel · 9:16</span>
                           </>
                         ) : (
                           <>
-                            <Smartphone className="h-3.5 w-3.5 shrink-0 text-[#7DD3FC]" />
+                            <Smartphone className="h-3.5 w-3.5 shrink-0 text-[#6D28D9]" />
                             <span className="truncate">Vista Previa en Vivo · 9:16</span>
                           </>
                         )}
                       </span>
-                      <span className="shrink-0 rounded-full border border-white/[0.09] bg-[#2B3242] px-2.5 py-0.5 text-[10px] font-medium text-[#7DD3FC]">
+                      <span className="shrink-0 rounded-full border border-white/70 bg-white/55 px-2.5 py-0.5 text-[10px] font-bold text-[#2457C5]">
                         Instagram Reel ·{" "}
                         {activePreviewReel
                           ? `${activePreviewReel.durationSec || 15}s`
@@ -3452,7 +3463,7 @@ export default function CamaraAlbumEvento({
                     </div>
 
                     {/* Marco de teléfono vertical 9:16 adaptable en móvil, tablet y desktop */}
-                    <div className="relative mx-auto w-full max-w-[205px] rounded-[26px] bg-gradient-to-tr from-[#38BDF8]/35 via-[#818CF8]/30 to-[#F472B6]/35 p-[2px] shadow-[0_18px_45px_rgba(0,0,0,0.65)] sm:max-w-[230px] sm:rounded-[28px] lg:max-w-[242px]">
+                    <div className="relative mx-auto w-full max-w-[205px] rounded-[26px] bg-gradient-to-tr from-[#6D28D9]/55 via-[#1652F0]/45 to-[#38BDF8]/55 p-[2px] shadow-[0_18px_45px_rgba(98,118,182,0.35)] sm:max-w-[230px] sm:rounded-[28px] lg:max-w-[242px]">
                       <div className="overflow-hidden rounded-[24px] bg-[#0B0E14] sm:rounded-[26px]">
                         {activePreviewReel ? (
                           <video
@@ -3478,17 +3489,17 @@ export default function CamaraAlbumEvento({
                     {/* Controles de reproducción de la Vista Previa 9:16 */}
                     <div className="mt-3.5 flex w-full flex-col gap-2">
                       {activePreviewReel ? (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-white/[0.08] bg-[#141821] px-3 py-2">
-                          <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[11px] font-medium text-[#34D399]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-white/70 bg-white/50 px-3 py-2 backdrop-blur-md">
+                          <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[11px] font-bold text-[#17875D]">
                             <Play className="h-3 w-3 shrink-0 fill-current" />
                             <span className="truncate">{activePreviewReel.titulo}</span>
                           </span>
                           <button
                             type="button"
                             onClick={() => setActivePreviewReel(null)}
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/[0.10] bg-[#282F3E] px-3 py-1 text-center text-[10px] font-medium text-white shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.1)] transition hover:bg-[#343D4F] sm:w-auto"
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-3 py-1 text-center text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] active:translate-y-0 active:scale-[0.98] sm:w-auto"
                           >
-                            <Palette className="h-3 w-3 shrink-0 text-[#7DD3FC]" />
+                            <Palette className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                             <span>Volver al editor en vivo</span>
                           </button>
                         </div>
@@ -3497,10 +3508,10 @@ export default function CamaraAlbumEvento({
                           type="button"
                           disabled={reelSelectedIds.length === 0 || reelGenerating}
                           onClick={handleToggleLiveReelPreview}
-                          className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
+                          className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-none px-4 py-2 text-xs font-semibold text-white transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-45 ${
                             liveReelPlaying || reelAudioPreviewPlaying
-                              ? "border border-[#F472B6]/50 bg-gradient-to-r from-[#E11D48] to-[#EC4899] text-white shadow-[0_4px_14px_rgba(236,72,153,0.4)]"
-                              : "border border-white/[0.10] bg-[#282F3E] text-[#E2E8F0] shadow-[0_4px_12px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#333C4F] hover:text-white"
+                              ? "bg-[#4338CA] hover:bg-[#5B21B6]"
+                              : "bg-[#6D28D9] hover:bg-[#4338CA]"
                           }`}
                         >
                           {liveReelPlaying || reelAudioPreviewPlaying ? (
@@ -3521,16 +3532,16 @@ export default function CamaraAlbumEvento({
                     {/* Barra de progreso mientras se codifica y guarda el video */}
                     {reelGenerating && (
                       <div className="mt-3.5 w-full space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-medium text-[#7DD3FC]">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-[#6D28D9]">
                           <span className="inline-flex items-center gap-1.5">
                             <Hourglass className="h-3.5 w-3.5 shrink-0" />
                             <span>Renderizando y guardando Reel ({reelDurationSec}s)...</span>
                           </span>
                           <span>{reelProgress}%</span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#11151D]">
+                        <div className="h-2 w-full overflow-hidden rounded-full border border-white/60 bg-white/50">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] via-[#818CF8] to-[#F472B6] transition-all duration-150"
+                            className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#1652F0] to-[#38BDF8] transition-all duration-150"
                             style={{ width: `${reelProgress}%` }}
                           />
                         </div>
@@ -3541,7 +3552,7 @@ export default function CamaraAlbumEvento({
                       type="button"
                       disabled={reelGenerating || reelSelectedIds.length === 0}
                       onClick={handleGenerateAndSaveReel}
-                      className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#56B4FC]/45 bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-[#818CF8] px-5 py-3 text-xs font-semibold text-white shadow-[0_10px_28px_rgba(56,189,248,0.32),inset_0_1px_0_rgba(255,255,255,0.25)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+                      className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-5 py-3 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_12px_26px_rgba(67,56,202,0.42)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45"
                     >
                       {reelGenerating ? (
                         <>
@@ -3558,7 +3569,7 @@ export default function CamaraAlbumEvento({
                       )}
                     </button>
 
-                    <p className="mt-2.5 text-center text-[11px] leading-snug text-[#8A94A6]">
+                    <p className="mt-2.5 text-center text-[11px] leading-snug text-[#5E6B8A]">
                       Se guardará en la sección de Reels Creados con vigencia de {retention.retentionDays || 30} días.
                     </p>
                   </div>
@@ -3566,7 +3577,8 @@ export default function CamaraAlbumEvento({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+ document.body)
       )}
     </div>
   );

@@ -36,42 +36,42 @@ const DAY_NAMES = [
   { short: "D", medium: "Dom" },
 ];
 
-// Paleta de colores armónica con el Dashboard ("Tripler" style)
+// Paleta armónica con el sistema acrílico azul-lavanda de Mis Eventos
 const EVENT_PALETTES = [
   {
-    badgeBg: "bg-[#86B59F] text-white shadow-[#86B59F]/30",
-    cardBg: "bg-[#F2F8F5] border border-[#DCECE4] border-l-4 border-l-[#86B59F]",
-    avatarBg: "bg-[#86B59F] text-white",
-    accentText: "text-[#588B73]",
-    ringColor: "ring-[#86B59F]",
+    badgeBg: "bg-[#6D28D9] text-white shadow-[#6D28D9]/30",
+    cardBg: "bg-white/55 border border-white/80 border-l-4 border-l-[#6D28D9] backdrop-blur-xl",
+    avatarBg: "bg-[#6D28D9] text-white",
+    accentText: "text-[#6D28D9]",
+    ringColor: "ring-[#6D28D9]",
   },
   {
-    badgeBg: "bg-[#4A4A8A] text-white shadow-[#4A4A8A]/30",
-    cardBg: "bg-[#F3F3FA] border border-[#E2E2F2] border-l-4 border-l-[#4A4A8A]",
-    avatarBg: "bg-[#4A4A8A] text-white",
-    accentText: "text-[#4A4A8A]",
-    ringColor: "ring-[#4A4A8A]",
+    badgeBg: "bg-[#1652F0] text-white shadow-[#1652F0]/30",
+    cardBg: "bg-white/55 border border-white/80 border-l-4 border-l-[#1652F0] backdrop-blur-xl",
+    avatarBg: "bg-[#1652F0] text-white",
+    accentText: "text-[#1652F0]",
+    ringColor: "ring-[#1652F0]",
   },
   {
-    badgeBg: "bg-[#FF5B4D] text-white shadow-[#FF5B4D]/30",
-    cardBg: "bg-[#FFF4F2] border border-[#FCDCD8] border-l-4 border-l-[#FF5B4D]",
-    avatarBg: "bg-[#FF5B4D] text-white",
-    accentText: "text-[#E6483B]",
-    ringColor: "ring-[#FF5B4D]",
+    badgeBg: "bg-[#10B981] text-white shadow-[#10B981]/30",
+    cardBg: "bg-white/55 border border-white/80 border-l-4 border-l-[#10B981] backdrop-blur-xl",
+    avatarBg: "bg-[#10B981] text-white",
+    accentText: "text-[#059669]",
+    ringColor: "ring-[#10B981]",
   },
   {
-    badgeBg: "bg-[#C9B16B] text-white shadow-[#C9B16B]/30",
-    cardBg: "bg-[#FAF7EE] border border-[#EFE6CC] border-l-4 border-l-[#C9B16B]",
-    avatarBg: "bg-[#C9B16B] text-white",
-    accentText: "text-[#9A8035]",
-    ringColor: "ring-[#C9B16B]",
+    badgeBg: "bg-[#4338CA] text-white shadow-[#4338CA]/30",
+    cardBg: "bg-white/55 border border-white/80 border-l-4 border-l-[#4338CA] backdrop-blur-xl",
+    avatarBg: "bg-[#4338CA] text-white",
+    accentText: "text-[#4338CA]",
+    ringColor: "ring-[#4338CA]",
   },
   {
-    badgeBg: "bg-[#14141F] text-white shadow-[#14141F]/25",
-    cardBg: "bg-[#F6F7F9] border border-[#E4E6EE] border-l-4 border-l-[#14141F]",
-    avatarBg: "bg-[#14141F] text-white",
-    accentText: "text-[#14141F]",
-    ringColor: "ring-[#14141F]",
+    badgeBg: "bg-[#1B254B] text-white shadow-[#1B254B]/25",
+    cardBg: "bg-white/55 border border-white/80 border-l-4 border-l-[#1B254B] backdrop-blur-xl",
+    avatarBg: "bg-[#1B254B] text-white",
+    accentText: "text-[#1B254B]",
+    ringColor: "ring-[#1B254B]",
   },
 ];
 
@@ -255,19 +255,19 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
   return (
     <div className="font-wallet grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
       {/* =====================================================================
-          COLUMNA IZQUIERDA (7 COLS EN LG, 8 COLS EN XL): CALENDARIO MENSUAL
+          COLUMNA IZQUIERDA (7 COLS EN LG, 8 COLS EN XL): CALENDARIO MENSUAL ACRÍLICO
          ===================================================================== */}
       <div
         ref={calendarRef}
-        className="min-w-0 rounded-2xl border border-[#ECEEF2] bg-white p-3.5 shadow-[0_14px_38px_rgba(20,20,31,0.05)] sm:rounded-3xl sm:p-6 lg:col-span-7 xl:col-span-8 xl:p-8"
+        className="min-w-0 rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-3.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6 lg:col-span-7 xl:col-span-8 xl:p-7"
       >
         {/* Cabecera del Mes y Controles de Navegación */}
         <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-extrabold tracking-tight text-[#14141F] sm:text-2xl">
+            <h2 className="truncate text-lg font-extrabold tracking-tight text-[#1B254B] sm:text-2xl">
               {MONTH_NAMES[viewMonth]} {viewYear}
             </h2>
-            <p className="mt-0.5 text-[11px] text-[#8A8D9F] sm:text-xs">
+            <p className="mt-0.5 text-[11px] font-medium text-[#4E5A78] sm:text-xs">
               Toca un día señalado o una tarjeta para ubicar tu evento
             </p>
           </div>
@@ -280,7 +280,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                   setSelectedDateStr(null);
                   setHighlightedEventoId(null);
                 }}
-                className="rounded-full bg-[#F3F3FA] px-3 py-1.5 text-[11px] font-bold text-[#4A4A8A] transition hover:bg-[#4A4A8A] hover:text-white sm:px-3.5 sm:text-xs"
+                className="cursor-pointer rounded-none bg-[#6D28D9] px-3.5 py-2 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] sm:text-xs"
               >
                 Ver Todos ({enrichedEventos.length})
               </button>
@@ -288,14 +288,14 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
             <button
               type="button"
               onClick={handleGoToToday}
-              className="rounded-full border border-[#E4E6EE] bg-[#F6F7F9] px-3 py-1.5 text-[11px] font-bold text-[#14141F] transition hover:border-[#4A4A8A] hover:bg-[#4A4A8A] hover:text-white sm:text-xs"
+              className="cursor-pointer rounded-none bg-[#6D28D9] px-3.5 py-2 text-[11px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)] sm:text-xs"
             >
               Hoy
             </button>
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E6EE] bg-[#F6F7F9] text-xs font-bold text-[#14141F] transition hover:border-[#4A4A8A] hover:bg-[#4A4A8A] hover:text-white sm:h-9 sm:w-9 sm:text-sm"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-none bg-[#6D28D9] text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] sm:h-9 sm:w-9 sm:text-sm"
               aria-label="Mes anterior"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -303,7 +303,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
             <button
               type="button"
               onClick={handleNextMonth}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E6EE] bg-[#F6F7F9] text-xs font-bold text-[#14141F] transition hover:border-[#4A4A8A] hover:bg-[#4A4A8A] hover:text-white sm:h-9 sm:w-9 sm:text-sm"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-none bg-[#6D28D9] text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_8px_18px_rgba(67,56,202,0.38)] sm:h-9 sm:w-9 sm:text-sm"
               aria-label="Mes siguiente"
             >
               <ArrowRight className="h-4 w-4" />
@@ -311,8 +311,8 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
           </div>
         </div>
 
-        {/* Barra de Días de la Semana (Adaptativa para Móvil / Tablet / Desktop) */}
-        <div className="mb-2.5 grid grid-cols-7 rounded-xl bg-[#F4F5F7] py-2 text-center text-[11px] font-extrabold text-[#14141F] sm:mb-3 sm:rounded-2xl sm:py-3 sm:text-xs">
+        {/* Barra de Días de la Semana */}
+        <div className="mb-2.5 grid grid-cols-7 rounded-xl border border-white/75 bg-white/55 py-2 text-center text-[11px] font-extrabold text-[#1B254B] backdrop-blur-md sm:mb-3 sm:rounded-2xl sm:py-3 sm:text-xs">
           {DAY_NAMES.map((day) => (
             <div key={day.medium}>
               <span className="sm:hidden">{day.short}</span>
@@ -322,7 +322,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
         </div>
 
         {/* Cuadrícula del Calendario */}
-        <div className="grid grid-cols-7 overflow-hidden rounded-xl border-l border-t border-[#ECEEF2] sm:rounded-2xl">
+        <div className="grid grid-cols-7 overflow-hidden rounded-xl border-l border-t border-white/75 sm:rounded-2xl">
           {calendarCells.map((cell) => {
             const isSelected = selectedDateStr === cell.dateStr;
             const isToday = todayStr === cell.dateStr;
@@ -340,14 +340,14 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                     setHighlightedEventoId(null);
                   }
                 }}
-                className={`min-h-[62px] min-w-0 cursor-pointer border-b border-r border-[#ECEEF2] p-1 transition sm:min-h-[88px] sm:p-2 md:min-h-[104px] md:p-2.5 xl:min-h-[112px] xl:p-3 ${
+                className={`min-h-[62px] min-w-0 cursor-pointer border-b border-r border-white/75 p-1 transition sm:min-h-[88px] sm:p-2 md:min-h-[104px] md:p-2.5 xl:min-h-[112px] xl:p-3 ${
                   !cell.isCurrentMonth
-                    ? "bg-[#FAFBFD] text-[#C5C8D6]"
+                    ? "bg-white/25 text-[#8F9BBA]"
                     : isSelected
-                    ? "bg-[#F3F3FA]/75 ring-2 ring-inset ring-[#4A4A8A]"
+                    ? "bg-white/78 ring-2 ring-inset ring-[#6D28D9]"
                     : hasEvents
-                    ? "bg-[#F6F7F9] hover:bg-[#F3F3FA]/50"
-                    : "bg-white hover:bg-[#FAFBFD]"
+                    ? "bg-white/62 hover:bg-white/78"
+                    : "bg-white/46 hover:bg-white/68"
                 }`}
               >
                 {/* Número del día */}
@@ -355,17 +355,17 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                   <span
                     className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-extrabold sm:h-6 sm:w-6 sm:text-xs ${
                       isToday
-                        ? "bg-[#FF5B4D] text-white shadow-2xs"
+                        ? "bg-[#6D28D9] text-white shadow-2xs"
                         : cell.isCurrentMonth
-                        ? "text-[#14141F]"
-                        : "text-[#C5C8D6]"
+                        ? "text-[#1B254B]"
+                        : "text-[#8F9BBA]"
                     }`}
                   >
                     {String(cell.dayNum).padStart(2, "0")}
                   </span>
 
                   {hasEvents && (
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#86B59F] sm:h-2 sm:w-2" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981] sm:h-2 sm:w-2" />
                   )}
                 </div>
 
@@ -384,11 +384,11 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                             handleFocusEventOnCalendar(ev, false);
                           }}
                           title={`${ev.nombre} (${ev.hora_evento || "20:00"} hrs)`}
-                          className={`group flex w-full min-w-0 items-center justify-center gap-1 rounded-md px-1 py-0.5 text-[9px] font-extrabold shadow-xs transition sm:justify-start sm:rounded-lg sm:px-2 sm:py-1 sm:text-[10px] ${
+                          className={`group flex w-full min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1 py-0.5 text-[9px] font-extrabold shadow-xs transition sm:justify-start sm:rounded-lg sm:px-2 sm:py-1 sm:text-[10px] ${
                             ev.palette.badgeBg
                           } ${
                             isEvHighlighted
-                              ? "ring-2 ring-[#14141F]"
+                              ? "ring-2 ring-[#1B254B]"
                               : "opacity-95 hover:opacity-100"
                           }`}
                         >
@@ -411,7 +411,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                         e.stopPropagation();
                         onCreateNew(cell.dateStr);
                       }}
-                      className="flex w-full items-center justify-center gap-1 rounded-md bg-[#4A4A8A] px-1 py-1 text-center text-[8px] leading-tight font-extrabold text-white shadow-xs transition hover:bg-[#FF5B4D] sm:rounded-lg sm:px-2 sm:py-1.5 sm:text-[10px]"
+                      className="flex w-full cursor-pointer items-center justify-center gap-1 rounded-none bg-[#6D28D9] px-1 py-1 text-center text-[8px] leading-tight font-semibold text-white shadow-xs transition hover:bg-[#4338CA] sm:px-2 sm:py-1.5 sm:text-[10px]"
                     >
                       <Plus className="hidden h-3 w-3 shrink-0 sm:inline" />
                       <span>Crear Evento</span>
@@ -425,15 +425,15 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
 
         {/* Vista rápida en Móvil y Tablet Vertical cuando se toca un día con eventos */}
         {selectedDayEvents.length > 0 && (
-          <div className="mt-4 rounded-2xl border border-[#ECEEF2] bg-[#F6F7F9] p-3.5 lg:hidden">
+          <div className="mt-4 rounded-2xl border border-white/80 bg-white/55 p-3.5 backdrop-blur-xl lg:hidden">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#4A4A8A]">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6D28D9]">
                 Eventos del {formatShortDate(selectedDateStr)}
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedDateStr(null)}
-                className="inline-flex items-center justify-center rounded-lg p-1 text-[#8A8D9F] hover:bg-black/5 hover:text-[#14141F]"
+                className="inline-flex cursor-pointer items-center justify-center rounded-none bg-[#6D28D9] p-1 text-white transition hover:bg-[#4338CA]"
                 aria-label="Cerrar detalle del día"
               >
                 <X className="h-3.5 w-3.5" />
@@ -447,7 +447,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                 return (
                   <div
                     key={ev.idevento}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-2.5 shadow-2xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/75 p-2.5 shadow-2xs"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
@@ -455,7 +455,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                       >
                         {ev.codeNum}
                       </span>
-                      <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-[#ECEEF2] bg-[#2D3047] shadow-2xs">
+                      <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white bg-[#1B254B] shadow-2xs">
                         <img
                           src={coverThumb}
                           alt={`Invitación de ${ev.nombre}`}
@@ -468,14 +468,14 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-extrabold text-[#14141F]">
+                        <p className="truncate text-xs font-extrabold text-[#1B254B]">
                           {ev.nombre}
                         </p>
-                        <p className="flex items-center gap-1 truncate text-[10px] text-[#8A8D9F]">
-                          <Clock className="h-3 w-3 shrink-0 text-[#4A4A8A]" />
+                        <p className="flex items-center gap-1 truncate text-[10px] text-[#4E5A78]">
+                          <Clock className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                           <span>{ev.hora_evento || "20:00"} hrs</span>
                           <span>•</span>
-                          <MapPin className="h-3 w-3 shrink-0 text-[#FF5B4D]" />
+                          <MapPin className="h-3 w-3 shrink-0 text-[#1652F0]" />
                           <span className="truncate">
                             {ev.lugar || "Salón por definir"}
                           </span>
@@ -485,7 +485,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                     <button
                       type="button"
                       onClick={() => onOpenEvento(ev.idevento, "invitation")}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#4A4A8A] px-2.5 py-1.5 text-[10px] font-extrabold text-white shadow-2xs transition hover:bg-[#3F3F7A]"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-3 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition hover:bg-[#4338CA]"
                     >
                       <span>Abrir</span>
                       <ArrowRight className="h-3 w-3 shrink-0" />
@@ -499,16 +499,16 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
       </div>
 
       {/* =====================================================================
-          COLUMNA DERECHA (5 COLS EN LG, 4 COLS EN XL): TARJETAS DE EVENTOS
+          COLUMNA DERECHA (5 COLS EN LG, 4 COLS EN XL): TARJETAS DE EVENTOS ACRÍLICAS
          ===================================================================== */}
-      <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#ECEEF2] bg-white p-4 shadow-[0_14px_38px_rgba(20,20,31,0.05)] sm:rounded-3xl sm:p-6 lg:col-span-5 xl:col-span-4 xl:p-7">
+      <div className="flex min-w-0 flex-col justify-between rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6 lg:col-span-5 xl:col-span-4 xl:p-7">
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECEEF2] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/60 pb-4">
             <div className="min-w-0">
-              <h3 className="text-lg font-extrabold tracking-tight text-[#14141F] sm:text-xl">
+              <h3 className="text-lg font-extrabold tracking-tight text-[#1B254B] sm:text-xl">
                 Eventos Agendados
               </h3>
-              <p className="mt-0.5 truncate text-xs text-[#8A8D9F]">
+              <p className="mt-0.5 truncate text-xs font-medium text-[#4E5A78]">
                 {selectedDateStr
                   ? `Fecha seleccionada: ${formatShortDate(selectedDateStr)}`
                   : `${enrichedEventos.length} eventos registrados en tu calendario`}
@@ -517,7 +517,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
             <button
               type="button"
               onClick={() => onCreateNew(selectedDateStr || "")}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FF5B4D] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(255,91,77,0.3)] transition hover:bg-[#F24C3E]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)]"
             >
               <Plus className="h-3.5 w-3.5 shrink-0" />
               <span>Nuevo</span>
@@ -526,23 +526,22 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
 
           {enrichedEventos.length === 0 ? (
             <div className="py-10 text-center sm:py-12">
-              <p className="text-sm font-bold text-[#14141F]">
+              <p className="text-sm font-extrabold text-[#1B254B]">
                 No tienes eventos programados
               </p>
-              <p className="mt-1 text-xs text-[#8A8D9F]">
+              <p className="mt-1 text-xs font-medium text-[#4E5A78]">
                 Crea tu primer evento para visualizarlo en el calendario.
               </p>
               <button
                 type="button"
                 onClick={() => onCreateNew(selectedDateStr || "")}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#FF5B4D] px-5 py-2 text-xs font-bold text-white shadow-[0_8px_18px_rgba(255,91,77,0.3)] transition hover:bg-[#F24C3E]"
+                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-[0_10px_22px_rgba(67,56,202,0.40)]"
               >
                 <Plus className="h-3.5 w-3.5 shrink-0" />
                 <span>Crear Evento</span>
               </button>
             </div>
           ) : (
-            /* En Tablet vertical (md) muestra 2 columnas; en Móvil y Desktop lateral muestra 1 columna */
             <div className="mt-3 grid max-h-[540px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:mt-4 md:grid-cols-2 lg:max-h-[620px] lg:grid-cols-1">
               {enrichedEventos.map((ev) => {
                 const isSelectedCard =
@@ -556,7 +555,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                   <div
                     key={ev.idevento}
                     onClick={() => handleFocusEventOnCalendar(ev, true)}
-                    className={`min-w-0 cursor-pointer rounded-2xl px-3 py-2 transition hover:-translate-y-0.5 hover:shadow-md sm:px-3.5 sm:py-2.5 ${
+                    className={`min-w-0 cursor-pointer rounded-2xl px-3.5 py-3 transition hover:-translate-y-0.5 hover:bg-white/75 hover:shadow-md ${
                       ev.palette.cardBg
                     } ${
                       isSelectedCard
@@ -566,7 +565,6 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                   >
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="min-w-0 flex-1">
-                        {/* Fila superior en una sola línea: Insignia circular + Tipo + Fecha */}
                         <div className="flex items-center justify-between gap-1.5">
                           <div className="flex min-w-0 items-center gap-1.5">
                             <span
@@ -574,25 +572,24 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                             >
                               {ev.codeNum}
                             </span>
-                            <span className="truncate rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#14141F] shadow-2xs">
+                            <span className="truncate rounded-lg border border-white/75 bg-white/70 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#1B254B]">
                               {ev.tipo_evento || "Evento"}
                             </span>
                           </div>
-                          <span className="shrink-0 text-[10px] font-bold text-[#8A8D9F]">
+                          <span className="shrink-0 text-[10px] font-bold text-[#4E5A78]">
                             {formatShortDate(ev.dateStr)}
                           </span>
                         </div>
 
-                        {/* Título del Evento y Horario/Lugar compactos */}
                         <div className="mt-1.5">
-                          <h4 className="truncate text-xs font-extrabold leading-tight tracking-tight text-[#14141F] sm:text-sm">
+                          <h4 className="truncate text-xs font-extrabold leading-tight tracking-tight text-[#1B254B] sm:text-sm">
                             {ev.nombre}
                           </h4>
-                          <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] font-medium leading-tight text-[#8A8D9F]">
-                            <Clock className="h-3 w-3 shrink-0 text-[#4A4A8A]" />
+                          <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] font-medium leading-tight text-[#4E5A78]">
+                            <Clock className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                             <span>{ev.hora_evento || "20:00"} hrs</span>
                             <span>•</span>
-                            <MapPin className="h-3 w-3 shrink-0 text-[#FF5B4D]" />
+                            <MapPin className="h-3 w-3 shrink-0 text-[#1652F0]" />
                             <span className="truncate">
                               {ev.lugar || "Salón por definir"}
                             </span>
@@ -600,8 +597,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                         </div>
                       </div>
 
-                      {/* Miniatura de la invitación virtual (o imagen genérica automática si no tiene) */}
-                      <div className="h-12 w-10 shrink-0 overflow-hidden rounded-xl border border-white bg-[#2D3047] shadow-xs">
+                      <div className="h-12 w-10 shrink-0 overflow-hidden rounded-xl border border-white bg-[#1B254B] shadow-xs">
                         <img
                           src={coverThumb}
                           alt={`Invitación de ${ev.nombre}`}
@@ -615,10 +611,9 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                       </div>
                     </div>
 
-                    {/* Pie de tarjeta compacto: Confirmados y botón para abrir el Gestor */}
-                    <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-[#14141F]/10 pt-1.5 text-[10px]">
-                      <span className="inline-flex items-center gap-1 font-bold text-[#14141F]">
-                        <Users className="h-3 w-3 shrink-0 text-[#4A4A8A]" />
+                    <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/60 pt-2 text-[10px]">
+                      <span className="inline-flex items-center gap-1 font-bold text-[#1B254B]">
+                        <Users className="h-3 w-3 shrink-0 text-[#6D28D9]" />
                         <span>
                           {ev.pases_confirmados || 0}/{ev.capacidad} confirmados
                         </span>
@@ -629,7 +624,7 @@ function CalendarioEventos({ eventos = [], onOpenEvento, onCreateNew }) {
                           e.stopPropagation();
                           onOpenEvento(ev.idevento, "invitation");
                         }}
-                        className={`inline-flex shrink-0 items-center gap-1 font-extrabold ${ev.palette.accentText} hover:underline`}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-none bg-[#6D28D9] px-2.5 py-1 text-[10px] font-semibold text-white shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#4338CA]"
                       >
                         <span>Abrir Evento</span>
                         <ArrowRight className="h-3 w-3 shrink-0" />

@@ -11,6 +11,7 @@ import {
   GlassWater,
   Handshake,
   Hourglass,
+  Lock,
   LogIn,
   LogOut,
   Music,
@@ -93,6 +94,8 @@ export default function ProveedoresRegistroPage() {
   const [nuevoPaqueteTrigger, setNuevoPaqueteTrigger] = useState(0);
   const [sidebarInfo, setSidebarInfo] = useState({
     registrado: false,
+    tieneSucursal: false,
+    totalSucursales: 0,
     nombreComercial: "",
     estatusPerfil: "En revisión",
     tipoPersona: "fisica",
@@ -318,13 +321,26 @@ export default function ProveedoresRegistroPage() {
                   setNuevoPaqueteTrigger((n) => n + 1);
                   setSidebarOpen(false);
                 }}
-                className="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold text-[#8E94B2] transition hover:bg-[#23263A]/50 hover:text-white"
+                title={
+                  sidebarInfo.registrado && sidebarInfo.tieneSucursal
+                    ? "Agregar un nuevo paquete o servicio"
+                    : "Bloqueado hasta completar tu perfil y registrar al menos 1 sucursal"
+                }
+                className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
+                  sidebarInfo.registrado && sidebarInfo.tieneSucursal
+                    ? "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                    : "text-[#8E94B2]/65 hover:bg-[#23263A]/35"
+                }`}
               >
                 <span className="flex items-center gap-3">
                   <Sparkles className="h-4 w-4 shrink-0 stroke-[2]" />
                   <span>Agregar Paquete</span>
                 </span>
-                <Plus className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-[#4CE0B3]" />
+                {sidebarInfo.registrado && sidebarInfo.tieneSucursal ? (
+                  <Plus className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-[#4CE0B3]" />
+                ) : (
+                  <Lock className="h-3.5 w-3.5 shrink-0 stroke-[2.2] text-amber-300" />
+                )}
               </button>
 
               <button
@@ -433,6 +449,20 @@ export default function ProveedoresRegistroPage() {
                   </strong>
                 </div>
                 <div className="flex items-center justify-between">
+                  <span>Sucursales:</span>
+                  <strong
+                    className={
+                      sidebarInfo.totalSucursales > 0
+                        ? "text-[#4CE0B3]"
+                        : "text-amber-300"
+                    }
+                  >
+                    {sidebarInfo.totalSucursales > 0
+                      ? sidebarInfo.totalSucursales
+                      : "0 (Requerida)"}
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between">
                   <span>Publicados:</span>
                   <strong className="text-[#4CE0B3]">
                     {sidebarInfo.paquetesAcordados} de {sidebarInfo.totalPaquetes}
@@ -463,9 +493,16 @@ export default function ProveedoresRegistroPage() {
               onTabChange={setDashboardTab}
               triggerNuevoPaquete={nuevoPaqueteTrigger}
               onOpenMobileSidebar={() => setSidebarOpen(true)}
-              onDataChanged={(data) =>
+              onDataChanged={(data) => {
+                const sucsArr = Array.isArray(data?.sucursales)
+                  ? data.sucursales
+                  : [];
                 setSidebarInfo({
                   registrado: Boolean(data?.registrado),
+                  tieneSucursal: Boolean(
+                    data?.tieneSucursal || sucsArr.length > 0
+                  ),
+                  totalSucursales: sucsArr.length,
                   nombreComercial: data?.perfil?.nombre_comercial || "",
                   estatusPerfil: data?.perfil?.estatus_perfil || "En revisión",
                   tipoPersona:
@@ -478,8 +515,8 @@ export default function ProveedoresRegistroPage() {
                   totalVentas: Array.isArray(data?.ventasAsignadas)
                     ? data.ventasAsignadas.length
                     : 0,
-                })
-              }
+                });
+              }}
             />
           </main>
         </div>

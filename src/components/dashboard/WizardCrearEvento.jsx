@@ -79,8 +79,8 @@ function WizardCrearEvento({ onCreateEvento, onCancel, initialDate = "" }) {
     hora_evento: "20:00",
     fecha_limite_rsvp_activa: false,
     fecha_limite_rsvp: "",
-    estado_evento: "Ningúno",
-    municipio: "Ningúno",
+    estado_evento: "",
+    municipio: "",
     lugar: "",
     direccion: "",
     capacidad: 100,
@@ -125,13 +125,16 @@ function WizardCrearEvento({ onCreateEvento, onCancel, initialDate = "" }) {
     setError("");
   };
 
+  const esZonaValida = (val) => {
+    const limpio = String(val || "").trim();
+    return Boolean(limpio && !/^ning[uú]no$/i.test(limpio));
+  };
+
   const buildWizardPayload = (currentForm) => {
-    const esNinguno =
-      !currentForm.estado_evento || currentForm.estado_evento === "Ningúno";
     return {
       ...currentForm,
-      estado_evento: esNinguno ? "Ningúno" : currentForm.estado_evento,
-      municipio: esNinguno ? "Ningúno" : currentForm.municipio || "Ningúno",
+      estado_evento: String(currentForm.estado_evento || "").trim(),
+      municipio: String(currentForm.municipio || "").trim(),
       mensaje_invitacion:
         String(currentForm.mensaje_invitacion || "").trim() ||
         `Te invitamos cordialmente a celebrar con nosotros "${currentForm.nombre}". ¡Tu presencia hará esta noche inolvidable!`,
@@ -139,7 +142,12 @@ function WizardCrearEvento({ onCreateEvento, onCancel, initialDate = "" }) {
   };
 
   const syncWizardAutoSave = async (currentForm) => {
-    if (!String(currentForm?.nombre || "").trim() || !currentForm?.fecha_evento) {
+    if (
+      !String(currentForm?.nombre || "").trim() ||
+      !currentForm?.fecha_evento ||
+      !esZonaValida(currentForm?.estado_evento) ||
+      !esZonaValida(currentForm?.municipio)
+    ) {
       return autoSaveIdRef.current;
     }
     if (autoSavingPromiseRef.current) {
@@ -167,7 +175,14 @@ function WizardCrearEvento({ onCreateEvento, onCancel, initialDate = "" }) {
   };
 
   useEffect(() => {
-    if (!String(form.nombre || "").trim() || !form.fecha_evento) return;
+    if (
+      !String(form.nombre || "").trim() ||
+      !form.fecha_evento ||
+      !esZonaValida(form.estado_evento) ||
+      !esZonaValida(form.municipio)
+    ) {
+      return;
+    }
     const timer = setTimeout(() => {
       syncWizardAutoSave(form);
     }, 1200);
@@ -201,6 +216,14 @@ function WizardCrearEvento({ onCreateEvento, onCancel, initialDate = "" }) {
       }
     }
     if (step === 2) {
+      if (!esZonaValida(form.estado_evento)) {
+        setError("Selecciona obligatoriamente el Estado donde se realizará el evento.");
+        return;
+      }
+      if (!esZonaValida(form.municipio)) {
+        setError("Selecciona obligatoriamente el Municipio donde se realizará el evento.");
+        return;
+      }
       if (!form.lugar.trim()) {
         setError("Ingresa el nombre del salón, jardín o lugar del evento.");
         return;
@@ -217,6 +240,11 @@ function WizardCrearEvento({ onCreateEvento, onCancel, initialDate = "" }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!esZonaValida(form.estado_evento) || !esZonaValida(form.municipio)) {
+      setStep(2);
+      setError("El Estado y el Municipio del evento son obligatorios.");
+      return;
+    }
     setSubmitting(true);
     setError("");
     try {
@@ -518,33 +546,24 @@ function WizardCrearEvento({ onCreateEvento, onCancel, initialDate = "" }) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
               <div className="min-w-0">
                 <label className="mb-1 block text-[9px] font-bold uppercase tracking-wider text-[#14141F]">
-                  Estado
+                  Estado *
                 </label>
                 <select
-                  value={form.estado_evento || "Ningúno"}
+                  required
+                  value={esZonaValida(form.estado_evento) ? form.estado_evento : ""}
                   onChange={(e) => {
                     const nuevoEstado = e.target.value;
-                    if (nuevoEstado === "Ningúno") {
-                      setForm((prev) => ({
-                        ...prev,
-                        estado_evento: "Ningúno",
-                        municipio: "Ningúno",
-                      }));
-                    } else {
-                      const listaMun =
-                        catalogos.municipiosPorEstado?.[nuevoEstado] || [];
-                      setForm((prev) => ({
-                        ...prev,
-                        estado_evento: nuevoEstado,
-                        municipio: listaMun[0] || "Ningúno",
-                      }));
-                    }
+                    setForm((prev) => ({
+                      ...prev,
+                      estado_evento: nuevoEstado,
+                      municipio: "",
+                    }));
                     setError("");
                   }}
                   className="h-[31px] w-full max-w-full truncate rounded-lg border border-[#E4E6EE] bg-[#F6F7F9] px-3 py-1 text-[10px] font-semibold leading-tight text-[#14141F] outline-none transition focus:border-[#4A4A8A] focus:bg-white"
                 >
-                  <option value="Ningúno" className="text-[10px]">
-                    Ningúno
+                  <option value="" disabled className="text-[10px]">
+                    — Selecciona un Estado —
                   </option>
                   {(catalogos.estados || []).map((est) => (
                     <option
@@ -560,31 +579,31 @@ function WizardCrearEvento({ onCreateEvento, onCancel, initialDate = "" }) {
 
               <div className="min-w-0">
                 <label className="mb-1 block text-[9px] font-bold uppercase tracking-wider text-[#14141F]">
-                  Municipio
+                  Municipio *
                 </label>
                 <select
+                  required
                   value={
-                    form.estado_evento === "Ningúno"
-                      ? "Ningúno"
-                      : form.municipio || "Ningúno"
+                    esZonaValida(form.estado_evento) && esZonaValida(form.municipio)
+                      ? form.municipio
+                      : ""
                   }
-                  disabled={form.estado_evento === "Ningúno"}
+                  disabled={!esZonaValida(form.estado_evento)}
                   onChange={(e) => updateField("municipio", e.target.value)}
                   className="h-[31px] w-full max-w-full truncate rounded-lg border border-[#E4E6EE] bg-[#F6F7F9] px-3 py-1 text-[10px] font-semibold leading-tight text-[#14141F] outline-none transition focus:border-[#4A4A8A] focus:bg-white disabled:cursor-not-allowed disabled:bg-[#F6F7F9]/75 disabled:text-[#14141F]/50"
                 >
-                  {form.estado_evento === "Ningúno" ? (
-                    <option value="Ningúno" className="text-[10px]">
-                      Ningúno
+                  <option value="" disabled className="text-[10px]">
+                    {esZonaValida(form.estado_evento)
+                      ? "— Selecciona un Municipio —"
+                      : "Primero selecciona un Estado"}
+                  </option>
+                  {(
+                    catalogos.municipiosPorEstado?.[form.estado_evento] || []
+                  ).map((mun) => (
+                    <option key={mun} value={mun} className="text-[10px]">
+                      {mun}
                     </option>
-                  ) : (
-                    (
-                      catalogos.municipiosPorEstado?.[form.estado_evento] || []
-                    ).map((mun) => (
-                      <option key={mun} value={mun} className="text-[10px]">
-                        {mun}
-                      </option>
-                    ))
-                  )}
+                  ))}
                 </select>
               </div>
 
