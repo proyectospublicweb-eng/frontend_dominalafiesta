@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { cleanFeedbackMessage } from "../../utils/feedback.js";
+import NotificationModal from "../NotificationModal.jsx";
 import {
   Building2,
   Calendar,
@@ -113,9 +115,11 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
 
   const showToast = (msg, isErr = false) => {
     if (isErr) {
+      setNotice("");
       setErrorMsg(msg);
       setTimeout(() => setErrorMsg(""), 5000);
     } else {
+      setErrorMsg("");
       setNotice(msg);
       setTimeout(() => setNotice(""), 4500);
     }
@@ -319,16 +323,18 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
 
   return (
     <div className="min-w-0 max-w-full space-y-5 text-[#1B254B]">
-      {notice && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-[#10B981] bg-[#1B254B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
-          {notice}
-        </div>
-      )}
-      {errorMsg && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-rose-400 bg-rose-950 px-4 py-3 text-xs font-bold text-rose-100 shadow-2xl sm:left-auto sm:max-w-md">
-          ⚠️ {errorMsg}
-        </div>
-      )}
+      <NotificationModal
+        open={Boolean(notice)}
+        type="success"
+        message={cleanFeedbackMessage(notice)}
+        onClose={() => setNotice("")}
+      />
+      <NotificationModal
+        open={Boolean(errorMsg)}
+        type="error"
+        message={cleanFeedbackMessage(errorMsg)}
+        onClose={() => setErrorMsg("")}
+      />
 
       {/* CABECERA EXCLUSIVA ADMINISTRADOR */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">

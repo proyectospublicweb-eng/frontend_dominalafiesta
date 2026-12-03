@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  cleanFeedbackMessage,
+  inferFeedbackType,
+} from "../../utils/feedback.js";
+import NotificationModal from "../NotificationModal.jsx";
+import Portal from "../Portal.jsx";
+import {
   AlarmClock,
   AlertTriangle,
   Bell,
@@ -3345,15 +3351,17 @@ function GestorEvento({
 
   return (
     <div className="space-y-6">
-      {/* Notificación flotante */}
-      {toast && (
-        <div className="fixed bottom-4 left-4 right-4 z-50 rounded-xl border border-[#6C7EE1]/50 bg-[#142257]/95 px-4 py-3 text-center text-xs font-semibold text-[#6C7EE1] shadow-[0_0_25px_rgba(21,178,245,0.25)] backdrop-blur-md sm:bottom-6 sm:left-auto sm:right-6 sm:px-5 sm:text-left">
-          {toast}
-        </div>
-      )}
+      {/* Notificación emergente */}
+      <NotificationModal
+        open={Boolean(toast)}
+        type={inferFeedbackType(toast)}
+        message={cleanFeedbackMessage(toast)}
+        onClose={() => setToast("")}
+      />
 
       {/* Modal de Advertencia cuando se sobrepasa el Número de Invitados Permitidos al compartir por WhatsApp o Correo */}
       {guestLimitWarningModal && (
+        <Portal>
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
           <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
             <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
@@ -3485,6 +3493,7 @@ function GestorEvento({
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* =====================================================================

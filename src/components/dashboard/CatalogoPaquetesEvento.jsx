@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { cleanFeedbackMessage } from "../../utils/feedback.js";
+import NotificationModal from "../NotificationModal.jsx";
+import Portal from "../Portal.jsx";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -358,9 +361,11 @@ export default function CatalogoPaquetesEvento({
 
   const showToast = (msg, isErr = false) => {
     if (isErr) {
+      setNotice("");
       setErrorMsg(msg);
       setTimeout(() => setErrorMsg(""), 5000);
     } else {
+      setErrorMsg("");
       setNotice(msg);
       setTimeout(() => setNotice(""), 4500);
     }
@@ -963,17 +968,19 @@ export default function CatalogoPaquetesEvento({
 
   return (
     <div className="min-w-0 max-w-full space-y-5 text-[#18192B]">
-      {/* NOTIFICACIONES FLOTANTES */}
-      {notice && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-[#16C784] bg-[#18192B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
-          {notice}
-        </div>
-      )}
-      {errorMsg && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-rose-400 bg-rose-950 px-4 py-3 text-xs font-bold text-rose-100 shadow-2xl sm:left-auto sm:max-w-md">
-          ⚠️ {errorMsg}
-        </div>
-      )}
+      {/* NOTIFICACIONES EMERGENTES */}
+      <NotificationModal
+        open={Boolean(notice)}
+        type="success"
+        message={cleanFeedbackMessage(notice)}
+        onClose={() => setNotice("")}
+      />
+      <NotificationModal
+        open={Boolean(errorMsg)}
+        type="error"
+        message={cleanFeedbackMessage(errorMsg)}
+        onClose={() => setErrorMsg("")}
+      />
 
       {isAdminPreview && (
         <div className="flex flex-col justify-between gap-2 rounded-none border-l-4 border-amber-500 bg-amber-50 px-4 py-3 text-xs text-amber-950 shadow-2xs sm:flex-row sm:items-center">
@@ -2169,6 +2176,7 @@ export default function CatalogoPaquetesEvento({
           MODAL DETALLE DEL PAQUETE (100% ANÓNIMO BAJO MARCA RECUERDALO.COM.MX)
          ===================================================================== */}
       {detallePaquete && (
+        <Portal>
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B254B]/55 p-2 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={() => setDetallePaquete(null)}
@@ -2336,12 +2344,14 @@ export default function CatalogoPaquetesEvento({
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       {/* =====================================================================
           FORMULARIO FLOTANTE PARA REALIZAR PEDIDO (INDIVIDUAL O CARRITO)
          ===================================================================== */}
       {checkoutModal && (
+        <Portal>
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-[#1B254B]/55 p-2 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={() => !enviandoPedido && setCheckoutModal(null)}
@@ -2747,12 +2757,14 @@ export default function CatalogoPaquetesEvento({
             )}
           </div>
         </div>
+        </Portal>
       )}
 
       {/* =====================================================================
           FORMULARIO FLOTANTE OBLIGATORIO DE ESTADO Y MUNICIPIO ("NINGÚN EVENTO")
          ===================================================================== */}
       {modalZonaOpen && (
+        <Portal>
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-3 backdrop-blur-xs sm:p-4"
           onClick={handleCerrarZonaModal}
@@ -2875,6 +2887,7 @@ export default function CatalogoPaquetesEvento({
             </form>
           </div>
         </div>
+        </Portal>
       )}
     </div>
   );

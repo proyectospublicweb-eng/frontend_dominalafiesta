@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Portal from "../components/Portal.jsx";
 import {
   AlertCircle,
   ArrowRight,
@@ -731,6 +732,7 @@ export default function ProveedoresRegistroPage() {
           MODAL FLOTANTE DE INICIO DE SESIÓN Y REGISTRO DE PROVEEDOR (`/proveedores`)
          ===================================================================== */}
       {loginModalOpen && (
+        <Portal>
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/60 p-4 backdrop-blur-xs"
           onClick={() =>
@@ -971,6 +973,7 @@ export default function ProveedoresRegistroPage() {
             </form>
           )}
         </div>
+        </Portal>
       )}
     </div>
   );

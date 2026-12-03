@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import Portal from "../components/Portal.jsx";
 import {
   getEventosRequest,
   getMisInvitacionesRequest,
@@ -1471,6 +1472,7 @@ function HomePage() {
 
       {/* Formulario Flotante de Confirmación para Eliminar Evento (Estilo Acrílico Unificado) */}
       {eventoToDelete && (
+        <Portal>
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-xs"
           onClick={() => !deletingEvento && setEventoToDelete(null)}
@@ -1545,6 +1547,7 @@ function HomePage() {
             </div>
           </form>
         </div>
+        </Portal>
       )}
     </div>
   );

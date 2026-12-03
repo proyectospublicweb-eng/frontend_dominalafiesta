@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  cleanFeedbackMessage,
+  inferFeedbackType,
+} from "../../utils/feedback.js";
+import NotificationModal from "../NotificationModal.jsx";
+import {
   BarChart3,
   Calendar,
   Camera,
@@ -554,11 +559,12 @@ export default function PanelAdminGlobal({
 
   return (
     <div className="min-w-0 max-w-full space-y-5 sm:space-y-6">
-      {notice && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-2xl border border-[#6C7EE1]/40 bg-[#1B254B] px-4 py-3 text-xs font-bold text-white shadow-xl sm:left-auto sm:max-w-md">
-          {notice}
-        </div>
-      )}
+      <NotificationModal
+        open={Boolean(notice)}
+        type={inferFeedbackType(notice)}
+        message={cleanFeedbackMessage(notice)}
+        onClose={() => setNotice("")}
+      />
 
       {/* Encabezado Exclusivo de Administradores (solo cuando se muestra completo) */}
       {sectionMode === "all" && (

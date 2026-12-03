@@ -15,6 +15,11 @@ import {
   X,
 } from "lucide-react";
 import PasswordField from "../components/PasswordField.jsx";
+import {
+  cleanFeedbackMessage,
+  inferFeedbackType,
+} from "../utils/feedback.js";
+import NotificationModal from "../components/NotificationModal.jsx";
 import PanelAdminPedidosEventos from "../components/dashboard/PanelAdminPedidosEventos.jsx";
 import AdminProveedoresModulo from "../components/dashboard/AdminProveedoresModulo.jsx";
 import PanelAdminGlobal from "../components/dashboard/PanelAdminGlobal.jsx";
@@ -302,11 +307,12 @@ export default function AdministracionRecPage() {
 
   return (
     <div className="font-wallet flex min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] text-[#1B254B]">
-      {toastMsg && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-[#10B981] bg-[#1B254B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
-          {toastMsg}
-        </div>
-      )}
+      <NotificationModal
+        open={Boolean(toastMsg)}
+        type={inferFeedbackType(toastMsg)}
+        message={cleanFeedbackMessage(toastMsg)}
+        onClose={() => setToastMsg("")}
+      />
 
       {/* Overlay móvil para el panel izquierdo */}
       {sidebarOpen && (

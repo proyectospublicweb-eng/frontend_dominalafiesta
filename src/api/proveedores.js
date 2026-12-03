@@ -59,6 +59,15 @@ export const actualizarConfigVitrinaAdminRequest = (payload) =>
 export const actualizarEstatusProveedorAdminRequest = (idProveedor, payload) =>
   instanceAxios.put(`/admin/proveedores/${idProveedor}/estatus`, payload);
 
+export const actualizarInfoComercialProveedorAdminRequest = (
+  idProveedor,
+  payload
+) =>
+  instanceAxios.put(
+    `/admin/proveedores/${idProveedor}/info-comercial`,
+    payload
+  );
+
 export const enviarPropuestaComisionPaqueteAdminRequest = (
   idPaquete,
   payload

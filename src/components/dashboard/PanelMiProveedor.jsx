@@ -21,6 +21,7 @@ import {
   MapPin,
   Menu,
   MessageSquare,
+  Navigation,
   Package,
   PauseCircle,
   PlayCircle,
@@ -37,6 +38,10 @@ import {
   X,
 } from "lucide-react";
 import catalogosMexico from "../../utils/catalogosMexico.json";
+import { useGoogleMapsLocation } from "../../utils/googleMaps.js";
+import { cleanFeedbackMessage } from "../../utils/feedback.js";
+import NotificationModal from "../NotificationModal.jsx";
+import Portal from "../Portal.jsx";
 import {
   getMiPerfilProveedorRequest,
   guardarMiPerfilProveedorRequest,
@@ -57,6 +62,9 @@ const DEFAULT_CATEGORIAS = [
   "Decoración, Globos y Flores",
   "Paquetes Integrales Todo en Uno",
 ];
+
+const UBICACION_MAPA_POR_DEFECTO =
+  "https://maps.app.goo.gl/XoBDsX8uojksuA489";
 
 function compressImageFileToWebP(file, maxSide = 1280, quality = 0.84) {
   return new Promise((resolve, reject) => {
@@ -148,6 +156,157 @@ function createEmptySucursal(index = 0) {
     ubicacion_mapa: "",
     direccion: "",
   };
+}
+
+function getInfoComercialMeta(estatus) {
+  switch (estatus) {
+    case "Validado Correctamente":
+      return {
+        label: "Validado Correctamente",
+        badgeClass: "bg-[#DDF7EC] text-[#17875D]",
+        panelClass:
+          "border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-white/70 to-white/50",
+        iconClass: "bg-[#DDF7EC] text-[#17875D]",
+        descripcion:
+          "Tu Información Comercial fue validada por Recuerdalo.com.mx. La creación y edición de paquetes de servicios y productos está desbloqueada.",
+      };
+    case "Pendiente por Validar":
+      return {
+        label: "Pendiente por Validar",
+        badgeClass: "bg-[#EEF3FF] text-[#1652F0]",
+        panelClass:
+          "border-[#C7D7FE] bg-gradient-to-br from-[#EEF3FF]/90 via-white/70 to-white/50",
+        iconClass: "bg-[#EEF3FF] text-[#1652F0]",
+        descripcion:
+          "Recibimos tu Información Comercial. El equipo de Recuerdalo.com.mx la revisará manualmente y, cuando la valide, se desbloqueará la creación de paquetes.",
+      };
+    case "Información no Válida":
+      return {
+        label: "Información no Válida",
+        badgeClass: "bg-rose-100 text-rose-700",
+        panelClass:
+          "border-rose-200 bg-gradient-to-br from-rose-50/90 via-white/70 to-white/50",
+        iconClass: "bg-rose-100 text-rose-600",
+        descripcion:
+          "El administrador no validó tu Información Comercial. Revisa las observaciones, corrige los datos o documentos y vuelve a enviarla para su validación.",
+      };
+    case "Pendiente por Enviar":
+    default:
+      return {
+        label: "Pendiente por Enviar",
+        badgeClass: "bg-amber-100 text-amber-800",
+        panelClass:
+          "border-amber-200 bg-gradient-to-br from-amber-50/90 via-white/70 to-white/50",
+        iconClass: "bg-amber-100 text-amber-700",
+        descripcion:
+          "Sube tu documentación obligatoria y captura tus 2 referencias comerciales, luego guarda tu perfil. Esta información no es obligatoria para guardar, pero sí para que Recuerdalo.com.mx la valide y se desbloquee la creación de paquetes.",
+      };
+  }
+}
+
+function SucursalMapaPreview({
+  index,
+  nombreSucursal,
+  linkMap,
+  direccion,
+  onApplyLink,
+}) {
+  const [gpsNotice, setGpsNotice] = useState("");
+  const ubicacionUsuario =
+    String(linkMap || "").trim() || String(direccion || "").trim();
+  const mapInput = ubicacionUsuario || UBICACION_MAPA_POR_DEFECTO;
+  const mapLocation = useGoogleMapsLocation(
+    ubicacionUsuario ? nombreSucursal : "",
+    mapInput
+  );
+  const searchQuery =
+    String(direccion || "").trim() || String(nombreSucursal || "").trim();
+
+  const handleUseGps = () => {
+    if (!navigator.geolocation) {
+      setGpsNotice("Tu navegador no soporta geolocalización.");
+      return;
+    }
+    setGpsNotice("Obteniendo tu ubicación...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = `${pos.coords.latitude.toFixed(
+          6
+        )},${pos.coords.longitude.toFixed(6)}`;
+        onApplyLink(`https://www.google.com/maps?q=${coords}`);
+        setGpsNotice(
+          "Link generado con tu GPS. Puedes ajustarlo o reemplazarlo manualmente."
+        );
+      },
+      () => {
+        setGpsNotice(
+          "No se pudo obtener el GPS. Busca tu dirección en Google Maps y pega el enlace."
+        );
+      }
+    );
+  };
+
+  return (
+    <div className="mt-3.5 rounded-none border border-white/80 bg-gradient-to-br from-white/60 via-white/45 to-[#EEF3FF]/50 p-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
+          <MapPin className="h-3.5 w-3.5 shrink-0" />
+          <span>Vista previa del mapa · Sucursal #{index + 1}</span>
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleUseGps}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/80 bg-white px-2.5 py-1 text-[10px] font-bold text-[#1B254B] shadow-2xs transition hover:border-[#1652F0] hover:text-[#1652F0]"
+          >
+            <Navigation className="h-3 w-3 shrink-0 text-[#1652F0]" />
+            <span>Usar mi GPS</span>
+          </button>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+              searchQuery || "Mi negocio"
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#1652F0]/12 px-2.5 py-1 text-[10px] font-bold text-[#1652F0] transition hover:bg-[#1652F0] hover:text-white"
+          >
+            <Search className="h-3 w-3 shrink-0" />
+            <span>Buscar en Google Maps</span>
+          </a>
+          <a
+            href={mapLocation.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#6D28D9]/12 px-2.5 py-1 text-[10px] font-bold text-[#6D28D9] transition hover:bg-[#6D28D9] hover:text-white"
+          >
+            <ExternalLink className="h-3 w-3 shrink-0" />
+            <span>Abrir ubicación</span>
+          </a>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-white/80 bg-white shadow-2xs">
+        <iframe
+          title={`Vista previa del mapa de la sucursal ${index + 1}`}
+          src={mapLocation.embedUrl}
+          className="h-44 w-full border-0"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
+
+      <p className="mt-2 text-[10px] font-medium text-[#4E5A78]">
+        Busca tu negocio en Google Maps, toca <strong>Compartir → Copiar enlace</strong> y pégalo en el campo «Ubicación (Link Map)». El mapa se actualiza al instante con el enlace o la dirección capturada.
+      </p>
+
+      {gpsNotice && (
+        <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#17875D]">
+          <Check className="h-3 w-3 shrink-0" />
+          <span>{gpsNotice}</span>
+        </p>
+      )}
+    </div>
+  );
 }
 
 function formatMXN(amount) {
@@ -247,7 +406,7 @@ export default function PanelMiProveedor({
   const [categorias, setCategorias] = useState(DEFAULT_CATEGORIAS);
   const [paquetes, setPaquetes] = useState([]);
   const [ventasAsignadas, setVentasAsignadas] = useState([]);
-  const puedeCrearPaquetes = registrado && sucursalesGuardadas.length > 0;
+  const tieneSucursal = sucursalesGuardadas.length > 0;
   const [metricas, setMetricas] = useState({
     totalPaquetes: 0,
     paquetesAcordados: 0,
@@ -272,11 +431,36 @@ export default function PanelMiProveedor({
     cobertura_notas: "",
     logo_url: "",
     estatus_perfil: "En revisión",
+    estatus_info_comercial: "Pendiente por Enviar",
+    observaciones_info_comercial: "",
+    info_comercial_faltantes: [],
     notas_admin: "",
     activo_proveedor: true,
     sucursales: [createEmptySucursal(0)],
     referencias_comerciales: EMPTY_REFERENCIAS.map((r) => ({ ...r })),
   });
+
+  const infoComercialValidada =
+    perfilForm.estatus_info_comercial === "Validado Correctamente";
+  const infoMeta = getInfoComercialMeta(perfilForm.estatus_info_comercial);
+  const puedeCrearPaquetes =
+    registrado && tieneSucursal && infoComercialValidada;
+
+  const mensajeBloqueoPaquetes = () => {
+    if (!tieneSucursal) {
+      return "Para crear paquetes de servicios o productos primero debes completar tu Perfil y registrar por lo menos una sucursal (Estado/Municipio, Ubicación Link Map y Dirección).";
+    }
+    if (!infoComercialValidada) {
+      if (perfilForm.estatus_info_comercial === "Pendiente por Validar") {
+        return "Tu Información Comercial está «Pendiente por Validar» por el equipo de Recuerdalo.com.mx. La creación de paquetes se desbloqueará cuando sea validada.";
+      }
+      if (perfilForm.estatus_info_comercial === "Información no Válida") {
+        return "Tu Información Comercial fue marcada como «Información no Válida». Revisa las observaciones del administrador en tu Perfil, corrige y envíala de nuevo.";
+      }
+      return "Tu Información Comercial (documentación obligatoria y 2 referencias comerciales) está «Pendiente por Enviar». Súbela y guárdala en tu Perfil para que sea validada.";
+    }
+    return "";
+  };
 
   const [docsGuardados, setDocsGuardados] = useState({
     constancia_fiscal: { cargado: false },
@@ -311,9 +495,11 @@ export default function PanelMiProveedor({
 
   const showToast = (msg, isError = false) => {
     if (isError) {
+      setNotice("");
       setErrorMsg(msg);
       setTimeout(() => setErrorMsg(""), 5000);
     } else {
+      setErrorMsg("");
       setNotice(msg);
       setTimeout(() => setNotice(""), 4500);
     }
@@ -371,6 +557,15 @@ export default function PanelMiProveedor({
           cobertura_notas: data.perfil.cobertura_notas || "",
           logo_url: data.perfil.logo_url || "",
           estatus_perfil: data.perfil.estatus_perfil || "En revisión",
+          estatus_info_comercial:
+            data.perfil.estatus_info_comercial || "Pendiente por Enviar",
+          observaciones_info_comercial:
+            data.perfil.observaciones_info_comercial || "",
+          info_comercial_faltantes: Array.isArray(
+            data.perfil.info_comercial_faltantes
+          )
+            ? data.perfil.info_comercial_faltantes
+            : [],
           notas_admin: data.perfil.notas_admin || "",
           activo_proveedor: data.perfil.activo_proveedor !== false,
           sucursales: sucursalesIniciales,
@@ -424,10 +619,7 @@ export default function PanelMiProveedor({
     if (!triggerNuevoPaquete || loading) return;
     if (!puedeCrearPaquetes) {
       setActiveTab("perfil");
-      showToast(
-        "Para crear paquetes de servicios o productos primero debes completar tu Perfil y registrar por lo menos una sucursal (Estado/Municipio, Ubicación Link Map y Dirección).",
-        true
-      );
+      showToast(mensajeBloqueoPaquetes(), true);
       return;
     }
     setActiveTab("paquetes");
@@ -694,10 +886,7 @@ export default function PanelMiProveedor({
   const abrirNuevoPaquete = () => {
     if (!puedeCrearPaquetes) {
       setActiveTab("perfil");
-      showToast(
-        "Debes completar tu Perfil y guardar por lo menos una sucursal (Estado/Municipio, Ubicación Link Map y Dirección) antes de crear paquetes.",
-        true
-      );
+      showToast(mensajeBloqueoPaquetes(), true);
       return;
     }
     setEditingPaqueteId(null);
@@ -717,10 +906,7 @@ export default function PanelMiProveedor({
   const abrirEditarPaquete = (paq) => {
     if (!puedeCrearPaquetes) {
       setActiveTab("perfil");
-      showToast(
-        "Registra y guarda por lo menos una sucursal en tu Perfil para administrar tus paquetes.",
-        true
-      );
+      showToast(mensajeBloqueoPaquetes(), true);
       return;
     }
     setEditingPaqueteId(paq.idpaquete);
@@ -864,17 +1050,19 @@ export default function PanelMiProveedor({
 
   return (
     <div className="min-w-0 max-w-full space-y-5 text-[#1B254B]">
-      {/* NOTIFICACIONES FLOTANTES */}
-      {notice && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-2xl border border-[#10B981]/40 bg-[#1B254B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
-          {notice}
-        </div>
-      )}
-      {errorMsg && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-2xl border border-rose-400/50 bg-rose-950 px-4 py-3 text-xs font-bold text-rose-100 shadow-2xl sm:left-auto sm:max-w-md">
-          ⚠️ {errorMsg}
-        </div>
-      )}
+      {/* NOTIFICACIONES EMERGENTES */}
+      <NotificationModal
+        open={Boolean(notice)}
+        type="success"
+        message={cleanFeedbackMessage(notice)}
+        onClose={() => setNotice("")}
+      />
+      <NotificationModal
+        open={Boolean(errorMsg)}
+        type="error"
+        message={cleanFeedbackMessage(errorMsg)}
+        onClose={() => setErrorMsg("")}
+      />
 
       {/* CABECERA COMPACTA SUPERIOR DEL PROVEEDOR */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -955,7 +1143,7 @@ export default function PanelMiProveedor({
       </div>
 
       {/* AVISO OBLIGATORIO DE SUCURSAL CUANDO AÚN NO TIENE SUCURSAL GUARDADA */}
-      {!puedeCrearPaquetes && (
+      {!tieneSucursal && (
         <div className="flex flex-col justify-between gap-3 rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/70 via-white/55 to-white/40 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_10px_24px_rgba(98,118,182,0.14)] backdrop-blur-2xl sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#EEF3FF] text-[#6D28D9]">
@@ -977,6 +1165,79 @@ export default function PanelMiProveedor({
               className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
             >
               <span>Registrar Sucursal en Perfil</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* AVISO DE ESTATUS DE INFORMACIÓN COMERCIAL (BLOQUEO DE PAQUETES) */}
+      {registrado && tieneSucursal && !infoComercialValidada && (
+        <div
+          className={`flex flex-col justify-between gap-3 rounded-none border-[7px] border-transparent p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_10px_24px_rgba(98,118,182,0.14)] backdrop-blur-2xl sm:flex-row sm:items-center ${
+            perfilForm.estatus_info_comercial === "Información no Válida"
+              ? "bg-gradient-to-br from-rose-50/90 via-white/70 to-white/55"
+              : perfilForm.estatus_info_comercial === "Pendiente por Validar"
+              ? "bg-gradient-to-br from-[#EEF3FF]/90 via-white/70 to-white/55"
+              : "bg-gradient-to-br from-amber-50/90 via-white/70 to-white/55"
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-none ${
+                perfilForm.estatus_info_comercial === "Información no Válida"
+                  ? "bg-rose-100 text-rose-600"
+                  : perfilForm.estatus_info_comercial === "Pendiente por Validar"
+                  ? "bg-[#EEF3FF] text-[#1652F0]"
+                  : "bg-amber-100 text-amber-700"
+              }`}
+            >
+              {perfilForm.estatus_info_comercial === "Información no Válida" ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <FileText className="h-5 w-5" />
+              )}
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-[#1B254B] sm:text-sm">
+                Información Comercial:{" "}
+                <span
+                  className={
+                    perfilForm.estatus_info_comercial === "Información no Válida"
+                      ? "text-rose-700"
+                      : perfilForm.estatus_info_comercial ===
+                        "Pendiente por Validar"
+                      ? "text-[#1652F0]"
+                      : "text-amber-700"
+                  }
+                >
+                  {perfilForm.estatus_info_comercial || "Pendiente por Enviar"}
+                </span>
+              </p>
+              <p className="mt-0.5 text-xs text-[#5E6B8A]">
+                {perfilForm.estatus_info_comercial ===
+                "Pendiente por Validar"
+                  ? "Recibimos tu Información Comercial. El equipo de Recuerdalo.com.mx la está revisando; la creación de paquetes de servicios y productos se desbloqueará cuando sea validada."
+                  : perfilForm.estatus_info_comercial ===
+                    "Información no Válida"
+                  ? "El administrador no validó tu Información Comercial. Revisa las observaciones, corrige los datos o documentos y vuelve a enviarla para su validación."
+                  : "Tu Información Comercial (documentación obligatoria y 2 referencias comerciales) está Pendiente por Enviar. Súbela y guárdala en la pestaña Perfil para que Recuerdalo.com.mx la valide y se desbloquee la creación de paquetes."}
+              </p>
+              {perfilForm.estatus_info_comercial === "Información no Válida" &&
+                perfilForm.observaciones_info_comercial && (
+                  <p className="mt-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-800">
+                    <strong>Observaciones del administrador:</strong>{" "}
+                    {perfilForm.observaciones_info_comercial}
+                  </p>
+                )}
+            </div>
+          </div>
+          {activeTab !== "perfil" && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("perfil")}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none bg-[#6D28D9] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
+            >
+              <span>Completar en Perfil</span>
             </button>
           )}
         </div>
@@ -1729,44 +1990,115 @@ export default function PanelMiProveedor({
                             />
                           </div>
                         </div>
+
+                        <SucursalMapaPreview
+                          index={idx}
+                          nombreSucursal={suc.nombre_sucursal}
+                          linkMap={suc.ubicacion_mapa}
+                          direccion={suc.direccion}
+                          onApplyLink={(url) =>
+                            handleActualizarSucursal(idx, "ubicacion_mapa", url)
+                          }
+                        />
                       </div>
                     );
                   })}
                 </div>
               </div>
 
-              {/* EXPEDIENTE DE DOCUMENTOS CONDICIONALES */}
+              {/* INFORMACIÓN COMERCIAL DEL PROVEEDOR (Documentación + Referencias) */}
               <div className="mt-6 rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)] backdrop-blur-md sm:p-5">
                 <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#1B254B] sm:text-sm">
                       <FileText className="h-4 w-4 shrink-0 text-[#1652F0]" />
-                      <span>
-                        Documentación Obligatoria —{" "}
-                        {perfilForm.tipo_persona === "moral"
-                          ? "Persona Moral (3 documentos)"
-                          : "Persona Física (2 documentos)"}
-                      </span>
+                      <span>Información Comercial del Proveedor</span>
                     </h4>
                     <p className="mt-0.5 text-[11px] text-[#5E6B8A]">
-                      Formatos aceptados: PDF o imagen legible (JPG, PNG, WebP). Resguardo privado exclusivo para validación de Recuerdalo.com.mx.
+                      Documentación obligatoria y 2 referencias comerciales. Formatos aceptados: PDF o imagen legible (JPG, PNG, WebP). Resguardo privado exclusivo para validación de Recuerdalo.com.mx.
                     </p>
                   </div>
-                  <span className="rounded-xl bg-[#1652F0] px-3 py-1 text-[10px] font-extrabold uppercase text-white shadow-xs">
-                    Régimen:{" "}
-                    {perfilForm.tipo_persona === "moral"
-                      ? "Persona Moral"
-                      : "Persona Física"}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-xl bg-[#1652F0] px-3 py-1 text-[10px] font-extrabold uppercase text-white shadow-xs">
+                      Régimen:{" "}
+                      {perfilForm.tipo_persona === "moral"
+                        ? "Persona Moral"
+                        : "Persona Física"}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-xl px-3 py-1 text-[10px] font-extrabold uppercase shadow-xs ${infoMeta.badgeClass}`}
+                    >
+                      {infoComercialValidada ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                      ) : (
+                        <Clock className="h-3.5 w-3.5 shrink-0" />
+                      )}
+                      <span>Estatus: {infoMeta.label}</span>
+                    </span>
+                  </div>
                 </div>
 
+                {/* Panel de estatus y observaciones de la Información Comercial */}
                 <div
-                  className={`grid grid-cols-1 gap-4 ${
-                    perfilForm.tipo_persona === "moral"
-                      ? "md:grid-cols-3"
-                      : "md:grid-cols-2"
-                  }`}
+                  className={`mb-4 rounded-2xl border p-3.5 text-xs ${infoMeta.panelClass}`}
                 >
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-none ${infoMeta.iconClass}`}
+                    >
+                      {perfilForm.estatus_info_comercial ===
+                      "Información no Válida" ? (
+                        <X className="h-4 w-4" />
+                      ) : (
+                        <FileText className="h-4 w-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-extrabold text-[#1B254B]">
+                        Estatus de la Información: {infoMeta.label}
+                      </p>
+                      <p className="mt-0.5 leading-relaxed text-[#5E6B8A]">
+                        {infoMeta.descripcion}
+                      </p>
+                      {perfilForm.estatus_info_comercial ===
+                        "Información no Válida" &&
+                        perfilForm.observaciones_info_comercial && (
+                          <p className="mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-800">
+                            <strong>Observaciones del administrador:</strong>{" "}
+                            {perfilForm.observaciones_info_comercial}
+                          </p>
+                        )}
+                      {!infoComercialValidada &&
+                        Array.isArray(perfilForm.info_comercial_faltantes) &&
+                        perfilForm.info_comercial_faltantes.length > 0 && (
+                          <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 font-semibold text-amber-800">
+                            <strong>Pendiente de completar:</strong>{" "}
+                            {perfilForm.info_comercial_faltantes.join(", ")}.
+                          </p>
+                        )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* SUBSECCIÓN 1: DOCUMENTACIÓN OBLIGATORIA */}
+                <div>
+                  <h5 className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#1B254B] sm:text-xs">
+                    <FileText className="h-4 w-4 shrink-0 text-[#1652F0]" />
+                    <span>
+                      1. Documentación Obligatoria —{" "}
+                      {perfilForm.tipo_persona === "moral"
+                        ? "Persona Moral (3 documentos)"
+                        : "Persona Física (2 documentos)"}
+                    </span>
+                  </h5>
+
+                  <div
+                    className={`mt-2.5 grid grid-cols-1 gap-4 ${
+                      perfilForm.tipo_persona === "moral"
+                        ? "md:grid-cols-3"
+                        : "md:grid-cols-2"
+                    }`}
+                  >
                   {[
                     {
                       key: "constancia_fiscal",
@@ -1862,22 +2194,20 @@ export default function PanelMiProveedor({
                         </div>
                       );
                     })}
+                  </div>
                 </div>
-              </div>
 
-              {/* 2 REFERENCIAS COMERCIALES OBLIGATORIAS */}
-              <div className="mt-5 rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 sm:p-5">
-                <div className="mb-3.5">
-                  <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#1B254B] sm:text-sm">
+                {/* SUBSECCIÓN 2: 2 REFERENCIAS COMERCIALES */}
+                <div className="mt-5">
+                  <h5 className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#1B254B] sm:text-xs">
                     <Users className="h-4 w-4 shrink-0 text-[#1652F0]" />
-                    <span>2 Referencias Comerciales Obligatorias</span>
-                  </h4>
+                    <span>2. Referencias Comerciales (2)</span>
+                  </h5>
                   <p className="mt-0.5 text-[11px] text-[#8F9BBA]">
-                    Proporciona los datos de 2 clientes corporativos, proveedores o empresas con quienes hayas trabajado recientemente.
+                    Proporciona los datos de 2 clientes corporativos, proveedores o empresas con quienes hayas trabajado recientemente. Completarlas es necesario para desbloquear la creación de paquetes.
                   </p>
-                </div>
 
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  <div className="mt-2.5 grid grid-cols-1 gap-4 lg:grid-cols-2">
                   {[0, 1].map((idx) => {
                     const refItem =
                       perfilForm.referencias_comerciales?.[idx] ||
@@ -1894,17 +2224,16 @@ export default function PanelMiProveedor({
                           }}
                         />
                         <span className="mb-3 inline-block rounded-xl bg-[#EEF3FF] px-3 py-1 text-[11px] font-extrabold text-[#1652F0]">
-                          Referencia Comercial #{idx + 1} *
+                          Referencia Comercial #{idx + 1}
                         </span>
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div>
                             <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
-                              Nombre del contacto *
+                              Nombre del contacto
                             </label>
                             <input
                               type="text"
-                              required
                               value={refItem.nombre_contacto}
                               onChange={(e) =>
                                 handleActualizarReferencia(
@@ -1920,11 +2249,10 @@ export default function PanelMiProveedor({
 
                           <div>
                             <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
-                              Número de contacto *
+                              Número de contacto
                             </label>
                             <input
                               type="tel"
-                              required
                               value={refItem.numero_contacto}
                               onChange={(e) =>
                                 handleActualizarReferencia(
@@ -1940,11 +2268,10 @@ export default function PanelMiProveedor({
 
                           <div>
                             <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
-                              Correo de contacto *
+                              Correo de contacto
                             </label>
                             <input
                               type="email"
-                              required
                               value={refItem.correo_contacto}
                               onChange={(e) =>
                                 handleActualizarReferencia(
@@ -1960,11 +2287,10 @@ export default function PanelMiProveedor({
 
                           <div>
                             <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
-                              Nombre de la empresa *
+                              Nombre de la empresa
                             </label>
                             <input
                               type="text"
-                              required
                               value={refItem.nombre_empresa}
                               onChange={(e) =>
                                 handleActualizarReferencia(
@@ -1982,6 +2308,7 @@ export default function PanelMiProveedor({
                     );
                   })}
                 </div>
+              </div>
               </div>
 
               <div className="mt-5 flex flex-col items-stretch justify-between gap-3 border-t border-white/70 pt-4 sm:flex-row sm:items-center">
@@ -2089,23 +2416,23 @@ export default function PanelMiProveedor({
                     Creación de paquetes bloqueada temporalmente
                   </p>
                   <p className="mx-auto mt-1.5 max-w-lg leading-relaxed">
-                    Para poder crear paquetes de servicios o productos es obligatorio completar tu{" "}
-                    <strong className="text-[#1B254B]">
-                      Perfil Comercial
-                    </strong>{" "}
-                    y registrar{" "}
-                    <strong className="text-[#1B254B]">
-                      por lo menos una sucursal
-                    </strong>{" "}
-                    con Estado/Municipio, Ubicación (Link Map) y Dirección.
+                    {mensajeBloqueoPaquetes()}
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab("perfil")}
                     className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-[#6D28D9] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5B21B6]"
                   >
-                    <MapPin className="h-4 w-4 shrink-0" />
-                    <span>Ir a Perfil para registrar Sucursal</span>
+                    {tieneSucursal ? (
+                      <FileText className="h-4 w-4 shrink-0" />
+                    ) : (
+                      <MapPin className="h-4 w-4 shrink-0" />
+                    )}
+                    <span>
+                      {tieneSucursal
+                        ? "Ir a Perfil → Información Comercial"
+                        : "Ir a Perfil para registrar Sucursal"}
+                    </span>
                   </button>
                 </div>
               ) : paquetesFiltrados.length === 0 ? (
@@ -2740,6 +3067,7 @@ export default function PanelMiProveedor({
           MODAL CREAR / EDITAR PAQUETE
          ===================================================================== */}
       {showPaqueteModal && (
+        <Portal>
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-3 backdrop-blur-xs sm:p-4"
           onClick={() => !savingPaquete && setShowPaqueteModal(false)}
@@ -3006,6 +3334,7 @@ export default function PanelMiProveedor({
             </div>
           </form>
         </div>
+        </Portal>
       )}
     </div>
   );

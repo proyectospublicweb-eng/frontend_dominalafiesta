@@ -23,6 +23,7 @@ import {
   Save,
   Search,
   Send,
+  ShieldCheck,
   Store,
   Trash2,
   X,
@@ -33,12 +34,14 @@ import {
   getDocumentoProveedorUrl,
   actualizarConfigVitrinaAdminRequest,
   actualizarEstatusProveedorAdminRequest,
+  actualizarInfoComercialProveedorAdminRequest,
   enviarPropuestaComisionPaqueteAdminRequest,
   actualizarEstatusSolicitudAdminRequest,
   crearComboOficialAdminRequest,
   actualizarComboOficialAdminRequest,
   eliminarComboOficialAdminRequest,
 } from "../../api/proveedores.js";
+import Portal from "../Portal.jsx";
 
 function formatMXN(amount) {
   const num = Number(amount) || 0;
@@ -144,8 +147,10 @@ export default function AdminProveedoresModulo({ onNotify }) {
   const [expandedProveedorId, setExpandedProveedorId] = useState(null);
   const [draftsPaquetes, setDraftsPaquetes] = useState({});
   const [draftsSolicitudes, setDraftsSolicitudes] = useState({});
+  const [draftsInfoComercial, setDraftsInfoComercial] = useState({});
   const [sendingPaqueteId, setSendingPaqueteId] = useState(null);
   const [updatingProvId, setUpdatingProvId] = useState(null);
+  const [updatingInfoProvId, setUpdatingInfoProvId] = useState(null);
   const [savingSolicitudId, setSavingSolicitudId] = useState(null);
 
   // Modal de Combos Oficiales Recuérdalo (Fase 3)
@@ -226,6 +231,15 @@ export default function AdminProveedoresModulo({ onNotify }) {
         };
       }
       setDraftsSolicitudes(nextSolDrafts);
+
+      const nextInfoDrafts = {};
+      for (const prov of list) {
+        nextInfoDrafts[prov.idproveedor] = {
+          observaciones_info_comercial:
+            prov.observaciones_info_comercial || "",
+        };
+      }
+      setDraftsInfoComercial((prev) => ({ ...nextInfoDrafts, ...prev }));
     } catch (err) {
       notify(
         err.response?.data?.message ||
@@ -260,6 +274,10 @@ export default function AdminProveedoresModulo({ onNotify }) {
         if (!hasProp) return false;
       } else if (filterTab === "agreed") {
         if ((prov.paquetes_acordados || 0) === 0) return false;
+      } else if (filterTab === "info") {
+        if (prov.estatus_info_comercial !== "Pendiente por Validar") {
+          return false;
+        }
       }
 
       const q = searchQuery.trim().toLowerCase();
@@ -315,6 +333,47 @@ export default function AdminProveedoresModulo({ onNotify }) {
       );
     } finally {
       setUpdatingProvId(null);
+    }
+  };
+
+  const handleCambiarInfoComercial = async (prov, nuevoEstatus) => {
+    const draft = draftsInfoComercial[prov.idproveedor] || {};
+    const observaciones = String(
+      draft.observaciones_info_comercial || ""
+    ).trim();
+
+    if (
+      nuevoEstatus === "Información no Válida" &&
+      !observaciones
+    ) {
+      notify(
+        "Escribe el motivo u observaciones por el cual la Información Comercial no es válida."
+      );
+      return;
+    }
+
+    try {
+      setUpdatingInfoProvId(prov.idproveedor);
+      const { data } = await actualizarInfoComercialProveedorAdminRequest(
+        prov.idproveedor,
+        {
+          estatus_info_comercial: nuevoEstatus,
+          observaciones_info_comercial: observaciones,
+        }
+      );
+      notify(`✓ ${data?.message || "Información Comercial actualizada."}`);
+      setDraftsInfoComercial((prev) => ({
+        ...prev,
+        [prov.idproveedor]: { observaciones_info_comercial: "" },
+      }));
+      await fetchProveedores(true);
+    } catch (err) {
+      notify(
+        err.response?.data?.message ||
+          "No se pudo actualizar la Información Comercial del proveedor."
+      );
+    } finally {
+      setUpdatingInfoProvId(null);
     }
   };
 
@@ -743,6 +802,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
               {[
                 { id: "all", label: "Todos" },
                 { id: "pending", label: "Por revisar" },
+                { id: "info", label: "Info. por validar" },
                 { id: "proposal", label: "Propuesta enviada" },
                 { id: "agreed", label: "Acordados" },
               ].map((t) => (
@@ -812,6 +872,23 @@ export default function AdminProveedoresModulo({ onNotify }) {
                             >
                               {prov.estatus_perfil}
                             </span>
+                            {prov.estatus_info_comercial &&
+                              prov.estatus_info_comercial !==
+                                "Validado Correctamente" && (
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                                    prov.estatus_info_comercial ===
+                                    "Información no Válida"
+                                      ? "bg-rose-500/15 text-rose-700"
+                                      : prov.estatus_info_comercial ===
+                                        "Pendiente por Validar"
+                                      ? "bg-[#EEF3FF] text-[#1652F0]"
+                                      : "bg-amber-500/20 text-amber-800"
+                                  }`}
+                                >
+                                  Info: {prov.estatus_info_comercial}
+                                </span>
+                              )}
                             <span className="rounded-md bg-[#EEF3FF] px-2 py-0.5 text-[10px] font-bold text-[#6D28D9]">
                               {prov.categoria_principal}
                             </span>
@@ -910,12 +987,30 @@ export default function AdminProveedoresModulo({ onNotify }) {
                             <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-[#1B254B]">
                               <FileText className="h-4 w-4 shrink-0 text-[#6D28D9]" />
                               <span>
-                                Expediente de Verificación (
+                                Información Comercial del Proveedor (
                                 {prov.tipo_persona === "moral"
                                   ? "Persona Moral"
                                   : "Persona Física"}
                                 )
                               </span>
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                                prov.estatus_info_comercial ===
+                                "Validado Correctamente"
+                                  ? "bg-emerald-500/15 text-emerald-700"
+                                  : prov.estatus_info_comercial ===
+                                    "Información no Válida"
+                                  ? "bg-rose-500/15 text-rose-700"
+                                  : prov.estatus_info_comercial ===
+                                    "Pendiente por Validar"
+                                  ? "bg-[#EEF3FF] text-[#1652F0]"
+                                  : "bg-amber-500/20 text-amber-800"
+                              }`}
+                            >
+                              Info. Comercial:{" "}
+                              {prov.estatus_info_comercial ||
+                                "Pendiente por Enviar"}
                             </span>
                           </div>
 
@@ -1055,6 +1150,87 @@ export default function AdminProveedoresModulo({ onNotify }) {
                                 paquetes bloqueada para el proveedor).
                               </p>
                             )}
+                          </div>
+
+                          {/* VALIDACIÓN MANUAL DE LA INFORMACIÓN COMERCIAL */}
+                          <div className="mt-3 rounded-xl border border-[#6D28D9]/25 bg-white/70 p-3 backdrop-blur-md">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6D28D9]">
+                                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                                <span>Validación Manual de Información Comercial</span>
+                              </span>
+                              <span className="text-[10px] font-bold text-[#5E6B8A]">
+                                Estatus actual:{" "}
+                                <strong className="text-[#1B254B]">
+                                  {prov.estatus_info_comercial ||
+                                    "Pendiente por Enviar"}
+                                </strong>
+                              </span>
+                            </div>
+
+                            {prov.estatus_info_comercial ===
+                              "Información no Válida" &&
+                              prov.observaciones_info_comercial && (
+                                <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-800">
+                                  <strong>Observaciones enviadas:</strong>{" "}
+                                  {prov.observaciones_info_comercial}
+                                </p>
+                              )}
+
+                            <label className="mt-2.5 block text-[11px] font-bold text-[#1B254B]">
+                              Motivo / Observaciones (obligatorio para marcar
+                              como no válida)
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={
+                                draftsInfoComercial[prov.idproveedor]
+                                  ?.observaciones_info_comercial ?? ""
+                              }
+                              onChange={(e) =>
+                                setDraftsInfoComercial((prev) => ({
+                                  ...prev,
+                                  [prov.idproveedor]: {
+                                    ...(prev[prov.idproveedor] || {}),
+                                    observaciones_info_comercial:
+                                      e.target.value,
+                                  },
+                                }))
+                              }
+                              placeholder="Ej. La Constancia de Situación Fiscal está ilegible o las referencias no corresponden a empresas reales..."
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/60 via-white/45 to-white/35 px-3 py-2 text-[11px] text-[#1B254B] outline-none focus:border-[#6D28D9] focus:bg-white"
+                            />
+
+                            <div className="mt-2.5 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                disabled={updatingInfoProvId === prov.idproveedor}
+                                onClick={() =>
+                                  handleCambiarInfoComercial(
+                                    prov,
+                                    "Validado Correctamente"
+                                  )
+                                }
+                                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-2 text-[11px] font-extrabold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50 sm:flex-initial"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                                <span>Validar Correctamente</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={updatingInfoProvId === prov.idproveedor}
+                                onClick={() =>
+                                  handleCambiarInfoComercial(
+                                    prov,
+                                    "Información no Válida"
+                                  )
+                                }
+                                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-rose-400 bg-rose-50 px-3 py-2 text-[11px] font-extrabold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 sm:flex-initial"
+                              >
+                                <XCircle className="h-3.5 w-3.5 shrink-0" />
+                                <span>Información no Válida</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
 
@@ -1719,6 +1895,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
 
       {/* MODAL CREAR / EDITAR COMBO OFICIAL RECUÉRDALO */}
       {showComboModal && (
+        <Portal>
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/75 p-3 backdrop-blur-xs sm:p-4"
           onClick={() => !savingCombo && setShowComboModal(false)}
@@ -1958,6 +2135,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             </div>
           </form>
         </div>
+        </Portal>
       )}
     </div>
   );
