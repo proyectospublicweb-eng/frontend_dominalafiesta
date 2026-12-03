@@ -50,7 +50,7 @@ function formatFechaHora(rawDate) {
   }
 }
 
-function MetricRing({ percent = 0, color = "#5246F5", labelText }) {
+function MetricRing({ percent = 0, color = "#1652F0", labelText }) {
   const safePct = Math.max(6, Math.min(100, Number(percent) || 0));
   const size = 50;
   const stroke = 4;
@@ -70,7 +70,7 @@ function MetricRing({ percent = 0, color = "#5246F5", labelText }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#ECEEFA"
+          stroke="#E6ECF8"
           strokeWidth={stroke}
         />
         <circle
@@ -93,7 +93,7 @@ function MetricRing({ percent = 0, color = "#5246F5", labelText }) {
           backgroundColor: color,
         }}
       />
-      <span className="absolute text-[10px] font-extrabold tracking-tight text-[#18192B]">
+      <span className="absolute text-[10px] font-extrabold tracking-tight text-[#1B254B]">
         {labelText}
       </span>
     </div>
@@ -308,8 +308,8 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
 
   if (loading) {
     return (
-      <div className="rounded-[24px] bg-white p-10 text-center shadow-[0_10px_30px_rgba(30,42,70,0.04)]">
-        <p className="inline-flex items-center justify-center gap-2.5 text-sm font-extrabold text-[#5433FF]">
+      <div className="rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-10 text-center shadow-[0_20px_50px_rgba(122,140,192,0.22)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl">
+        <p className="inline-flex items-center justify-center gap-2.5 text-sm font-extrabold text-[#1652F0]">
           <Hourglass className="h-4 w-4 shrink-0 animate-pulse" />
           <span>Cargando bandeja central de pedidos de organizadores...</span>
         </p>
@@ -318,9 +318,9 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
   }
 
   return (
-    <div className="min-w-0 max-w-full space-y-5 text-[#18192B]">
+    <div className="min-w-0 max-w-full space-y-5 text-[#1B254B]">
       {notice && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-[#16C784] bg-[#18192B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
+        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-[#10B981] bg-[#1B254B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
           {notice}
         </div>
       )}
@@ -333,14 +333,14 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
       {/* CABECERA EXCLUSIVA ADMINISTRADOR */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0">
-          <span className="inline-flex flex-wrap items-center gap-1.5 bg-[#EEF0FF] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF] sm:px-3">
+          <span className="inline-flex flex-wrap items-center gap-1.5 bg-[#EEF3FF] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0] sm:px-3">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
             <span>Panel Exclusivo SuperAdmin • Recuerdalo.com.mx</span>
           </span>
-          <h2 className="mt-1.5 text-base font-extrabold leading-snug tracking-tight text-[#18192B] sm:text-xl xl:text-2xl">
+          <h2 className="mt-1.5 text-base font-extrabold leading-snug tracking-tight text-[#1B254B] sm:text-xl xl:text-2xl">
             Central de Pedidos de Organizadores y Proveedores
           </h2>
-          <p className="mt-0.5 text-xs font-medium text-[#68728D]">
+          <p className="mt-0.5 text-xs font-medium text-[#5E6B8A]">
             Consulta quién realizó cada pedido, su valor comercial y los datos de
             contacto tanto del Organizador como del Proveedor para ejecutar la orden.
           </p>
@@ -361,13 +361,13 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
 
       {/* TARJETAS KPI ESTILO PROVEEDORES */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
           <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#FF4D6D]" />
           <div className="min-w-0">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5E6B8A]">
               PEDIDOS NUEVOS POR ATENDER
             </span>
-            <p className="mt-1 text-xl font-black text-[#18192B]">
+            <p className="mt-1 text-xl font-black text-[#1B254B]">
               {pedidosNuevos.length}
             </p>
             <span className="text-[11px] font-semibold text-[#E11D48]">
@@ -385,13 +385,13 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
           />
         </div>
 
-        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
           <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#F59E0B]" />
           <div className="min-w-0">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5E6B8A]">
               EN COORDINACIÓN
             </span>
-            <p className="mt-1 text-xl font-black text-[#18192B]">
+            <p className="mt-1 text-xl font-black text-[#1B254B]">
               {pedidosSeguimiento.length}
             </p>
             <span className="text-[11px] font-semibold text-[#B45309]">
@@ -411,36 +411,36 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
           />
         </div>
 
-        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
-          <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#5246F5]" />
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+          <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#1652F0]" />
           <div className="min-w-0">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5E6B8A]">
               VALOR COMERCIAL ACTIVO
             </span>
-            <p className="mt-1 truncate text-lg font-black text-[#18192B]">
+            <p className="mt-1 truncate text-lg font-black text-[#1B254B]">
               {formatMXN(valorTotalPedidos)}
             </p>
-            <span className="text-[11px] font-semibold text-[#5433FF]">
+            <span className="text-[11px] font-semibold text-[#1652F0]">
               Total solicitado por organizadores
             </span>
           </div>
-          <MetricRing percent={100} color="#5246F5" labelText="$" />
+          <MetricRing percent={100} color="#1652F0" labelText="$" />
         </div>
 
-        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border border-[#D4D8F8] bg-white p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
-          <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#16C784]" />
+        <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-4 pr-5 shadow-[0_6px_18px_rgba(30,42,70,0.04)]">
+          <span className="pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl bg-[#10B981]" />
           <div className="min-w-0">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#68728D]">
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5E6B8A]">
               COMISIÓN RECUERDALO.COM.MX
             </span>
-            <p className="mt-1 truncate text-lg font-black text-[#0F9D65]">
+            <p className="mt-1 truncate text-lg font-black text-[#17875D]">
               {formatMXN(gananciaTotalEstimada)}
             </p>
-            <span className="text-[11px] font-semibold text-[#0F9D65]">
+            <span className="text-[11px] font-semibold text-[#17875D]">
               {pedidosCerrados.length} venta(s) cerrada(s)
             </span>
           </div>
-          <MetricRing percent={100} color="#16C784" labelText="%" />
+          <MetricRing percent={100} color="#10B981" labelText="%" />
         </div>
       </div>
 
@@ -449,7 +449,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
         <div className="flex flex-nowrap items-end gap-0">
           {TABS_ADMIN_PEDIDOS.map((tab, idx) => {
             const isTabActive = activeTab === tab.id;
-            const fillHex = isTabActive ? "#FFFFFF" : tab.inactiveBg;
+            const fillHex = isTabActive ? "#D6E4FF" : tab.inactiveBg;
             const isLastTab = idx === TABS_ADMIN_PEDIDOS.length - 1;
             return (
               <button
@@ -461,8 +461,8 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                   idx > 0 ? "-ml-1.5 sm:-ml-2" : ""
                 } ${
                   isTabActive
-                    ? "z-20 -mb-px font-extrabold text-[#1E2235] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
-                    : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1E2235]`
+                    ? "z-20 -mb-px font-extrabold text-[#1B254B] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
+                    : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1B254B]`
                 }`}
               >
                 {idx > 0 && (
@@ -504,7 +504,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
         </div>
 
         <div
-          className={`min-w-0 max-w-full rounded-b-[24px] border border-[#E6EAF6] bg-white p-3.5 text-[#18192B] shadow-[0_10px_30px_rgba(30,42,70,0.05)] sm:p-5 lg:p-6 ${
+          className={`min-w-0 max-w-full rounded-b-[24px] border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-3.5 text-[#1B254B] shadow-[0_20px_50px_rgba(122,140,192,0.22)] sm:p-5 lg:p-6 ${
             activeTab === "nuevos"
               ? "rounded-tl-none"
               : "rounded-tl-[16px] sm:rounded-tl-[20px]"
@@ -517,24 +517,24 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
           {/* Barra de búsqueda */}
           <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#7E849E]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8F9BBA]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar por folio (PED-0001 / ORD-...), organizador, teléfono, proveedor o paquete..."
-                className="w-full rounded-none border border-[#D4D8F8] bg-[#F8F9FE] py-2.5 pr-3.5 pl-9 text-xs font-medium text-[#18192B] outline-none focus:border-[#6D28D9] focus:bg-white"
+                className="w-full rounded-none border border-[#DDD6FE] bg-gradient-to-br from-white/55 via-white/42 to-white/32 py-2.5 pr-3.5 pl-9 text-xs font-medium text-[#1B254B] outline-none focus:border-[#6D28D9] focus:bg-white"
               />
             </div>
           </div>
 
           {pedidosFiltrados.length === 0 ? (
-            <div className="rounded-none border border-dashed border-[#C7CEEE] bg-[#F8F9FE] p-10 text-center">
+            <div className="rounded-none border border-dashed border-[#DDD6FE] bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-10 text-center">
               <ClipboardList className="mx-auto h-10 w-10 text-[#6D28D9]/60" />
-              <h4 className="mt-3 text-sm font-extrabold text-[#18192B] sm:text-base">
+              <h4 className="mt-3 text-sm font-extrabold text-[#1B254B] sm:text-base">
                 No hay pedidos registrados en esta bandeja
               </h4>
-              <p className="mx-auto mt-1 max-w-md text-xs text-[#68728D]">
+              <p className="mx-auto mt-1 max-w-md text-xs text-[#5E6B8A]">
                 Cambia de pestaña (por ejemplo a «Todos») o espera a que un
                 organizador realice un pedido desde «Todo para tu Evento».
               </p>
@@ -559,33 +559,33 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                 return (
                   <div
                     key={sol.idsolicitud}
-                    className="relative overflow-hidden rounded-none border-2 border-[#D4D8F8] bg-[#F8F9FE] p-4 pr-6 shadow-[0_8px_22px_rgba(30,42,70,0.05)] sm:p-5"
+                    className="relative overflow-hidden rounded-none border-2 border-[#DDD6FE] bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 pr-6 shadow-[0_8px_22px_rgba(30,42,70,0.05)] sm:p-5"
                   >
                     <span
                       className={`pointer-events-none absolute top-1/2 right-0 h-20 w-2.5 -translate-y-1/2 rounded-l-xl ${
                         sol.estatus_solicitud === "Venta cerrada"
-                          ? "bg-[#16C784]"
+                          ? "bg-[#10B981]"
                           : sol.estatus_solicitud === "En seguimiento"
                           ? "bg-[#F59E0B]"
                           : sol.estatus_solicitud === "Descartada"
                           ? "bg-rose-400"
-                          : "bg-[#5246F5]"
+                          : "bg-[#1652F0]"
                       }`}
                     />
 
                     {/* ENCABEZADO DEL PEDIDO Y VALOR */}
-                    <div className="flex flex-col justify-between gap-3 border-b border-[#DCE1F6] pb-3.5 lg:flex-row lg:items-center">
+                    <div className="flex flex-col justify-between gap-3 border-b border-white/70 pb-3.5 lg:flex-row lg:items-center">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="bg-[#18192B] px-2.5 py-1 font-mono text-xs font-extrabold text-white">
+                          <span className="bg-[#1B254B] px-2.5 py-1 font-mono text-xs font-extrabold text-white">
                             {sol.folio}
                           </span>
                           {sol.orden_grupo && (
-                            <span className="bg-[#EEF0FF] px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#5433FF]">
+                            <span className="bg-[#EEF3FF] px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#1652F0]">
                               Carrito: {sol.orden_grupo}
                             </span>
                           )}
-                          <span className="bg-white px-2.5 py-1 text-[11px] font-bold text-[#5B617A]">
+                          <span className="bg-white px-2.5 py-1 text-[11px] font-bold text-[#5E6B8A]">
                             {formatFechaHora(sol.creado_en)}
                           </span>
                           <span className="bg-[#F3E8FF] px-2.5 py-1 text-[11px] font-extrabold text-[#6D28D9]">
@@ -593,39 +593,39 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                           </span>
                         </div>
 
-                        <h3 className="mt-2 text-base font-black text-[#18192B] sm:text-lg">
+                        <h3 className="mt-2 text-base font-black text-[#1B254B] sm:text-lg">
                           {cant}× {sol.paquete_titulo || "Paquete solicitado"}
                         </h3>
                       </div>
 
                       {/* Desglose Financiero Inmediato */}
-                      <div className="grid w-full grid-cols-1 gap-2 bg-white p-2.5 text-center shadow-2xs min-[420px]:grid-cols-3 lg:w-auto lg:min-w-[340px]">
+                      <div className="grid w-full grid-cols-1 gap-2 bg-white/60 p-2.5 backdrop-blur-md text-center shadow-2xs min-[420px]:grid-cols-3 lg:w-auto lg:min-w-[340px]">
                         <div className="px-2">
-                          <span className="block text-[10px] font-bold uppercase text-[#68728D]">
+                          <span className="block text-[10px] font-bold uppercase text-[#5E6B8A]">
                             Valor Pedido
                           </span>
-                          <strong className="text-sm font-black text-[#18192B]">
+                          <strong className="text-sm font-black text-[#1B254B]">
                             {formatMXN(sol.precio_publico_cotizado)}
                           </strong>
                           {cant > 1 && (
-                            <span className="block text-[10px] text-[#68728D]">
+                            <span className="block text-[10px] text-[#5E6B8A]">
                               ({formatMXN(sol.precio_unitario_publico)} c/u)
                             </span>
                           )}
                         </div>
-                        <div className="border-y border-[#EEF0FA] py-1.5 px-2 min-[420px]:border-x min-[420px]:border-y-0 min-[420px]:py-0">
-                          <span className="block text-[10px] font-bold uppercase text-[#5433FF]">
+                        <div className="border-y border-white/70 py-1.5 px-2 min-[420px]:border-x min-[420px]:border-y-0 min-[420px]:py-0">
+                          <span className="block text-[10px] font-bold uppercase text-[#1652F0]">
                             Ganancia ({sol.porcentaje_recuerdalo}%)
                           </span>
-                          <strong className="text-sm font-black text-[#5433FF]">
+                          <strong className="text-sm font-black text-[#1652F0]">
                             {formatMXN(sol.ganancia_estimada_recuerdalo)}
                           </strong>
                         </div>
                         <div className="px-2">
-                          <span className="block text-[10px] font-bold uppercase text-[#0F9D65]">
+                          <span className="block text-[10px] font-bold uppercase text-[#17875D]">
                             Neto Proveedor
                           </span>
-                          <strong className="text-sm font-black text-[#0F9D65]">
+                          <strong className="text-sm font-black text-[#17875D]">
                             {formatMXN(sol.pago_neto_proveedor)}
                           </strong>
                         </div>
@@ -635,10 +635,10 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                     {/* DOS COLUMNAS LADO A LADO: 1) ORGANIZADOR Y 2) PROVEEDOR */}
                     <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
                       {/* TARJETA 1: QUIÉN HIZO EL PEDIDO (ORGANIZADOR) */}
-                      <div className="flex min-w-0 flex-col justify-between rounded-none border border-[#D4D8F8] bg-white p-3.5 sm:p-4">
+                      <div className="flex min-w-0 flex-col justify-between rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-3.5 sm:p-4">
                         <div className="min-w-0">
-                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0FA] pb-2">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                               <User className="h-4 w-4 shrink-0" />
                               <span>1. Datos del Organizador (Cliente)</span>
                             </span>
@@ -657,25 +657,25 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                             </button>
                           </div>
 
-                          <div className="space-y-1.5 text-xs text-[#18192B]">
+                          <div className="space-y-1.5 text-xs text-[#1B254B]">
                             <p>
-                              <strong className="text-[#68728D]">
+                              <strong className="text-[#5E6B8A]">
                                 Nombre contacto:
                               </strong>{" "}
-                              <strong className="text-[#18192B]">
+                              <strong className="text-[#1B254B]">
                                 {sol.nombre_contacto || "Organizador"}
                               </strong>
                             </p>
                             <p className="flex flex-wrap items-center gap-1.5">
-                              <Phone className="h-3.5 w-3.5 text-[#5433FF]" />
-                              <strong className="text-[#68728D]">
+                              <Phone className="h-3.5 w-3.5 text-[#1652F0]" />
+                              <strong className="text-[#5E6B8A]">
                                 WhatsApp / Tel:
                               </strong>
                               <strong>{sol.telefono_organizador || "—"}</strong>
                             </p>
                             <p className="flex flex-wrap items-center gap-1.5">
-                              <Mail className="h-3.5 w-3.5 shrink-0 text-[#5433FF]" />
-                              <strong className="text-[#68728D]">
+                              <Mail className="h-3.5 w-3.5 shrink-0 text-[#1652F0]" />
+                              <strong className="text-[#5E6B8A]">
                                 Correo cuenta:
                               </strong>
                               <span className="break-all">
@@ -685,8 +685,8 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                               </span>
                             </p>
                             <p className="flex flex-wrap items-center gap-1.5">
-                              <Calendar className="h-3.5 w-3.5 text-[#5433FF]" />
-                              <strong className="text-[#68728D]">
+                              <Calendar className="h-3.5 w-3.5 text-[#1652F0]" />
+                              <strong className="text-[#5E6B8A]">
                                 Evento y Fecha:
                               </strong>
                               <span>
@@ -698,9 +698,9 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                               </span>
                             </p>
                             <p className="flex flex-wrap items-start gap-1.5">
-                              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5433FF]" />
+                              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1652F0]" />
                               <span>
-                                <strong className="text-[#68728D]">
+                                <strong className="text-[#5E6B8A]">
                                   Entrega / Lugar:
                                 </strong>{" "}
                                 {sol.direccion_entrega || "Por confirmar"}
@@ -717,7 +717,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                             </p>
 
                             {sol.mensaje_organizador && (
-                              <div className="mt-2 border-l-4 border-[#5433FF] bg-[#F4F5FD] p-2.5 text-[11px]">
+                              <div className="mt-2 border-l-4 border-[#1652F0] bg-[#EEF3FF] p-2.5 text-[11px]">
                                 <strong>Especificaciones del cliente:</strong>{" "}
                                 {sol.mensaje_organizador}
                               </div>
@@ -743,43 +743,43 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                       </div>
 
                       {/* TARJETA 2: PROVEEDOR ASIGNADO (CONFIDENCIAL PARA EL CLIENTE) */}
-                      <div className="flex min-w-0 flex-col justify-between rounded-none border border-[#D4D8F8] bg-white p-3.5 sm:p-4">
+                      <div className="flex min-w-0 flex-col justify-between rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-3.5 sm:p-4">
                         <div className="min-w-0">
-                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0FA] pb-2">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0F9D65]">
+                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#17875D]">
                               <Store className="h-4 w-4 shrink-0" />
                               <span>
                                 2. Datos del Proveedor (Oculto al Organizador)
                               </span>
                             </span>
-                            <span className="bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-extrabold text-[#15803D]">
+                            <span className="bg-[#DDF7EC] px-2 py-0.5 text-[10px] font-extrabold text-[#17875D]">
                               {sol.proveedor_tipo_persona === "moral"
                                 ? "Persona Moral"
                                 : "Persona Física"}
                             </span>
                           </div>
 
-                          <div className="space-y-1.5 text-xs text-[#18192B]">
+                          <div className="space-y-1.5 text-xs text-[#1B254B]">
                             <p className="flex flex-wrap items-center gap-1.5">
-                              <Building2 className="h-3.5 w-3.5 shrink-0 text-[#0F9D65]" />
-                              <strong className="text-[#68728D]">
+                              <Building2 className="h-3.5 w-3.5 shrink-0 text-[#17875D]" />
+                              <strong className="text-[#5E6B8A]">
                                 Proveedor:
                               </strong>
-                              <strong className="break-words text-[#18192B]">
+                              <strong className="break-words text-[#1B254B]">
                                 {sol.proveedor_nombre ||
                                   "Combo Oficial Recuerdalo.com.mx"}
                               </strong>
                             </p>
                             <p className="flex flex-wrap items-center gap-1.5">
-                              <Phone className="h-3.5 w-3.5 text-[#0F9D65]" />
-                              <strong className="text-[#68728D]">
+                              <Phone className="h-3.5 w-3.5 text-[#17875D]" />
+                              <strong className="text-[#5E6B8A]">
                                 WhatsApp Proveedor:
                               </strong>
                               <strong>{sol.proveedor_whatsapp || "—"}</strong>
                             </p>
                             <p className="flex flex-wrap items-center gap-1.5">
-                              <Mail className="h-3.5 w-3.5 shrink-0 text-[#0F9D65]" />
-                              <strong className="text-[#68728D]">
+                              <Mail className="h-3.5 w-3.5 shrink-0 text-[#17875D]" />
+                              <strong className="text-[#5E6B8A]">
                                 Correo Proveedor:
                               </strong>
                               <span className="break-all">
@@ -787,8 +787,8 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                               </span>
                             </p>
                             <p className="flex flex-wrap items-center gap-1.5">
-                              <MapPin className="h-3.5 w-3.5 text-[#0F9D65]" />
-                              <strong className="text-[#68728D]">
+                              <MapPin className="h-3.5 w-3.5 text-[#17875D]" />
+                              <strong className="text-[#5E6B8A]">
                                 Cobertura Proveedor:
                               </strong>
                               <span>
@@ -806,7 +806,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
 
                             {/* Sucursal asignada al paquete o sucursales del proveedor */}
                             {sol.sucursal_asignada ? (
-                              <div className="mt-1.5 rounded-none border border-[#B7F0D8] bg-[#F0FDF7] p-2 text-[11px] text-[#065F46]">
+                              <div className="mt-1.5 rounded-none border border-[#A7F3D0] bg-[#ECFDF5] p-2 text-[11px] text-[#065F46]">
                                 <p className="font-extrabold">
                                   Sucursal del paquete:{" "}
                                   {sol.sucursal_asignada.nombre_sucursal ||
@@ -814,7 +814,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                   ({sol.sucursal_asignada.municipio},{" "}
                                   {sol.sucursal_asignada.estado})
                                 </p>
-                                <p className="mt-0.5 break-words text-[#18192B]">
+                                <p className="mt-0.5 break-words text-[#1B254B]">
                                   <strong>Dirección:</strong>{" "}
                                   {sol.sucursal_asignada.direccion || "—"}
                                 </p>
@@ -823,7 +823,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                     href={sol.sucursal_asignada.ubicacion_mapa}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="mt-1 inline-flex items-center gap-1 font-bold text-[#059669] underline hover:text-[#047857]"
+                                    className="mt-1 inline-flex items-center gap-1 font-bold text-[#10B981] underline hover:text-[#17875D]"
                                   >
                                     <span>Ver Mapa de Sucursal</span>
                                     <ExternalLink className="h-3 w-3 shrink-0" />
@@ -832,8 +832,8 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                               </div>
                             ) : Array.isArray(sol.proveedor_sucursales) &&
                               sol.proveedor_sucursales.length > 0 ? (
-                              <div className="mt-1.5 rounded-none border border-[#D4D8F8] bg-[#F8F9FE] p-2 text-[11px] text-[#2B2D42]">
-                                <p className="font-extrabold text-[#5C4EE5]">
+                              <div className="mt-1.5 rounded-none border border-[#DDD6FE] bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-2 text-[11px] text-[#2B2D42]">
+                                <p className="font-extrabold text-[#6D28D9]">
                                   Aplica en todas sus sucursales (
                                   {sol.proveedor_sucursales.length}):
                                 </p>
@@ -841,14 +841,14 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                   {sol.proveedor_sucursales.map((s, idxS) => (
                                     <div
                                       key={s.idsucursal || idxS}
-                                      className="border-t border-[#E2E6F3] pt-1 first:border-t-0 first:pt-0"
+                                      className="border-t border-white/70 pt-1 first:border-t-0 first:pt-0"
                                     >
                                       <strong>
                                         {s.nombre_sucursal ||
                                           `Sucursal #${idxS + 1}`}
                                       </strong>{" "}
                                       ({s.municipio}, {s.estado}) —{" "}
-                                      <span className="text-[#5B617A]">
+                                      <span className="text-[#5E6B8A]">
                                         {s.direccion}
                                       </span>
                                       {s.ubicacion_mapa && (
@@ -856,7 +856,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                           href={s.ubicacion_mapa}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="ml-1.5 inline-flex items-center gap-0.5 font-bold text-[#059669] underline"
+                                          className="ml-1.5 inline-flex items-center gap-0.5 font-bold text-[#10B981] underline"
                                         >
                                           <span>Mapa</span>
                                           <ExternalLink className="h-2.5 w-2.5 shrink-0" />
@@ -869,14 +869,14 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                             ) : null}
                             {sol.proveedor_redes && (
                               <p className="truncate">
-                                <strong className="text-[#68728D]">
+                                <strong className="text-[#5E6B8A]">
                                   Redes / Web:
                                 </strong>{" "}
                                 {sol.proveedor_redes}
                               </p>
                             )}
                             {sol.paquete_incluye && (
-                              <div className="mt-2 border-l-4 border-[#16C784] bg-[#E8FBF3]/70 p-2.5 text-[11px] text-[#065F46]">
+                              <div className="mt-2 border-l-4 border-[#10B981] bg-[#DDF7EC]/70 p-2.5 text-[11px] text-[#065F46]">
                                 <Package className="mr-1 inline h-3.5 w-3.5" />
                                 <strong>Incluye acordado:</strong>{" "}
                                 {sol.paquete_incluye}
@@ -895,7 +895,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                 `Hola ${sol.proveedor_nombre}, te escribimos de administración de Recuerdalo.com.mx para solicitar el pedido ${sol.folio}: ${cant}x "${sol.paquete_titulo}" (Neto acordado: ${formatMXN(sol.pago_neto_proveedor)}) requerido para el ${sol.fecha_evento || "próximo evento"}. ¿Confirmamos disponibilidad?`
                               )
                             }
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#059669] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#10B981] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#17875D] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <MessageCircle className="h-4 w-4 shrink-0" />
                             <span>Levantar Pedido con el Proveedor (WhatsApp)</span>
@@ -905,10 +905,10 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                     </div>
 
                     {/* BARRA DE CONTROL DE ESTATUS, COBRO Y LIQUIDACIÓN */}
-                    <div className="mt-4 border-t border-[#DCE1F6] pt-3.5">
+                    <div className="mt-4 border-t border-white/70 pt-3.5">
                       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-12">
                         <div className="xl:col-span-3">
-                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
+                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#5E6B8A]">
                             Estatus del Pedido
                           </label>
                           <select
@@ -922,7 +922,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                 },
                               }))
                             }
-                            className="w-full rounded-none border border-[#D4D8F8] bg-white px-3 py-2 text-xs font-extrabold text-[#18192B] outline-none focus:border-[#6D28D9]"
+                            className="w-full rounded-none border border-[#DDD6FE] bg-white px-3 py-2 text-xs font-extrabold text-[#1B254B] outline-none focus:border-[#6D28D9]"
                           >
                             <option value="Nueva">Nueva (En Pedido)</option>
                             <option value="En seguimiento">
@@ -938,7 +938,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                         </div>
 
                         <div className="xl:col-span-3">
-                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
+                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#5E6B8A]">
                             Cobro al Organizador ($ MXN)
                           </label>
                           <div className="flex gap-1.5">
@@ -953,7 +953,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                   },
                                 }))
                               }
-                              className="min-w-0 flex-1 rounded-none border border-[#D4D8F8] bg-white px-2 py-2 text-[11px] font-semibold text-[#18192B]"
+                              className="min-w-0 flex-1 rounded-none border border-[#DDD6FE] bg-white px-2 py-2 text-[11px] font-semibold text-[#1B254B]"
                             >
                               <option value="Pendiente">Pendiente</option>
                               <option value="Anticipo recibido">Anticipo</option>
@@ -973,14 +973,14 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                   },
                                 }))
                               }
-                              className="w-24 rounded-none border border-[#D4D8F8] bg-white px-2.5 py-2 text-xs font-bold text-[#18192B]"
+                              className="w-24 rounded-none border border-[#DDD6FE] bg-white px-2.5 py-2 text-xs font-bold text-[#1B254B]"
                               placeholder="$0"
                             />
                           </div>
                         </div>
 
                         <div className="xl:col-span-4">
-                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#68728D]">
+                          <label className="mb-1 block text-[10px] font-extrabold uppercase text-[#5E6B8A]">
                             Liquidación al Proveedor ($ MXN)
                           </label>
                           <div className="flex gap-1.5">
@@ -995,7 +995,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                   },
                                 }))
                               }
-                              className="min-w-0 flex-1 rounded-none border border-[#D4D8F8] bg-white px-2 py-2 text-[11px] font-semibold text-[#18192B]"
+                              className="min-w-0 flex-1 rounded-none border border-[#DDD6FE] bg-white px-2 py-2 text-[11px] font-semibold text-[#1B254B]"
                             >
                               <option value="Pendiente">Pendiente</option>
                               <option value="Anticipo enviado">Anticipo</option>
@@ -1017,7 +1017,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                   },
                                 }))
                               }
-                              className="w-24 rounded-none border border-[#D4D8F8] bg-white px-2.5 py-2 text-xs font-bold text-[#0F9D65]"
+                              className="w-24 rounded-none border border-[#DDD6FE] bg-white px-2.5 py-2 text-xs font-bold text-[#17875D]"
                               placeholder="$0"
                             />
                           </div>
@@ -1053,7 +1053,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                               }))
                             }
                             placeholder="Folio / referencia de pago al proveedor..."
-                            className="w-full rounded-none border border-[#D4D8F8] bg-white px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#6D28D9]"
+                            className="w-full rounded-none border border-[#DDD6FE] bg-white px-3 py-2 text-xs text-[#1B254B] outline-none focus:border-[#6D28D9]"
                           />
                         </div>
 
@@ -1071,7 +1071,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                               }))
                             }
                             placeholder="Notas internas de seguimiento (solo visibles para SuperAdmin)..."
-                            className="w-full rounded-none border border-[#D4D8F8] bg-white px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#6D28D9]"
+                            className="w-full rounded-none border border-[#DDD6FE] bg-white px-3 py-2 text-xs text-[#1B254B] outline-none focus:border-[#6D28D9]"
                           />
                         </div>
                       </div>

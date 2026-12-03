@@ -162,7 +162,7 @@ function formatMXN(amount) {
 /**
  * Anillo circular de progreso estilo dashboard de referencia
  */
-function MetricRing({ percent = 0, color = "#5246F5", labelText, textColor }) {
+function MetricRing({ percent = 0, color = "#1652F0", labelText, textColor }) {
   const safePct = Math.max(6, Math.min(100, Number(percent) || 0));
   const size = 50;
   const stroke = 4;
@@ -182,7 +182,7 @@ function MetricRing({ percent = 0, color = "#5246F5", labelText, textColor }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#ECEEFA"
+          stroke="#E6ECF8"
           strokeWidth={stroke}
         />
         <circle
@@ -207,7 +207,7 @@ function MetricRing({ percent = 0, color = "#5246F5", labelText, textColor }) {
       />
       <span
         className="absolute text-[10px] font-extrabold tracking-tight"
-        style={{ color: textColor || "#18192B" }}
+        style={{ color: textColor || "#1B254B" }}
       >
         {labelText}
       </span>
@@ -823,8 +823,8 @@ export default function PanelMiProveedor({
 
   if (loading) {
     return (
-      <div className="rounded-[24px] bg-white p-10 text-center shadow-[0_10px_30px_rgba(30,42,70,0.04)]">
-        <p className="inline-flex items-center justify-center gap-2.5 text-sm font-extrabold text-[#5433FF]">
+      <div className="rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-10 text-center shadow-[0_20px_50px_rgba(122,140,192,0.22)]">
+        <p className="inline-flex items-center justify-center gap-2.5 text-sm font-extrabold text-[#1652F0]">
           <Hourglass className="h-4 w-4 shrink-0 animate-pulse" />
           <span>Cargando tu panel de proveedor...</span>
         </p>
@@ -863,10 +863,10 @@ export default function PanelMiProveedor({
   ];
 
   return (
-    <div className="min-w-0 max-w-full space-y-5 text-[#18192B]">
+    <div className="min-w-0 max-w-full space-y-5 text-[#1B254B]">
       {/* NOTIFICACIONES FLOTANTES */}
       {notice && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-2xl border border-[#16C784]/40 bg-[#18192B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
+        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-2xl border border-[#10B981]/40 bg-[#1B254B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
           {notice}
         </div>
       )}
@@ -883,7 +883,7 @@ export default function PanelMiProveedor({
             <button
               type="button"
               onClick={onOpenMobileSidebar}
-              className="mt-0.5 shrink-0 cursor-pointer rounded-xl border border-[#ECEEF2] bg-white p-2 text-[#18192B] shadow-2xs transition hover:text-[#5433FF] sm:mt-0 lg:hidden"
+              className="mt-0.5 shrink-0 cursor-pointer rounded-xl border border-white/70 bg-white/70 p-2 text-[#1B254B] shadow-2xs backdrop-blur-md transition hover:text-[#1652F0] sm:mt-0 lg:hidden"
               aria-label="Abrir menú lateral"
             >
               <Menu className="h-4 w-4 stroke-[2.2]" />
@@ -891,7 +891,7 @@ export default function PanelMiProveedor({
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="truncate text-lg font-extrabold tracking-tight text-[#18192B] sm:text-2xl">
+              <h2 className="truncate text-lg font-extrabold tracking-tight text-[#1B254B] sm:text-2xl">
                 {registrado
                   ? `Hola, ${perfilForm.nombre_comercial || "Proveedor Aliado"}`
                   : "Bienvenido, Proveedor Aliado"}
@@ -900,10 +900,10 @@ export default function PanelMiProveedor({
                 <span
                   className={`inline-flex items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-extrabold ${
                     perfilForm.estatus_perfil === "Aprobado"
-                      ? "bg-[#DCFCE7] text-[#15803D]"
+                      ? "bg-[#DDF7EC] text-[#17875D]"
                       : perfilForm.estatus_perfil === "Rechazado"
                       ? "bg-rose-100 text-rose-700"
-                      : "bg-[#E6E8FA] text-[#5433FF]"
+                      : "bg-[#E6ECF8] text-[#1652F0]"
                   }`}
                 >
                   <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
@@ -911,7 +911,7 @@ export default function PanelMiProveedor({
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs font-medium text-[#68728D]">
+            <p className="mt-0.5 text-xs font-medium text-[#5E6B8A]">
               {registrado
                 ? `Programa de Proveedores Aliados • ${
                     perfilForm.tipo_persona === "moral"
@@ -928,7 +928,7 @@ export default function PanelMiProveedor({
             <button
               type="button"
               onClick={() => setActiveTab("paquetes")}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#6D28D9] shadow-xs transition hover:bg-[#F3E8FF]/60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-white/70 bg-white/70 px-3.5 py-2 text-xs font-semibold text-[#6D28D9] shadow-xs backdrop-blur-md transition hover:bg-[#F3E8FF]/60"
             >
               <Bell className="h-3.5 w-3.5 shrink-0 text-[#FF4D6D]" />
               <span>{metricas.propuestasPendientes} propuesta(s)</span>
@@ -939,7 +939,7 @@ export default function PanelMiProveedor({
             type="button"
             onClick={() => setActiveTab("perfil")}
             title={perfilForm.nombre_comercial || "Perfil del negocio"}
-            className="relative flex h-[91px] w-[91px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-gradient-to-br from-[#5433FF] to-[#7417FF] text-xs font-extrabold text-white shadow-[0_12px_28px_rgba(84,51,255,0.28)]"
+            className="relative flex h-[91px] w-[91px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-gradient-to-br from-[#1652F0] to-[#4338CA] text-xs font-extrabold text-white shadow-[0_12px_28px_rgba(84,51,255,0.28)]"
           >
             {perfilForm.logo_url ? (
               <img
@@ -956,16 +956,16 @@ export default function PanelMiProveedor({
 
       {/* AVISO OBLIGATORIO DE SUCURSAL CUANDO AÚN NO TIENE SUCURSAL GUARDADA */}
       {!puedeCrearPaquetes && (
-        <div className="flex flex-col justify-between gap-3 rounded-none border-2 border-[#C7CEFA] border-l-4 border-l-[#6D28D9] bg-white p-4 shadow-[0_10px_24px_rgba(84,92,175,0.08)] sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/70 via-white/55 to-white/40 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_10px_24px_rgba(98,118,182,0.14)] backdrop-blur-2xl sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#EEF0FF] text-[#6D28D9]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#EEF3FF] text-[#6D28D9]">
               <Lock className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-extrabold text-[#18192B] sm:text-sm">
+              <p className="text-xs font-extrabold text-[#1B254B] sm:text-sm">
                 Requisito obligatorio para crear paquetes: Registra al menos 1 sucursal
               </p>
-              <p className="mt-0.5 text-xs text-[#68728D]">
+              <p className="mt-0.5 text-xs text-[#5E6B8A]">
                 Las opciones para crear paquetes de servicios o productos permanecerán bloqueadas hasta que completes tu perfil y guardes por lo menos una sucursal (Estado/Municipio, Ubicación Link Map y Dirección).
               </p>
             </div>
@@ -984,16 +984,16 @@ export default function PanelMiProveedor({
 
       {/* BANNER DE PROPUESTAS PENDIENTES (SI EXISTEN) */}
       {metricas.propuestasPendientes > 0 && activeTab !== "paquetes" && (
-        <div className="flex flex-col justify-between gap-3 rounded-[22px] border border-white bg-white p-4 shadow-[0_12px_28px_rgba(84,92,175,0.08)] sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-4 shadow-[0_12px_28px_rgba(98,118,182,0.08)] sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#5433FF]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EEF3FF] text-[#1652F0]">
               <Handshake className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-extrabold text-[#18192B] sm:text-sm">
+              <p className="text-xs font-extrabold text-[#1B254B] sm:text-sm">
                 Tienes {metricas.propuestasPendientes} propuesta(s) de porcentaje lista(s) para confirmar
               </p>
-              <p className="mt-0.5 text-xs text-[#7E849E]">
+              <p className="mt-0.5 text-xs text-[#8F9BBA]">
                 Abre la pestaña «Paquetes» para revisar tu monto neto y autorizar su publicación.
               </p>
             </div>
@@ -1016,7 +1016,7 @@ export default function PanelMiProveedor({
         <div className="flex flex-nowrap items-end gap-0">
           {TABS_PROVEEDOR.map((tab, idx) => {
             const isTabActive = activeTab === tab.id;
-            const fillHex = isTabActive ? "#FFFFFF" : tab.inactiveBg;
+            const fillHex = isTabActive ? "#D6E4FF" : tab.inactiveBg;
 
             return (
               <button
@@ -1028,8 +1028,8 @@ export default function PanelMiProveedor({
                   idx > 0 ? "-ml-1.5 sm:-ml-2" : ""
                 } ${
                   isTabActive
-                    ? "z-20 -mb-px font-extrabold text-[#1E2235] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
-                    : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1E2235]`
+                    ? "z-20 -mb-px font-extrabold text-[#1B254B] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
+                    : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1B254B]`
                 }`}
               >
                 {/* Curva cóncava izquierda estilo pestaña de carpeta */}
@@ -1072,41 +1072,46 @@ export default function PanelMiProveedor({
 
         {/* CONTENEDOR GENERAL BLANCO CONECTADO A LA PESTAÑA ACTIVA */}
         <div
-          className={`rounded-b-[24px] rounded-tr-[24px] bg-white p-3.5 text-[#18192B] shadow-[0_10px_30px_rgba(30,42,70,0.05)] sm:p-6 lg:p-8 ${
+          className={`relative overflow-hidden rounded-b-[24px] rounded-tr-[24px] border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-3.5 text-[#1B254B] shadow-[0_20px_50px_rgba(122,140,192,0.22)] sm:p-6 lg:p-8 ${
             activeTab === "perfil"
               ? "rounded-tl-none"
               : "rounded-tl-[16px] sm:rounded-tl-[20px]"
           }`}
         >
+          {/* Ondas y esferas de color azul/lavanda detrás del contenedor acrílico */}
+          <div className="pointer-events-none absolute -top-16 left-12 h-64 w-80 rounded-full bg-[#60A5FA]/42 blur-3xl" />
+          <div className="pointer-events-none absolute top-1/3 right-6 h-72 w-80 rounded-full bg-[#A855F7]/34 blur-3xl" />
+          <div className="pointer-events-none absolute bottom-0 left-1/4 h-64 w-72 rounded-full bg-[#38BDF8]/36 blur-3xl" />
+          <div className="relative z-10">
           {/* =================================================================
               PESTAÑA 1: PERFIL COMERCIAL Y EXPEDIENTE FISCAL ("Perfil")
              ================================================================= */}
           {activeTab === "perfil" && (
             <form onSubmit={handleGuardarPerfil}>
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0FA] pb-4">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-4">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#5433FF]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF3FF] text-[#1652F0]">
                     <Building2 className="h-5 w-5 stroke-[2]" />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                       DATOS GENERALES Y VERIFICACIÓN
                     </span>
-                    <h3 className="truncate text-sm font-extrabold text-[#18192B] sm:text-lg">
+                    <h3 className="truncate text-sm font-extrabold text-[#1B254B] sm:text-lg">
                       Perfil Comercial y Expediente Fiscal
                     </h3>
                   </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#F4F5FD] px-3 py-1.5 text-[11px] font-semibold text-[#6E748A]">
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#5433FF]" />
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#EEF3FF] px-3 py-1.5 text-[11px] font-semibold text-[#5E6B8A]">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#1652F0]" />
                   <span>Tu WhatsApp y documentos son confidenciales</span>
                 </span>
               </div>
 
               {perfilForm.notas_admin && (
-                <div className="mb-5 rounded-2xl border border-[#5433FF]/20 bg-[#F4F5FD] p-3.5 text-xs text-[#18192B]">
-                  <strong className="text-[#5433FF]">
+                <div className="mb-5 rounded-2xl border border-[#1652F0]/20 bg-[#EEF3FF] p-3.5 text-xs text-[#1B254B]">
+                  <strong className="text-[#1652F0]">
                     Nota del equipo Recuérdalo:
                   </strong>{" "}
                   {perfilForm.notas_admin}
@@ -1114,19 +1119,19 @@ export default function PanelMiProveedor({
               )}
 
               {/* SELECTOR DISTINTIVO PERSONA FÍSICA VS PERSONA MORAL */}
-              <div className="mb-6 rounded-[26px] border border-[#D4D8F8] bg-[#E5E8FB]/85 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] sm:p-5">
+              <div className="mb-6 rounded-[26px] border border-[#DDD6FE] bg-[#EDE9FE]/85 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] sm:p-5">
                 <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF] shadow-2xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0] shadow-2xs">
                       <Sparkles className="h-3 w-3 shrink-0" />
                       <span>Elección Obligatoria • Define tus Documentos</span>
                     </span>
-                    <h4 className="mt-2 text-sm font-extrabold text-[#18192B] sm:text-base">
+                    <h4 className="mt-2 text-sm font-extrabold text-[#1B254B] sm:text-base">
                       ¿Te registras como Persona Física o Persona Moral?
                     </h4>
-                    <p className="mt-0.5 text-[11px] text-[#5B617D] sm:text-xs">
+                    <p className="mt-0.5 text-[11px] text-[#4E5A78] sm:text-xs">
                       Haz clic en una tarjeta:{" "}
-                      <strong className="text-[#18192B]">
+                      <strong className="text-[#1B254B]">
                         de esta selección dependen los requisitos documentales que verás más abajo
                       </strong>
                       .
@@ -1143,15 +1148,15 @@ export default function PanelMiProveedor({
                     }
                     className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-none p-5 pr-6 text-left transition-all duration-200 ${
                       perfilForm.tipo_persona === "fisica"
-                        ? "border-2 border-white bg-gradient-to-br from-[#5335FF] via-[#6228FF] to-[#7418FF] text-white shadow-[0_18px_38px_rgba(84,51,255,0.32)]"
-                        : "border-2 border-white bg-white text-[#18192B] shadow-[0_10px_24px_rgba(84,92,175,0.09)] hover:-translate-y-0.5 hover:border-[#5335FF]/40"
+                        ? "border-[7px] border-transparent bg-gradient-to-br from-[#6D28D9] via-[#5B21B6] to-[#4338CA] text-white shadow-[0_18px_38px_rgba(84,51,255,0.32)]"
+                        : "border-[7px] border-transparent bg-gradient-to-br from-white/70 via-white/55 to-white/40 backdrop-blur-md text-[#1B254B] shadow-[0_10px_24px_rgba(98,118,182,0.09)] hover:-translate-y-0.5 hover:border-[#6D28D9]/40"
                     }`}
                   >
                     <span
                       className={`pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl ${
                         perfilForm.tipo_persona === "fisica"
-                          ? "bg-[#C8FF3D]"
-                          : "bg-[#5246F5]"
+                          ? "bg-[#38BDF8]"
+                          : "bg-[#1652F0]"
                       }`}
                     />
                     <div className="flex w-full items-start justify-between gap-2">
@@ -1159,8 +1164,8 @@ export default function PanelMiProveedor({
                         <div
                           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
                             perfilForm.tipo_persona === "fisica"
-                              ? "bg-white text-[#5335FF] shadow-md"
-                              : "bg-[#EEF0FF] text-[#5246F5]"
+                              ? "bg-white text-[#6D28D9] shadow-md"
+                              : "bg-[#EEF3FF] text-[#1652F0]"
                           }`}
                         >
                           <User className="h-5 w-5 stroke-[2.3]" />
@@ -1173,7 +1178,7 @@ export default function PanelMiProveedor({
                             className={`text-[11px] font-medium ${
                               perfilForm.tipo_persona === "fisica"
                                 ? "text-white/80"
-                                : "text-[#7E849E]"
+                                : "text-[#8F9BBA]"
                             }`}
                           >
                             Negocio individual / Independiente
@@ -1184,8 +1189,8 @@ export default function PanelMiProveedor({
                       <span
                         className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[10px] font-extrabold uppercase ${
                           perfilForm.tipo_persona === "fisica"
-                            ? "bg-[#D4FF4D] text-[#18192B]"
-                            : "bg-[#F4F5FD] text-[#5246F5]"
+                            ? "bg-[#38BDF8] text-[#1B254B]"
+                            : "bg-[#EEF3FF] text-[#1652F0]"
                         }`}
                       >
                         {perfilForm.tipo_persona === "fisica" ? (
@@ -1203,14 +1208,14 @@ export default function PanelMiProveedor({
                       className={`mt-4 flex flex-wrap gap-1.5 border-t pt-3 text-[10px] font-bold ${
                         perfilForm.tipo_persona === "fisica"
                           ? "border-white/20"
-                          : "border-[#EEF0FA]"
+                          : "border-white/70"
                       }`}
                     >
                       <span
                         className={`rounded-lg px-2.5 py-1 ${
                           perfilForm.tipo_persona === "fisica"
                             ? "bg-white/18 text-white"
-                            : "bg-[#F4F5FD] text-[#4E5470]"
+                            : "bg-[#EEF3FF] text-[#4E5A78]"
                         }`}
                       >
                         ✓ Constancia Fiscal
@@ -1219,7 +1224,7 @@ export default function PanelMiProveedor({
                         className={`rounded-lg px-2.5 py-1 ${
                           perfilForm.tipo_persona === "fisica"
                             ? "bg-white/18 text-white"
-                            : "bg-[#F4F5FD] text-[#4E5470]"
+                            : "bg-[#EEF3FF] text-[#4E5A78]"
                         }`}
                       >
                         ✓ Comprobante ≤ 3 meses
@@ -1228,7 +1233,7 @@ export default function PanelMiProveedor({
                         className={`rounded-lg px-2.5 py-1 ${
                           perfilForm.tipo_persona === "fisica"
                             ? "bg-white/18 text-white"
-                            : "bg-[#F4F5FD] text-[#4E5470]"
+                            : "bg-[#EEF3FF] text-[#4E5A78]"
                         }`}
                       >
                         ✓ 2 Referencias
@@ -1244,15 +1249,15 @@ export default function PanelMiProveedor({
                     }
                     className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-none p-5 pr-6 text-left transition-all duration-200 ${
                       perfilForm.tipo_persona === "moral"
-                        ? "border-2 border-white bg-gradient-to-br from-[#5335FF] via-[#6228FF] to-[#7418FF] text-white shadow-[0_18px_38px_rgba(84,51,255,0.32)]"
-                        : "border-2 border-white bg-white text-[#18192B] shadow-[0_10px_24px_rgba(84,92,175,0.09)] hover:-translate-y-0.5 hover:border-[#16C784]/50"
+                        ? "border-[7px] border-transparent bg-gradient-to-br from-[#6D28D9] via-[#5B21B6] to-[#4338CA] text-white shadow-[0_18px_38px_rgba(84,51,255,0.32)]"
+                        : "border-[7px] border-transparent bg-gradient-to-br from-white/70 via-white/55 to-white/40 backdrop-blur-md text-[#1B254B] shadow-[0_10px_24px_rgba(98,118,182,0.09)] hover:-translate-y-0.5 hover:border-[#10B981]/50"
                     }`}
                   >
                     <span
                       className={`pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl ${
                         perfilForm.tipo_persona === "moral"
-                          ? "bg-[#C8FF3D]"
-                          : "bg-[#16C784]"
+                          ? "bg-[#38BDF8]"
+                          : "bg-[#10B981]"
                       }`}
                     />
                     <div className="flex w-full items-start justify-between gap-2">
@@ -1260,8 +1265,8 @@ export default function PanelMiProveedor({
                         <div
                           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
                             perfilForm.tipo_persona === "moral"
-                              ? "bg-white text-[#5335FF] shadow-md"
-                              : "bg-[#E8FBF3] text-[#0F9D65]"
+                              ? "bg-white text-[#6D28D9] shadow-md"
+                              : "bg-[#DDF7EC] text-[#17875D]"
                           }`}
                         >
                           <Building2 className="h-5 w-5 stroke-[2.3]" />
@@ -1274,7 +1279,7 @@ export default function PanelMiProveedor({
                             className={`text-[11px] font-medium ${
                               perfilForm.tipo_persona === "moral"
                                 ? "text-white/80"
-                                : "text-[#7E849E]"
+                                : "text-[#8F9BBA]"
                             }`}
                           >
                             Empresa constituida / Sociedad
@@ -1285,8 +1290,8 @@ export default function PanelMiProveedor({
                       <span
                         className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[10px] font-extrabold uppercase ${
                           perfilForm.tipo_persona === "moral"
-                            ? "bg-[#D4FF4D] text-[#18192B]"
-                            : "bg-[#DCFCE7] text-[#15803D]"
+                            ? "bg-[#38BDF8] text-[#1B254B]"
+                            : "bg-[#DDF7EC] text-[#17875D]"
                         }`}
                       >
                         {perfilForm.tipo_persona === "moral" ? (
@@ -1304,14 +1309,14 @@ export default function PanelMiProveedor({
                       className={`mt-4 flex flex-wrap gap-1.5 border-t pt-3 text-[10px] font-bold ${
                         perfilForm.tipo_persona === "moral"
                           ? "border-white/20"
-                          : "border-[#EEF0FA]"
+                          : "border-white/70"
                       }`}
                     >
                       <span
                         className={`rounded-lg px-2.5 py-1 ${
                           perfilForm.tipo_persona === "moral"
                             ? "bg-white/18 text-white"
-                            : "bg-[#F4F5FD] text-[#4E5470]"
+                            : "bg-[#EEF3FF] text-[#4E5A78]"
                         }`}
                       >
                         ✓ Constancia Fiscal
@@ -1319,8 +1324,8 @@ export default function PanelMiProveedor({
                       <span
                         className={`rounded-lg px-2.5 py-1 font-extrabold ${
                           perfilForm.tipo_persona === "moral"
-                            ? "bg-[#D4FF4D] text-[#18192B]"
-                            : "bg-[#DCFCE7] text-[#15803D]"
+                            ? "bg-[#38BDF8] text-[#1B254B]"
+                            : "bg-[#DDF7EC] text-[#17875D]"
                         }`}
                       >
                         + Acta Constitutiva
@@ -1329,7 +1334,7 @@ export default function PanelMiProveedor({
                         className={`rounded-lg px-2.5 py-1 ${
                           perfilForm.tipo_persona === "moral"
                             ? "bg-white/18 text-white"
-                            : "bg-[#F4F5FD] text-[#4E5470]"
+                            : "bg-[#EEF3FF] text-[#4E5A78]"
                         }`}
                       >
                         ✓ Comprobante ≤ 3 meses
@@ -1338,7 +1343,7 @@ export default function PanelMiProveedor({
                         className={`rounded-lg px-2.5 py-1 ${
                           perfilForm.tipo_persona === "moral"
                             ? "bg-white/18 text-white"
-                            : "bg-[#F4F5FD] text-[#4E5470]"
+                            : "bg-[#EEF3FF] text-[#4E5A78]"
                         }`}
                       >
                         ✓ 2 Referencias
@@ -1351,10 +1356,10 @@ export default function PanelMiProveedor({
               {/* CAMPOS GENERALES DEL NEGOCIO */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
                 <div className="flex flex-col items-start gap-2.5 sm:col-span-2 lg:col-span-4">
-                  <label className="block text-xs font-bold text-[#18192B]">
+                  <label className="block text-xs font-bold text-[#1B254B]">
                     Logo o Foto Principal del Negocio
                   </label>
-                  <div className="flex w-full items-center gap-3.5 rounded-2xl border border-[#E6E8F8] bg-[#F6F7FE] p-3">
+                  <div className="flex w-full items-center gap-3.5 rounded-2xl border-[7px] border-transparent bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-3">
                     {perfilForm.logo_url ? (
                       <img
                         src={perfilForm.logo_url}
@@ -1362,7 +1367,7 @@ export default function PanelMiProveedor({
                         className="h-16 w-16 shrink-0 rounded-2xl border border-white object-cover shadow-xs"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-dashed border-[#B8C0E8] bg-white text-[#8C91A7]">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-dashed border-white/70 bg-white text-[#8F9BBA]">
                         <Store className="h-6 w-6" />
                       </div>
                     )}
@@ -1395,7 +1400,7 @@ export default function PanelMiProveedor({
                           Quitar
                         </button>
                       )}
-                      <p className="text-[10px] text-[#8C91A7]">
+                      <p className="text-[10px] text-[#8F9BBA]">
                         Optimización automática en formato WebP.
                       </p>
                     </div>
@@ -1403,7 +1408,7 @@ export default function PanelMiProveedor({
                 </div>
 
                 <div className="sm:col-span-1 lg:col-span-4">
-                  <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#1B254B]">
                     Nombre Comercial del Negocio *
                   </label>
                   <input
@@ -1417,12 +1422,12 @@ export default function PanelMiProveedor({
                       }))
                     }
                     placeholder="Ej. Quinta Azul Alberca / Dulce Fiesta"
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-xs font-medium text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white"
+                    className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
 
                 <div className="sm:col-span-1 lg:col-span-4">
-                  <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#1B254B]">
                     Categoría Principal *
                   </label>
                   <select
@@ -1433,7 +1438,7 @@ export default function PanelMiProveedor({
                         categoria_principal: e.target.value,
                       }))
                     }
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-xs font-semibold text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white"
+                    className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   >
                     {categorias.map((cat) => (
                       <option key={cat} value={cat}>
@@ -1444,7 +1449,7 @@ export default function PanelMiProveedor({
                 </div>
 
                 <div className="sm:col-span-1 lg:col-span-4">
-                  <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#1B254B]">
                     WhatsApp de Coordinación (Privado) *
                   </label>
                   <input
@@ -1458,12 +1463,12 @@ export default function PanelMiProveedor({
                       }))
                     }
                     placeholder="Ej. 999 123 4567"
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-xs font-medium text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white"
+                    className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
 
                 <div className="sm:col-span-1 lg:col-span-4">
-                  <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#1B254B]">
                     Zonas de Cobertura o Modalidad de Entrega
                   </label>
                   <input
@@ -1476,12 +1481,12 @@ export default function PanelMiProveedor({
                       }))
                     }
                     placeholder="Ej. Toda la ciudad y municipios cercanos / Envíos a domicilio"
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-xs font-medium text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white"
+                    className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
 
                 <div className="sm:col-span-2 lg:col-span-4">
-                  <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#1B254B]">
                     Página de Facebook / Instagram / Catálogo (Privado para verificación)
                   </label>
                   <input
@@ -1494,12 +1499,12 @@ export default function PanelMiProveedor({
                       }))
                     }
                     placeholder="Ej. facebook.com/minegocio o @minegocio"
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-xs font-medium text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white"
+                    className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs font-medium text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
 
                 <div className="sm:col-span-2 lg:col-span-12">
-                  <label className="mb-1.5 block text-xs font-bold text-[#18192B]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#1B254B]">
                     Descripción Breve de tus Servicios
                   </label>
                   <textarea
@@ -1512,23 +1517,23 @@ export default function PanelMiProveedor({
                       }))
                     }
                     placeholder="Describe qué ofreces, experiencia, horarios o detalles clave de tu negocio..."
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] p-3.5 text-xs font-medium text-[#18192B] outline-none transition focus:border-[#5433FF] focus:bg-white"
+                    className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-3.5 text-xs font-medium text-[#1B254B] outline-none transition focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
               </div>
 
               {/* SUCURSALES OBLIGATORIAS DEL PROVEEDOR (MÍNIMO 1 SUCURSAL) */}
-              <div className="mt-6 rounded-[24px] border-2 border-[#D4D8F8] bg-[#EEF0FC]/80 p-4 sm:p-5">
+              <div className="mt-6 rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/50 via-white/38 to-[#EDE9FE]/45 p-4 sm:p-5">
                 <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF] shadow-2xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0] shadow-2xs">
                       <MapPin className="h-3.5 w-3.5 shrink-0" />
                       <span>Requisito Obligatorio • Cobertura por Zona</span>
                     </span>
-                    <h4 className="mt-2 text-sm font-extrabold text-[#18192B] sm:text-base">
+                    <h4 className="mt-2 text-sm font-extrabold text-[#1B254B] sm:text-base">
                       Sucursales de tu Negocio (Mínimo 1 sucursal obligatoria) *
                     </h4>
-                    <p className="mt-0.5 text-[11px] text-[#5B617D]">
+                    <p className="mt-0.5 text-[11px] text-[#4E5A78]">
                       Registra por lo menos una sucursal con Estado, Municipio, Ubicación (Link Map) y Dirección para habilitar la creación de paquetes y mostrar tus servicios automáticamente a los organizadores de tu misma zona.
                     </p>
                   </div>
@@ -1552,24 +1557,24 @@ export default function PanelMiProveedor({
                     return (
                       <div
                         key={suc.idsucursal ? `suc-${suc.idsucursal}` : `suc-new-${idx}`}
-                        className="relative overflow-hidden rounded-none border-2 border-white bg-white p-4 pr-6 text-xs shadow-[0_10px_24px_rgba(84,92,175,0.08)] sm:p-5"
+                        className="relative overflow-hidden rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/70 via-white/55 to-white/40 backdrop-blur-md p-4 pr-6 text-xs shadow-[0_10px_24px_rgba(98,118,182,0.08)] sm:p-5"
                       >
                         <span
                           className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl"
                           style={{
                             backgroundColor:
-                              idx % 2 === 0 ? "#5246F5" : "#16C784",
+                              idx % 2 === 0 ? "#1652F0" : "#10B981",
                           }}
                         />
 
-                        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF0FA] pb-2.5">
+                        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-2.5">
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 bg-[#EEF0FF] px-3 py-1 text-[11px] font-extrabold text-[#5433FF]">
+                            <span className="inline-flex items-center gap-1.5 bg-[#EEF3FF] px-3 py-1 text-[11px] font-extrabold text-[#1652F0]">
                               <MapPin className="h-3.5 w-3.5 shrink-0" />
                               <span>Sucursal #{idx + 1} *</span>
                             </span>
                             {suc.idsucursal && (
-                              <span className="bg-[#DCFCE7] px-2.5 py-0.5 text-[10px] font-extrabold text-[#15803D]">
+                              <span className="bg-[#DDF7EC] px-2.5 py-0.5 text-[10px] font-extrabold text-[#17875D]">
                                 ✓ Guardada
                               </span>
                             )}
@@ -1589,7 +1594,7 @@ export default function PanelMiProveedor({
 
                         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
                           <div className="sm:col-span-2 lg:col-span-4">
-                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                            <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
                               Nombre o Alias de Sucursal *
                             </label>
                             <input
@@ -1604,12 +1609,12 @@ export default function PanelMiProveedor({
                                 )
                               }
                               placeholder="Ej. Sucursal Matriz / Bodega Norte"
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs font-semibold text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                             />
                           </div>
 
                           <div className="sm:col-span-1 lg:col-span-4">
-                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                            <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
                               Estado *
                             </label>
                             <select
@@ -1624,7 +1629,7 @@ export default function PanelMiProveedor({
                                   e.target.value || "Ningúno"
                                 )
                               }
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs font-semibold text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                             >
                               <option value="">Seleccionar Estado...</option>
                               {estadosLista.map((est) => (
@@ -1636,7 +1641,7 @@ export default function PanelMiProveedor({
                           </div>
 
                           <div className="sm:col-span-1 lg:col-span-4">
-                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                            <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
                               Municipio *
                             </label>
                             <select
@@ -1656,7 +1661,7 @@ export default function PanelMiProveedor({
                                   e.target.value || "Ningúno"
                                 )
                               }
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white disabled:opacity-60"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs font-semibold text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white disabled:opacity-60"
                             >
                               <option value="">Seleccionar Municipio...</option>
                               {munsSuc.map((mun) => {
@@ -1673,7 +1678,7 @@ export default function PanelMiProveedor({
 
                           <div className="sm:col-span-1 lg:col-span-6">
                             <div className="mb-1 flex items-center justify-between gap-2">
-                              <label className="block text-[11px] font-bold text-[#18192B]">
+                              <label className="block text-[11px] font-bold text-[#1B254B]">
                                 Ubicación (Link Map) *
                               </label>
                               {isHttpMap && (
@@ -1681,7 +1686,7 @@ export default function PanelMiProveedor({
                                   href={rawMap}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#5433FF] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#1652F0] hover:underline"
                                 >
                                   <span>Ver Mapa</span>
                                   <ExternalLink className="h-3 w-3" />
@@ -1700,12 +1705,12 @@ export default function PanelMiProveedor({
                                 )
                               }
                               placeholder="https://maps.app.goo.gl/... o https://www.google.com/maps/..."
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                             />
                           </div>
 
                           <div className="sm:col-span-1 lg:col-span-6">
-                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                            <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
                               Dirección *
                             </label>
                             <input
@@ -1720,7 +1725,7 @@ export default function PanelMiProveedor({
                                 )
                               }
                               placeholder="Calle, número, colonia y código postal..."
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                             />
                           </div>
                         </div>
@@ -1731,11 +1736,11 @@ export default function PanelMiProveedor({
               </div>
 
               {/* EXPEDIENTE DE DOCUMENTOS CONDICIONALES */}
-              <div className="mt-6 rounded-[24px] border border-[#DCE0F8] bg-[#F3F4FD] p-4 sm:p-5">
+              <div className="mt-6 rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)] backdrop-blur-md sm:p-5">
                 <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#18192B] sm:text-sm">
-                      <FileText className="h-4 w-4 shrink-0 text-[#5433FF]" />
+                    <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#1B254B] sm:text-sm">
+                      <FileText className="h-4 w-4 shrink-0 text-[#1652F0]" />
                       <span>
                         Documentación Obligatoria —{" "}
                         {perfilForm.tipo_persona === "moral"
@@ -1743,11 +1748,11 @@ export default function PanelMiProveedor({
                           : "Persona Física (2 documentos)"}
                       </span>
                     </h4>
-                    <p className="mt-0.5 text-[11px] text-[#6E748A]">
+                    <p className="mt-0.5 text-[11px] text-[#5E6B8A]">
                       Formatos aceptados: PDF o imagen legible (JPG, PNG, WebP). Resguardo privado exclusivo para validación de Recuerdalo.com.mx.
                     </p>
                   </div>
-                  <span className="rounded-xl bg-[#5433FF] px-3 py-1 text-[10px] font-extrabold uppercase text-white shadow-xs">
+                  <span className="rounded-xl bg-[#1652F0] px-3 py-1 text-[10px] font-extrabold uppercase text-white shadow-xs">
                     Régimen:{" "}
                     {perfilForm.tipo_persona === "moral"
                       ? "Persona Moral"
@@ -1767,21 +1772,21 @@ export default function PanelMiProveedor({
                       key: "constancia_fiscal",
                       title: "Constancia de Situación Fiscal *",
                       sub: "Vigente y emitida por el SAT",
-                      tabColor: "#5246F5",
+                      tabColor: "#1652F0",
                       visible: true,
                     },
                     {
                       key: "acta_constitutiva",
                       title: "Acta Constitutiva *",
                       sub: "Requisito exclusivo para Persona Moral",
-                      tabColor: "#6D3DF7",
+                      tabColor: "#6D28D9",
                       visible: perfilForm.tipo_persona === "moral",
                     },
                     {
                       key: "comprobante_domicilio",
                       title: "Comprobante de Domicilio *",
                       sub: "Antigüedad no mayor a 3 meses",
-                      tabColor: "#16C784",
+                      tabColor: "#10B981",
                       visible: true,
                     },
                   ]
@@ -1793,27 +1798,27 @@ export default function PanelMiProveedor({
                       return (
                         <div
                           key={docItem.key}
-                          className="relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-white bg-white p-4 pr-5 text-xs shadow-[0_10px_24px_rgba(84,92,175,0.08)]"
+                          className="relative flex flex-col justify-between overflow-hidden rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-4 pr-5 text-xs shadow-[0_10px_24px_rgba(98,118,182,0.08)]"
                         >
                           <span
                             className="pointer-events-none absolute top-1/2 right-0 h-14 w-2 -translate-y-1/2 rounded-l-xl"
                             style={{ backgroundColor: docItem.tabColor }}
                           />
                           <div>
-                            <span className="block font-extrabold text-[#18192B]">
+                            <span className="block font-extrabold text-[#1B254B]">
                               {docItem.title}
                             </span>
-                            <span className="mt-0.5 block text-[11px] text-[#7E849E]">
+                            <span className="mt-0.5 block text-[11px] text-[#8F9BBA]">
                               {docItem.sub}
                             </span>
 
                             {pendienteSubir ? (
-                              <p className="mt-2.5 truncate rounded-xl bg-[#EEF0FF] px-2.5 py-1.5 text-[11px] font-bold text-[#5433FF]">
+                              <p className="mt-2.5 truncate rounded-xl bg-[#EEF3FF] px-2.5 py-1.5 text-[11px] font-bold text-[#1652F0]">
                                 📎 Listo para guardar: {pendienteSubir.fileName}
                               </p>
                             ) : guardado?.cargado ? (
-                              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[#DCFCE7] px-2.5 py-1.5 text-[11px]">
-                                <span className="truncate font-bold text-[#15803D]">
+                              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[#DDF7EC] px-2.5 py-1.5 text-[11px]">
+                                <span className="truncate font-bold text-[#17875D]">
                                   ✓ Cargado: {guardado.originalName || "Documento"}
                                 </span>
                                 {perfilForm.idproveedor && (
@@ -1824,7 +1829,7 @@ export default function PanelMiProveedor({
                                     )}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex shrink-0 items-center gap-1 font-extrabold text-[#5433FF] hover:underline"
+                                    className="inline-flex shrink-0 items-center gap-1 font-extrabold text-[#1652F0] hover:underline"
                                   >
                                     <span>Ver</span>
                                     <ExternalLink className="h-3 w-3" />
@@ -1861,13 +1866,13 @@ export default function PanelMiProveedor({
               </div>
 
               {/* 2 REFERENCIAS COMERCIALES OBLIGATORIAS */}
-              <div className="mt-5 rounded-[24px] border border-[#E2E5F6] bg-[#F6F7FE] p-4 sm:p-5">
+              <div className="mt-5 rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 sm:p-5">
                 <div className="mb-3.5">
-                  <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#18192B] sm:text-sm">
-                    <Users className="h-4 w-4 shrink-0 text-[#5433FF]" />
+                  <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#1B254B] sm:text-sm">
+                    <Users className="h-4 w-4 shrink-0 text-[#1652F0]" />
                     <span>2 Referencias Comerciales Obligatorias</span>
                   </h4>
-                  <p className="mt-0.5 text-[11px] text-[#7E849E]">
+                  <p className="mt-0.5 text-[11px] text-[#8F9BBA]">
                     Proporciona los datos de 2 clientes corporativos, proveedores o empresas con quienes hayas trabajado recientemente.
                   </p>
                 </div>
@@ -1880,21 +1885,21 @@ export default function PanelMiProveedor({
                     return (
                       <div
                         key={idx}
-                        className="relative overflow-hidden rounded-[22px] border border-white bg-white p-4 pr-5 text-xs shadow-[0_8px_22px_rgba(84,92,175,0.07)]"
+                        className="relative overflow-hidden rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-4 pr-5 text-xs shadow-[0_8px_22px_rgba(98,118,182,0.07)]"
                       >
                         <span
                           className="pointer-events-none absolute top-1/2 right-0 h-14 w-2 -translate-y-1/2 rounded-l-xl"
                           style={{
-                            backgroundColor: idx === 0 ? "#5246F5" : "#5BC0EB",
+                            backgroundColor: idx === 0 ? "#1652F0" : "#38BDF8",
                           }}
                         />
-                        <span className="mb-3 inline-block rounded-xl bg-[#EEF0FF] px-3 py-1 text-[11px] font-extrabold text-[#5433FF]">
+                        <span className="mb-3 inline-block rounded-xl bg-[#EEF3FF] px-3 py-1 text-[11px] font-extrabold text-[#1652F0]">
                           Referencia Comercial #{idx + 1} *
                         </span>
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div>
-                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                            <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
                               Nombre del contacto *
                             </label>
                             <input
@@ -1909,12 +1914,12 @@ export default function PanelMiProveedor({
                                 )
                               }
                               placeholder="Ej. Lic. Carlos Méndez"
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                             />
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                            <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
                               Número de contacto *
                             </label>
                             <input
@@ -1929,12 +1934,12 @@ export default function PanelMiProveedor({
                                 )
                               }
                               placeholder="Ej. 999 234 5678"
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                             />
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                            <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
                               Correo de contacto *
                             </label>
                             <input
@@ -1949,12 +1954,12 @@ export default function PanelMiProveedor({
                                 )
                               }
                               placeholder="contacto@empresa.com"
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                             />
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-[11px] font-bold text-[#18192B]">
+                            <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
                               Nombre de la empresa *
                             </label>
                             <input
@@ -1969,7 +1974,7 @@ export default function PanelMiProveedor({
                                 )
                               }
                               placeholder="Ej. Eventos del Sureste S.A."
-                              className="w-full rounded-xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                              className="w-full rounded-xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                             />
                           </div>
                         </div>
@@ -1979,8 +1984,8 @@ export default function PanelMiProveedor({
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-col items-stretch justify-between gap-3 border-t border-[#EEF0FA] pt-4 sm:flex-row sm:items-center">
-                <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-bold text-[#18192B]">
+              <div className="mt-5 flex flex-col items-stretch justify-between gap-3 border-t border-white/70 pt-4 sm:flex-row sm:items-center">
+                <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-bold text-[#1B254B]">
                   <input
                     type="checkbox"
                     checked={perfilForm.activo_proveedor}
@@ -1990,7 +1995,7 @@ export default function PanelMiProveedor({
                         activo_proveedor: e.target.checked,
                       }))
                     }
-                    className="h-4 w-4 rounded accent-[#5433FF]"
+                    className="h-4 w-4 rounded accent-[#1652F0]"
                   />
                   <span>Negocio disponible actualmente para recibir pedidos</span>
                 </label>
@@ -2018,16 +2023,16 @@ export default function PanelMiProveedor({
              ================================================================= */}
           {activeTab === "paquetes" && (
             <div className="space-y-5">
-              <div className="flex flex-col justify-between gap-3 border-b border-[#EEF0FA] pb-4 lg:flex-row lg:items-center">
+              <div className="flex flex-col justify-between gap-3 border-b border-white/70 pb-4 lg:flex-row lg:items-center">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#5433FF]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF3FF] text-[#1652F0]">
                     <Package className="h-5 w-5 stroke-[2]" />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                    <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                       CATÁLOGO Y PORCENTAJES COMERCIALES
                     </span>
-                    <h3 className="truncate text-sm font-extrabold text-[#18192B] sm:text-lg">
+                    <h3 className="truncate text-sm font-extrabold text-[#1B254B] sm:text-lg">
                       Mis Paquetes y Acuerdos ({paquetesFiltrados.length})
                     </h3>
                   </div>
@@ -2035,19 +2040,19 @@ export default function PanelMiProveedor({
 
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
                   <div className="relative min-w-[210px] flex-1 sm:w-64 sm:flex-initial">
-                    <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#7E849E]" />
+                    <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8F9BBA]" />
                     <input
                       type="text"
                       value={busqueda}
                       onChange={(e) => setBusqueda(e.target.value)}
                       placeholder="Buscar paquete o categoría..."
-                      className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] py-2.5 pr-8 pl-10 text-xs font-medium text-[#18192B] placeholder-[#9CA2BA] outline-none transition focus:border-[#5433FF] focus:bg-white"
+                      className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 py-2.5 pr-8 pl-10 text-xs font-medium text-[#1B254B] placeholder-[#8F9BBA] outline-none transition focus:border-[#1652F0] focus:bg-white"
                     />
                     {busqueda && (
                       <button
                         type="button"
                         onClick={() => setBusqueda("")}
-                        className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-[#8E94A9] hover:text-[#18192B]"
+                        className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-[#8F9BBA] hover:text-[#1B254B]"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -2076,20 +2081,20 @@ export default function PanelMiProveedor({
               </div>
 
               {!puedeCrearPaquetes ? (
-                <div className="rounded-none border-2 border-dashed border-[#C7CCF0] bg-[#F6F7FE] p-8 text-center text-xs text-[#6E748A]">
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-none bg-[#EEF0FF] text-[#6D28D9]">
+                <div className="rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-8 text-center text-xs text-[#5E6B8A]">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-none bg-[#EEF3FF] text-[#6D28D9]">
                     <Lock className="h-6 w-6" />
                   </div>
-                  <p className="text-sm font-extrabold text-[#18192B]">
+                  <p className="text-sm font-extrabold text-[#1B254B]">
                     Creación de paquetes bloqueada temporalmente
                   </p>
                   <p className="mx-auto mt-1.5 max-w-lg leading-relaxed">
                     Para poder crear paquetes de servicios o productos es obligatorio completar tu{" "}
-                    <strong className="text-[#18192B]">
+                    <strong className="text-[#1B254B]">
                       Perfil Comercial
                     </strong>{" "}
                     y registrar{" "}
-                    <strong className="text-[#18192B]">
+                    <strong className="text-[#1B254B]">
                       por lo menos una sucursal
                     </strong>{" "}
                     con Estado/Municipio, Ubicación (Link Map) y Dirección.
@@ -2104,16 +2109,16 @@ export default function PanelMiProveedor({
                   </button>
                 </div>
               ) : paquetesFiltrados.length === 0 ? (
-                <div className="rounded-[26px] border border-[#ECEEFA] bg-[#F7F8FE] p-8 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#5433FF]">
+                <div className="rounded-[26px] border-[7px] border-transparent bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-8 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF3FF] text-[#1652F0]">
                     <Package className="h-6 w-6" />
                   </div>
-                  <p className="mt-3 text-sm font-extrabold text-[#18192B]">
+                  <p className="mt-3 text-sm font-extrabold text-[#1B254B]">
                     {busqueda
                       ? "Ningún paquete coincide con tu búsqueda"
                       : "Aún no has registrado paquetes o servicios"}
                   </p>
-                  <p className="mx-auto mt-1 max-w-md text-xs text-[#7E849E]">
+                  <p className="mx-auto mt-1 max-w-md text-xs text-[#8F9BBA]">
                     {busqueda
                       ? "Prueba con otro término o limpia el buscador."
                       : "Sube tus opciones (ej. renta de quinta con alberca, mesa de dulces o kits de vasos personalizados) para recibir tu propuesta comercial."}
@@ -2130,7 +2135,7 @@ export default function PanelMiProveedor({
                   )}
                 </div>
               ) : (
-                <div className="rounded-[26px] bg-[#EEF0FC]/70 p-3.5 sm:p-5">
+                <div className="rounded-[26px] border-[7px] border-transparent bg-gradient-to-br from-white/45 via-white/32 to-[#EDE9FE]/40 p-3.5 sm:p-5">
                   <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                     {paquetesFiltrados.map((paq) => {
                       const esPropuesta =
@@ -2142,20 +2147,20 @@ export default function PanelMiProveedor({
                       const esRechazado = paq.estatus_acuerdo === "Rechazado";
 
                       const tabColor = esAcordado
-                        ? "#16C784"
+                        ? "#10B981"
                         : esPropuesta
                         ? "#F59E0B"
                         : esRechazado
                         ? "#EF4444"
-                        : "#5246F5";
+                        : "#1652F0";
 
                       return (
                         <div
                           key={paq.idpaquete}
-                          className={`relative flex flex-col justify-between overflow-hidden rounded-[24px] border bg-white p-5 pr-6 shadow-[0_14px_32px_rgba(84,92,175,0.10)] transition hover:shadow-[0_18px_38px_rgba(84,92,175,0.15)] ${
+                          className={`relative flex flex-col justify-between overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 pr-6 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_14px_34px_rgba(98,118,182,0.16)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl transition hover:shadow-[0_18px_38px_rgba(98,118,182,0.2)] ${
                             esPropuesta
-                              ? "border-amber-300 ring-2 ring-amber-300/30"
-                              : "border-white"
+                              ? "ring-2 ring-amber-300/40"
+                              : ""
                           }`}
                         >
                           <span
@@ -2167,10 +2172,10 @@ export default function PanelMiProveedor({
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="inline-block rounded-lg bg-[#EEF0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5433FF]">
+                                  <span className="inline-block rounded-lg bg-[#EEF3FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#1652F0]">
                                     {paq.categoria}
                                   </span>
-                                  <span className="inline-flex items-center gap-1 rounded-lg bg-[#E8FBF3] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0F9D65]">
+                                  <span className="inline-flex items-center gap-1 rounded-lg bg-[#DDF7EC] px-2.5 py-0.5 text-[10px] font-extrabold text-[#17875D]">
                                     <MapPin className="h-3 w-3 shrink-0" />
                                     <span>
                                       {paq.sucursal_etiqueta ||
@@ -2178,11 +2183,11 @@ export default function PanelMiProveedor({
                                     </span>
                                   </span>
                                 </div>
-                                <h4 className="mt-1.5 text-sm font-extrabold text-[#18192B] sm:text-base">
+                                <h4 className="mt-1.5 text-sm font-extrabold text-[#1B254B] sm:text-base">
                                   {paq.titulo}
                                 </h4>
                                 {paq.capacidad_sugerida && (
-                                  <p className="text-[11px] font-semibold text-[#7E849E]">
+                                  <p className="text-[11px] font-semibold text-[#8F9BBA]">
                                     Capacidad / Unidad: {paq.capacidad_sugerida}
                                   </p>
                                 )}
@@ -2191,27 +2196,27 @@ export default function PanelMiProveedor({
                               <div
                                 className={`inline-flex shrink-0 items-center gap-2 rounded-none border border-l-4 px-3 py-1.5 text-xs shadow-2xs ${
                                   esAcordado
-                                    ? "border-emerald-300 border-l-[#16C784] bg-[#ECFDF5] text-[#065F46]"
+                                    ? "border-emerald-300 border-l-[#10B981] bg-[#ECFDF5] text-[#065F46]"
                                     : esPropuesta
                                     ? "border-amber-300 border-l-[#F59E0B] bg-[#FFFBEB] text-[#92400E]"
                                     : esAjuste
                                     ? "border-[#C4B5FD] border-l-[#6D28D9] bg-[#F5F3FF] text-[#5B21B6]"
                                     : esRechazado
                                     ? "border-rose-300 border-l-rose-500 bg-rose-50 text-rose-800"
-                                    : "border-[#A5B4FC] border-l-[#4F46E5] bg-[#EEF2FF] text-[#1E1B4B]"
+                                    : "border-[#93C5FD] border-l-[#1652F0] bg-[#EEF3FF] text-[#1B254B]"
                                 }`}
                               >
                                 <span
                                   className={`h-2 w-2 shrink-0 rounded-full ${
                                     esAcordado
-                                      ? "bg-[#16C784]"
+                                      ? "bg-[#10B981]"
                                       : esPropuesta
                                       ? "bg-[#F59E0B]"
                                       : esAjuste
                                       ? "bg-[#6D28D9]"
                                       : esRechazado
                                       ? "bg-rose-500"
-                                      : "bg-[#4F46E5]"
+                                      : "bg-[#1652F0]"
                                   }`}
                                 />
                                 <span>
@@ -2232,36 +2237,36 @@ export default function PanelMiProveedor({
                                     key={idx}
                                     src={src}
                                     alt={`${paq.titulo} ${idx + 1}`}
-                                    className="h-16 w-full rounded-2xl border border-[#ECEEFA] object-cover sm:h-20"
+                                    className="h-16 w-full rounded-2xl border border-white/70 object-cover sm:h-20"
                                   />
                                 ))}
                               </div>
                             )}
 
                             {paq.incluye && (
-                              <p className="mt-3 text-xs text-[#18192B]">
+                              <p className="mt-3 text-xs text-[#1B254B]">
                                 <strong>Incluye:</strong> {paq.incluye}
                               </p>
                             )}
                             {paq.descripcion && (
-                              <p className="mt-1 text-xs text-[#7E849E]">
+                              <p className="mt-1 text-xs text-[#8F9BBA]">
                                 {paq.descripcion}
                               </p>
                             )}
 
-                            <div className="mt-4 rounded-2xl border border-[#E6E8F8] bg-[#F6F7FE] p-3.5 text-xs">
-                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E8F8] pb-2">
-                                <span className="font-bold text-[#7E849E]">
+                            <div className="mt-4 rounded-2xl border-[7px] border-transparent bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-3.5 text-xs">
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/70 pb-2">
+                                <span className="font-bold text-[#8F9BBA]">
                                   Tu precio capturado:
                                 </span>
-                                <strong className="text-sm font-black text-[#18192B]">
+                                <strong className="text-sm font-black text-[#1B254B]">
                                   {formatMXN(paq.precio_base_proveedor)}
                                 </strong>
                               </div>
 
                               {paq.estatus_acuerdo === "En revisión" ? (
-                                <p className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#6E748A]">
-                                  <Clock className="h-3.5 w-3.5 shrink-0 text-[#5433FF]" />
+                                <p className="mt-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#5E6B8A]">
+                                  <Clock className="h-3.5 w-3.5 shrink-0 text-[#1652F0]" />
                                   <span>
                                     En revisión por Recuerdalo.com.mx. Aquí recibirás la propuesta de porcentaje para tu confirmación.
                                   </span>
@@ -2269,15 +2274,15 @@ export default function PanelMiProveedor({
                               ) : (
                                 <div className="mt-2.5 space-y-1.5">
                                   <div className="flex items-center justify-between">
-                                    <span className="text-[#7E849E]">
+                                    <span className="text-[#8F9BBA]">
                                       Precio al organizador en catálogo:
                                     </span>
-                                    <span className="font-bold text-[#18192B]">
+                                    <span className="font-bold text-[#1B254B]">
                                       {formatMXN(paq.precio_publico_final)}
                                     </span>
                                   </div>
                                   <div className="flex items-center justify-between">
-                                    <span className="text-[#7E849E]">
+                                    <span className="text-[#8F9BBA]">
                                       Porcentaje Recuérdalo (
                                       {paq.porcentaje_recuerdalo}% •{" "}
                                       {paq.modo_calculo === "sumar"
@@ -2285,11 +2290,11 @@ export default function PanelMiProveedor({
                                         : "comisión sobre precio"}
                                       ):
                                     </span>
-                                    <span className="font-bold text-[#5433FF]">
+                                    <span className="font-bold text-[#1652F0]">
                                       {formatMXN(paq.ganancia_recuerdalo)}
                                     </span>
                                   </div>
-                                  <div className="flex items-center justify-between rounded-xl bg-[#DCFCE7] px-3 py-2 font-extrabold text-[#15803D]">
+                                  <div className="flex items-center justify-between rounded-xl bg-[#DDF7EC] px-3 py-2 font-extrabold text-[#17875D]">
                                     <span>Monto neto que recibes tú:</span>
                                     <span className="text-sm">
                                       {formatMXN(paq.pago_neto_proveedor)}
@@ -2297,7 +2302,7 @@ export default function PanelMiProveedor({
                                   </div>
 
                                   {paq.comentario_admin && (
-                                    <p className="mt-1.5 rounded-xl bg-white p-2.5 text-[11px] text-[#18192B]">
+                                    <p className="mt-1.5 rounded-xl bg-white/60 p-2.5 text-[11px] text-[#1B254B] backdrop-blur-md">
                                       <strong>Nota de Recuérdalo:</strong>{" "}
                                       {paq.comentario_admin}
                                     </p>
@@ -2305,7 +2310,7 @@ export default function PanelMiProveedor({
 
                                   {esAcordado &&
                                     paq.fecha_aceptacion_proveedor && (
-                                      <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-[#15803D]">
+                                      <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-[#17875D]">
                                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                                         <span>
                                           Acuerdo aceptado el{" "}
@@ -2351,7 +2356,7 @@ export default function PanelMiProveedor({
                                           paq.comentario_proveedor || ""
                                         );
                                       }}
-                                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-[#F4F5F8] px-3.5 py-2 text-xs font-semibold text-[#374151] transition hover:text-[#6D28D9]"
+                                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2 text-xs font-semibold text-[#4E5A78] transition hover:text-[#6D28D9]"
                                     >
                                       <MessageSquare className="h-3.5 w-3.5 shrink-0" />
                                       <span>Solicitar ajuste</span>
@@ -2359,7 +2364,7 @@ export default function PanelMiProveedor({
                                   </div>
 
                                   {ajusteAbiertoId === paq.idpaquete && (
-                                    <div className="mt-2.5 space-y-2 rounded-xl bg-white p-2.5">
+                                    <div className="mt-2.5 space-y-2 rounded-xl bg-white/60 p-2.5 backdrop-blur-md">
                                       <textarea
                                         rows={2}
                                         value={comentarioAjuste}
@@ -2367,7 +2372,7 @@ export default function PanelMiProveedor({
                                           setComentarioAjuste(e.target.value)
                                         }
                                         placeholder="Escribe tu comentario o propuesta para el administrador..."
-                                        className="w-full rounded-xl border border-[#DCE0F4] bg-[#F6F7FE] p-2 text-xs text-[#18192B] outline-none focus:border-[#5433FF]"
+                                        className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-2 text-xs text-[#1B254B] outline-none focus:border-[#1652F0]"
                                       />
                                       <button
                                         type="button"
@@ -2390,14 +2395,14 @@ export default function PanelMiProveedor({
                             </div>
                           </div>
 
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF0FA] pt-3 text-[11px]">
-                            <div className="flex items-center gap-3 text-[#7E849E]">
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/70 pt-3 text-[11px]">
+                            <div className="flex items-center gap-3 text-[#8F9BBA]">
                               <span className="inline-flex items-center gap-1 font-semibold">
                                 <Eye className="h-3.5 w-3.5 shrink-0" />
                                 <span>{paq.vistas_contador} vistas</span>
                               </span>
                               <span className="inline-flex items-center gap-1 font-semibold">
-                                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5433FF]" />
+                                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#1652F0]" />
                                 <span>
                                   {paq.clics_solicitud_contador} solicitudes
                                 </span>
@@ -2411,7 +2416,7 @@ export default function PanelMiProveedor({
                                 className={`inline-flex cursor-pointer items-center gap-1 rounded-none px-3 py-1.5 font-semibold transition ${
                                   paq.disponible_proveedor
                                     ? "bg-[#6D28D9] text-white shadow-xs hover:bg-[#5B21B6]"
-                                    : "border border-[#E5E7EB] bg-[#F4F5F8] text-[#6B7280] hover:text-[#6D28D9]"
+                                    : "border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 text-[#5E6B8A] hover:text-[#6D28D9]"
                                 }`}
                               >
                                 {paq.disponible_proveedor ? (
@@ -2430,7 +2435,7 @@ export default function PanelMiProveedor({
                               <button
                                 type="button"
                                 onClick={() => abrirEditarPaquete(paq)}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F8] px-3 py-1.5 font-semibold text-[#374151] transition hover:border-[#6D28D9]/40 hover:text-[#6D28D9]"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-none border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-1.5 font-semibold text-[#4E5A78] transition hover:border-[#6D28D9]/40 hover:text-[#6D28D9]"
                               >
                                 <Edit3 className="h-3.5 w-3.5 shrink-0" />
                                 <span>Editar</span>
@@ -2458,10 +2463,10 @@ export default function PanelMiProveedor({
               PESTAÑA 3: HISTORIAL DE VENTAS Y LIQUIDACIONES + RESUMEN OPERATIVO
              ================================================================= */}
           {activeTab === "historial" && (
-            <div className="space-y-6 rounded-[26px] bg-gradient-to-b from-[#F5F6FE] via-[#EEF0FC] to-[#E8EBFA] p-3.5 sm:p-6">
+            <div className="space-y-6 rounded-[26px] border-[7px] border-transparent bg-gradient-to-br from-white/40 via-white/30 to-[#EDE9FE]/40 p-3.5 ring-1 ring-inset ring-white/40 backdrop-blur-md sm:p-6">
               {/* BLOQUE 1 EN ESTA VISTA: RESUMEN OPERATIVO (4 TARJETAS ESTILO "BILLS") */}
               <div>
-                <h3 className="mb-3.5 text-base font-extrabold tracking-tight text-[#18192B] sm:text-lg">
+                <h3 className="mb-3.5 text-base font-extrabold tracking-tight text-[#1B254B] sm:text-lg">
                   Resumen Operativo
                 </h3>
 
@@ -2469,31 +2474,31 @@ export default function PanelMiProveedor({
                   {/* Tarjeta 1: Paquetes y Acordados */}
                   <div
                     onClick={() => setActiveTab("paquetes")}
-                    className="group relative cursor-pointer overflow-hidden rounded-[24px] border border-white bg-white p-5 pr-6 shadow-[0_14px_32px_rgba(84,92,175,0.10)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(84,92,175,0.16)]"
+                    className="group relative cursor-pointer overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-5 pr-6 shadow-[0_14px_32px_rgba(98,118,182,0.10)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(98,118,182,0.16)]"
                   >
-                    <span className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#5246F5]" />
+                    <span className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#1652F0]" />
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F6F7FE] text-[#18192B]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-white/55 via-white/42 to-white/32 text-[#1B254B]">
                         <CalendarCheck2 className="h-5 w-5 stroke-[1.9]" />
                       </div>
                       <MetricRing
                         percent={resumenOperativo.pctActivos || 25}
-                        color="#5246F5"
+                        color="#1652F0"
                         labelText={`${resumenOperativo.pctActivos}%`}
                       />
                     </div>
-                    <p className="mt-3 text-xs font-medium text-[#8C91A7]">
+                    <p className="mt-3 text-xs font-medium text-[#8F9BBA]">
                       Paquetes y activos
                     </p>
                     <div className="mt-1 flex items-baseline gap-1.5">
-                      <span className="text-2xl font-extrabold tracking-tight text-[#18192B]">
+                      <span className="text-2xl font-extrabold tracking-tight text-[#1B254B]">
                         {metricas.totalPaquetes}
                       </span>
-                      <span className="text-lg font-bold text-[#9BA0B8]">
+                      <span className="text-lg font-bold text-[#8F9BBA]">
                         - {metricas.paquetesAcordados}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[11px] font-medium text-[#A2A7BE]">
+                    <p className="mt-1.5 text-[11px] font-medium text-[#8F9BBA]">
                       Publicados en catálogo: {metricas.paquetesAcordados}
                     </p>
                   </div>
@@ -2501,40 +2506,40 @@ export default function PanelMiProveedor({
                   {/* Tarjeta 2: Propuestas por firmar */}
                   <div
                     onClick={() => setActiveTab("paquetes")}
-                    className="group relative cursor-pointer overflow-hidden rounded-[24px] border border-white bg-white p-5 pr-6 shadow-[0_14px_32px_rgba(84,92,175,0.10)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(84,92,175,0.16)]"
+                    className="group relative cursor-pointer overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-5 pr-6 shadow-[0_14px_32px_rgba(98,118,182,0.10)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(98,118,182,0.16)]"
                   >
-                    <span className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#5BC0EB]" />
+                    <span className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#38BDF8]" />
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F6F7FE] text-[#18192B]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-white/55 via-white/42 to-white/32 text-[#1B254B]">
                         <ClipboardCheck className="h-5 w-5 stroke-[1.9]" />
                       </div>
                       <MetricRing
                         percent={resumenOperativo.pctPropuestas || 18}
-                        color="#5BC0EB"
+                        color="#38BDF8"
                         labelText={`+${metricas.propuestasPendientes}`}
                       />
                     </div>
-                    <p className="mt-3 text-xs font-medium text-[#8C91A7]">
+                    <p className="mt-3 text-xs font-medium text-[#8F9BBA]">
                       Propuestas por firmar
                     </p>
                     <div className="mt-1 flex items-baseline gap-1.5">
-                      <span className="text-2xl font-extrabold tracking-tight text-[#18192B]">
+                      <span className="text-2xl font-extrabold tracking-tight text-[#1B254B]">
                         {metricas.propuestasPendientes}
                       </span>
-                      <span className="text-lg font-bold text-[#9BA0B8]">
+                      <span className="text-lg font-bold text-[#8F9BBA]">
                         - {resumenOperativo.enRevisionCount}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[11px] font-medium text-[#A2A7BE]">
+                    <p className="mt-1.5 text-[11px] font-medium text-[#8F9BBA]">
                       En revisión por admin: {resumenOperativo.enRevisionCount}
                     </p>
                   </div>
 
                   {/* Tarjeta 3: Vistas en eventos */}
-                  <div className="relative overflow-hidden rounded-[24px] border border-white bg-white p-5 pr-6 shadow-[0_14px_32px_rgba(84,92,175,0.10)]">
-                    <span className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#6D3DF7]" />
+                  <div className="relative overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-5 pr-6 shadow-[0_14px_32px_rgba(98,118,182,0.10)]">
+                    <span className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#6D28D9]" />
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F6F7FE] text-[#18192B]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-white/55 via-white/42 to-white/32 text-[#1B254B]">
                         <Eye className="h-5 w-5 stroke-[1.9]" />
                       </div>
                       <MetricRing
@@ -2542,50 +2547,50 @@ export default function PanelMiProveedor({
                           100,
                           Math.max(12, metricas.totalVistas * 4)
                         )}
-                        color="#6D3DF7"
+                        color="#6D28D9"
                         labelText={`${metricas.totalVistas}`}
-                        textColor="#6D3DF7"
+                        textColor="#6D28D9"
                       />
                     </div>
-                    <p className="mt-3 text-xs font-medium text-[#8C91A7]">
+                    <p className="mt-3 text-xs font-medium text-[#8F9BBA]">
                       Vistas en eventos
                     </p>
                     <div className="mt-1 flex items-baseline gap-1.5">
-                      <span className="text-2xl font-extrabold tracking-tight text-[#18192B]">
+                      <span className="text-2xl font-extrabold tracking-tight text-[#1B254B]">
                         {metricas.totalVistas}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[11px] font-medium text-[#A2A7BE]">
+                    <p className="mt-1.5 text-[11px] font-medium text-[#8F9BBA]">
                       Consultas de anfitriones reales
                     </p>
                   </div>
 
                   {/* Tarjeta 4: Solicitudes y cierres */}
-                  <div className="relative overflow-hidden rounded-[24px] border border-white bg-white p-5 pr-6 shadow-[0_14px_32px_rgba(84,92,175,0.10)]">
-                    <span className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#16C784]" />
+                  <div className="relative overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl p-5 pr-6 shadow-[0_14px_32px_rgba(98,118,182,0.10)]">
+                    <span className="pointer-events-none absolute top-1/2 right-0 h-16 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#10B981]" />
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F6F7FE] text-[#18192B]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-white/55 via-white/42 to-white/32 text-[#1B254B]">
                         <Sparkles className="h-5 w-5 stroke-[1.9]" />
                       </div>
                       <MetricRing
                         percent={resumenOperativo.pctConversion || 20}
-                        color="#16C784"
+                        color="#10B981"
                         labelText={`${resumenOperativo.pctConversion}%`}
-                        textColor="#0F9D65"
+                        textColor="#17875D"
                       />
                     </div>
-                    <p className="mt-3 text-xs font-medium text-[#8C91A7]">
+                    <p className="mt-3 text-xs font-medium text-[#8F9BBA]">
                       Solicitudes y cierres
                     </p>
                     <div className="mt-1 flex items-baseline gap-1.5">
-                      <span className="text-2xl font-extrabold tracking-tight text-[#18192B]">
+                      <span className="text-2xl font-extrabold tracking-tight text-[#1B254B]">
                         {metricas.totalSolicitudes}
                       </span>
-                      <span className="text-lg font-bold text-[#9BA0B8]">
+                      <span className="text-lg font-bold text-[#8F9BBA]">
                         - {metricas.ventasCerradas}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[11px] font-medium text-[#A2A7BE]">
+                    <p className="mt-1.5 text-[11px] font-medium text-[#8F9BBA]">
                       Ventas confirmadas: {metricas.ventasCerradas}
                     </p>
                   </div>
@@ -2596,33 +2601,33 @@ export default function PanelMiProveedor({
               <div>
                 <div className="mb-3.5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h3 className="text-base font-extrabold tracking-tight text-[#18192B] sm:text-lg">
+                    <h3 className="text-base font-extrabold tracking-tight text-[#1B254B] sm:text-lg">
                       Historial de Ventas y Liquidaciones ({ventasFiltradas.length})
                     </h3>
-                    <span className="rounded-xl bg-[#DCFCE7] px-3 py-1 text-[11px] font-extrabold text-[#15803D]">
+                    <span className="rounded-xl bg-[#DDF7EC] px-3 py-1 text-[11px] font-extrabold text-[#17875D]">
                       Recibido: {formatMXN(metricas.totalRecibidoProveedor)}
                     </span>
-                    <span className="rounded-xl bg-white px-3 py-1 text-[11px] font-extrabold text-[#5433FF] shadow-2xs">
+                    <span className="rounded-xl bg-white px-3 py-1 text-[11px] font-extrabold text-[#1652F0] shadow-2xs">
                       Por liquidar: {formatMXN(metricas.saldoPorRecibir)}
                     </span>
                   </div>
 
                   {ventasAsignadas.length > 0 && (
                     <div className="relative w-full sm:w-64">
-                      <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#7E849E]" />
+                      <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8F9BBA]" />
                       <input
                         type="text"
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                         placeholder="Buscar folio o paquete..."
-                        className="w-full rounded-2xl border border-white bg-white py-2 pr-8 pl-10 text-xs font-medium text-[#18192B] placeholder-[#9CA2BA] shadow-[0_8px_20px_rgba(84,92,175,0.08)] outline-none focus:ring-2 focus:ring-[#5433FF]/30"
+                        className="w-full rounded-2xl border border-white/80 bg-white/70 py-2 pr-8 pl-10 text-xs font-medium text-[#1B254B] placeholder-[#8F9BBA] shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)] backdrop-blur-md outline-none focus:border-[#1652F0] focus:bg-white"
                       />
                     </div>
                   )}
                 </div>
 
                 {ventasFiltradas.length === 0 ? (
-                  <div className="rounded-[22px] border border-white bg-white px-5 py-7 text-center text-xs text-[#7E849E] shadow-[0_10px_26px_rgba(84,92,175,0.08)]">
+                  <div className="rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl px-5 py-7 text-center text-xs text-[#8F9BBA] shadow-[0_10px_26px_rgba(98,118,182,0.08)]">
                     Cuando Recuerdalo.com.mx confirme un pedido de alguno de tus paquetes, aparecerá aquí cada registro con su folio, fecha de evento, tu pago neto y el estatus de liquidación.
                   </div>
                 ) : (
@@ -2642,26 +2647,26 @@ export default function PanelMiProveedor({
                       return (
                         <div
                           key={v.idsolicitud}
-                          className="grid grid-cols-1 items-center gap-3 rounded-[22px] border border-white bg-white px-4 py-3.5 text-xs shadow-[0_10px_26px_rgba(84,92,175,0.08)] sm:px-5 lg:grid-cols-12"
+                          className="grid grid-cols-1 items-center gap-3 rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl px-4 py-3.5 text-xs shadow-[0_10px_26px_rgba(98,118,182,0.08)] sm:px-5 lg:grid-cols-12"
                         >
                           <div className="flex min-w-0 items-center gap-3 lg:col-span-4">
-                            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EEF0FF] text-[#5433FF]">
+                            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-[#1652F0]">
                               <DollarSign className="h-4 w-4 stroke-[2.4]" />
                               <span
                                 className={`absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
                                   liquidado
-                                    ? "bg-[#16C784]"
+                                    ? "bg-[#10B981]"
                                     : anticipo
-                                    ? "bg-[#5433FF]"
+                                    ? "bg-[#1652F0]"
                                     : "bg-amber-400"
                                 }`}
                               />
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate font-extrabold text-[#18192B]">
+                              <p className="truncate font-extrabold text-[#1B254B]">
                                 {v.paquete_titulo}
                               </p>
-                              <p className="font-mono text-[10px] font-bold text-[#7E849E]">
+                              <p className="font-mono text-[10px] font-bold text-[#8F9BBA]">
                                 {v.folio}
                                 {v.invitados_estimados > 0
                                   ? ` • ${v.invitados_estimados} inv.`
@@ -2670,33 +2675,33 @@ export default function PanelMiProveedor({
                             </div>
                           </div>
 
-                          <div className="text-[#7E849E] lg:col-span-2">
+                          <div className="text-[#8F9BBA] lg:col-span-2">
                             <span className="block text-[10px] uppercase lg:hidden">
                               Evento
                             </span>
-                            <span className="font-semibold text-[#6E748A]">
+                            <span className="font-semibold text-[#5E6B8A]">
                               {v.fecha_evento || "Por confirmar"}
                             </span>
                           </div>
 
                           <div className="lg:col-span-2">
-                            <span className="block text-[10px] text-[#8C91A7]">
+                            <span className="block text-[10px] text-[#8F9BBA]">
                               Pago Neto
                             </span>
-                            <strong className="font-extrabold text-[#18192B]">
+                            <strong className="font-extrabold text-[#1B254B]">
                               {formatMXN(v.pago_neto_proveedor)}
                             </strong>
                           </div>
 
                           <div className="lg:col-span-2">
-                            <span className="block text-[10px] text-[#8C91A7]">
+                            <span className="block text-[10px] text-[#8F9BBA]">
                               Abonado / Saldo
                             </span>
-                            <span className="font-bold text-[#15803D]">
+                            <span className="font-bold text-[#17875D]">
                               {formatMXN(v.monto_pagado_proveedor)}
                             </span>
                             {saldoRestante > 0 && (
-                              <span className="ml-1 text-[10px] font-semibold text-[#8C91A7]">
+                              <span className="ml-1 text-[10px] font-semibold text-[#8F9BBA]">
                                 ({formatMXN(saldoRestante)})
                               </span>
                             )}
@@ -2706,9 +2711,9 @@ export default function PanelMiProveedor({
                             <span
                               className={`inline-flex items-center justify-center rounded-xl px-4 py-1.5 text-[11px] font-extrabold ${
                                 liquidado
-                                  ? "bg-[#DCFCE7] text-[#15803D]"
+                                  ? "bg-[#DDF7EC] text-[#17875D]"
                                   : anticipo
-                                  ? "bg-[#EEF0FF] text-[#5433FF]"
+                                  ? "bg-[#EEF3FF] text-[#1652F0]"
                                   : "bg-amber-50 text-amber-800"
                               }`}
                             >
@@ -2727,6 +2732,7 @@ export default function PanelMiProveedor({
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
 
@@ -2735,22 +2741,22 @@ export default function PanelMiProveedor({
          ===================================================================== */}
       {showPaqueteModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18192B]/55 p-3 backdrop-blur-xs sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-3 backdrop-blur-xs sm:p-4"
           onClick={() => !savingPaquete && setShowPaqueteModal(false)}
         >
           <form
             onSubmit={handleGuardarPaquete}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[28px] border border-white bg-white p-5 shadow-[0_24px_60px_rgba(24,25,43,0.30)] sm:p-7"
+            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[28px] border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-5 shadow-[0_24px_60px_rgba(98,118,182,0.38)] sm:p-7"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[#EEF0FA] pb-4">
+            <div className="flex items-center justify-between gap-3 border-b border-white/70 pb-4">
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                   {editingPaqueteId
                     ? "EDITAR PAQUETE"
                     : "NUEVO PAQUETE O SERVICIO"}
                 </span>
-                <h3 className="text-base font-extrabold text-[#18192B] sm:text-lg">
+                <h3 className="text-base font-extrabold text-[#1B254B] sm:text-lg">
                   {editingPaqueteId
                     ? "Actualizar información del paquete"
                     : "Registrar paquete para eventos"}
@@ -2759,7 +2765,7 @@ export default function PanelMiProveedor({
               <button
                 type="button"
                 onClick={() => setShowPaqueteModal(false)}
-                className="rounded-xl p-1.5 text-[#8C91A7] hover:bg-[#F4F5FD] hover:text-[#18192B]"
+                className="rounded-xl p-1.5 text-[#8F9BBA] hover:bg-[#EEF3FF] hover:text-[#1B254B]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -2767,7 +2773,7 @@ export default function PanelMiProveedor({
 
             <div className="mt-4 space-y-4 text-xs">
               <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
+                <label className="mb-1.5 block font-bold text-[#1B254B]">
                   Nombre del Paquete, Espacio o Producto *
                 </label>
                 <input
@@ -2778,13 +2784,13 @@ export default function PanelMiProveedor({
                     setPaqueteForm((p) => ({ ...p, titulo: e.target.value }))
                   }
                   placeholder="Ej. Mesa de Dulces Premium 80 Personas / Renta de Quinta con Alberca"
-                  className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                  className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block font-bold text-[#18192B]">
+                  <label className="mb-1.5 block font-bold text-[#1B254B]">
                     Categoría *
                   </label>
                   <select
@@ -2795,7 +2801,7 @@ export default function PanelMiProveedor({
                         categoria: e.target.value,
                       }))
                     }
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3 py-2.5 font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                    className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2.5 font-semibold text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                   >
                     {categorias.map((cat) => (
                       <option key={cat} value={cat}>
@@ -2806,7 +2812,7 @@ export default function PanelMiProveedor({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block font-bold text-[#18192B]">
+                  <label className="mb-1.5 block font-bold text-[#1B254B]">
                     Precio Base ($ MXN) *
                   </label>
                   <input
@@ -2822,13 +2828,13 @@ export default function PanelMiProveedor({
                       }))
                     }
                     placeholder="Ej. 2500"
-                    className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 font-bold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                    className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 font-bold text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
+                <label className="mb-1.5 block font-bold text-[#1B254B]">
                   Sucursal a la que pertenece este servicio o producto *
                 </label>
                 <select
@@ -2840,7 +2846,7 @@ export default function PanelMiProveedor({
                       sucursal_seleccion: e.target.value,
                     }))
                   }
-                  className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 font-semibold text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                  className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 font-semibold text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                 >
                   <option value="ALL">
                     Todas las sucursales ({sucursalesGuardadas.length})
@@ -2852,13 +2858,13 @@ export default function PanelMiProveedor({
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-[#7E849E]">
+                <p className="mt-1 text-[11px] text-[#8F9BBA]">
                   Los organizadores verán este paquete automáticamente cuando su evento coincida con el Estado y Municipio de la(s) sucursal(es) seleccionada(s).
                 </p>
               </div>
 
               <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
+                <label className="mb-1.5 block font-bold text-[#1B254B]">
                   Capacidad o Unidad (Opcional)
                 </label>
                 <input
@@ -2871,12 +2877,12 @@ export default function PanelMiProveedor({
                     }))
                   }
                   placeholder="Ej. Para 50 a 80 invitados / Renta por 8 horas / Paquete de 100 piezas"
-                  className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] px-3.5 py-2.5 text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                  className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
+                <label className="mb-1.5 block font-bold text-[#1B254B]">
                   ¿Qué incluye exactamente este paquete?
                 </label>
                 <textarea
@@ -2886,12 +2892,12 @@ export default function PanelMiProveedor({
                     setPaqueteForm((p) => ({ ...p, incluye: e.target.value }))
                   }
                   placeholder="Ej. Incluye montaje, mobiliario decorativo, 8 variedades de dulces, vasos personalizados..."
-                  className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] p-3 text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                  className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-3 text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
+                <label className="mb-1.5 block font-bold text-[#1B254B]">
                   Condiciones o Notas Adicionales (Opcional)
                 </label>
                 <textarea
@@ -2904,13 +2910,13 @@ export default function PanelMiProveedor({
                     }))
                   }
                   placeholder="Ej. Se requiere reservar con 7 días de anticipación..."
-                  className="w-full rounded-2xl border border-[#E2E5F6] bg-[#F6F7FE] p-3 text-[#18192B] outline-none focus:border-[#5433FF] focus:bg-white"
+                  className="w-full rounded-2xl border border-white/80 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-3 text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
                 />
               </div>
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="font-bold text-[#18192B]">
+                  <label className="font-bold text-[#1B254B]">
                     Fotografías del Paquete ({paqueteForm.fotos.length}/4)
                   </label>
                   <input
@@ -2936,7 +2942,7 @@ export default function PanelMiProveedor({
                 {paqueteForm.fotos.length === 0 ? (
                   <div
                     onClick={() => fotosInputRef.current?.click()}
-                    className="cursor-pointer rounded-2xl border border-dashed border-[#B8C0E8] bg-[#F6F7FE] p-4 text-center text-[11px] text-[#7E849E] hover:border-[#5433FF]"
+                    className="cursor-pointer rounded-2xl border border-dashed border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 text-center text-[11px] text-[#8F9BBA] hover:border-[#1652F0]"
                   >
                     Haz clic aquí para agregar hasta 4 fotos atractivas de tu espacio, dulces o productos.
                   </div>
@@ -2947,7 +2953,7 @@ export default function PanelMiProveedor({
                         <img
                           src={src}
                           alt={`Foto ${idx + 1}`}
-                          className="h-20 w-full rounded-2xl border border-[#E2E5F6] object-cover"
+                          className="h-20 w-full rounded-2xl border border-white/80 object-cover"
                         />
                         <button
                           type="button"
@@ -2967,8 +2973,8 @@ export default function PanelMiProveedor({
                 )}
               </div>
 
-              <div className="rounded-2xl bg-[#F4F5FD] p-3.5 text-[11px] text-[#18192B]">
-                <Info className="mr-1 inline h-3.5 w-3.5 text-[#5433FF]" />
+              <div className="rounded-2xl bg-[#EEF3FF] p-3.5 text-[11px] text-[#1B254B]">
+                <Info className="mr-1 inline h-3.5 w-3.5 text-[#1652F0]" />
                 Al guardar, el equipo de <strong>Recuerdalo.com.mx</strong>{" "}
                 revisará tu paquete y te enviará la propuesta de porcentaje comercial para que la autorices desde este panel.
               </div>
@@ -2979,7 +2985,7 @@ export default function PanelMiProveedor({
                 type="button"
                 disabled={savingPaquete}
                 onClick={() => setShowPaqueteModal(false)}
-                className="w-full cursor-pointer rounded-none border border-[#E5E7EB] bg-[#F4F5F8] px-4 py-2 text-xs font-semibold text-[#374151] transition hover:text-[#6D28D9] sm:w-auto"
+                className="w-full cursor-pointer rounded-none border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-4 py-2 text-xs font-semibold text-[#4E5A78] transition hover:text-[#6D28D9] sm:w-auto"
               >
                 Cancelar
               </button>

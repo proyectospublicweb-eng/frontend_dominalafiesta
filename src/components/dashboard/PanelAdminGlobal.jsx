@@ -381,7 +381,7 @@ export default function PanelAdminGlobal({
 
   if (loading) {
     return (
-      <div className="rounded-3xl border border-[#E6E9F4] bg-white p-8 text-center shadow-xs">
+      <div className="rounded-3xl border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-8 text-center ring-1 ring-inset ring-white/50 backdrop-blur-2xl shadow-xs">
         <p className="inline-flex items-center justify-center gap-2 text-sm font-bold text-[#6C7EE1]">
           <Hourglass className="h-4 w-4 shrink-0 animate-pulse" />
           <span>Cargando configuración global de administradores...</span>
@@ -555,36 +555,36 @@ export default function PanelAdminGlobal({
   return (
     <div className="min-w-0 max-w-full space-y-5 sm:space-y-6">
       {notice && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-2xl border border-[#6C7EE1]/40 bg-[#2D3047] px-4 py-3 text-xs font-bold text-white shadow-xl sm:left-auto sm:max-w-md">
+        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-2xl border border-[#6C7EE1]/40 bg-[#1B254B] px-4 py-3 text-xs font-bold text-white shadow-xl sm:left-auto sm:max-w-md">
           {notice}
         </div>
       )}
 
       {/* Encabezado Exclusivo de Administradores (solo cuando se muestra completo) */}
       {sectionMode === "all" && (
-        <div className="min-w-0 max-w-full rounded-3xl border border-[#6C7EE1]/30 bg-gradient-to-r from-[#2D3047] via-[#23263A] to-[#1E2135] p-4 text-white shadow-md sm:p-6 lg:p-7">
+        <div className="min-w-0 max-w-full rounded-3xl border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-4 text-[#1B254B] shadow-[0_20px_50px_rgba(122,140,192,0.22)] sm:p-6 lg:p-7">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C7EE1]/25 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#9BA9FF]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF3FF] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#1652F0]">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 <span>Zona Exclusiva • SuperAdmin</span>
               </span>
-              <h2 className="mt-2 font-display text-lg font-extrabold uppercase tracking-wide text-white sm:text-2xl lg:text-3xl">
+              <h2 className="mt-2 font-display text-lg font-extrabold uppercase tracking-wide text-[#1B254B] sm:text-2xl lg:text-3xl">
                 Configuración Global de Recuerdalo.com.mx
               </h2>
-              <p className="mt-1 text-xs text-[#8E94B2]">
+              <p className="mt-1 text-xs text-[#5E6B8A]">
                 Este apartado es invisible para los clientes. Todo lo que configures aquí aplica de forma centralizada para la plataforma.
               </p>
             </div>
             <div className="grid shrink-0 grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center">
-              <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#6C7EE1]/40 bg-[#6C7EE1]/20 px-3.5 py-2 text-center text-xs font-extrabold text-[#B8C2FF] sm:w-auto">
+              <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/70 bg-white/60 px-3.5 py-2 text-center text-xs font-extrabold text-[#2457C5] backdrop-blur-md sm:w-auto">
                 <Users className="h-3.5 w-3.5 shrink-0" />
                 <span>{usuariosList.length} Usuario(s) Registrado(s)</span>
               </span>
               <span
                 className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-center text-xs font-extrabold sm:w-auto ${
                   form.configured
-                    ? "bg-emerald-500/20 text-[#4CE0B3]"
+                    ? "bg-emerald-500/20 text-[#10B981]"
                     : "bg-amber-500/20 text-amber-300"
                 }`}
               >
@@ -607,22 +607,22 @@ export default function PanelAdminGlobal({
 
       {/* Módulo 1: WhatsApp Business Cloud API (Meta) Global */}
       {(sectionMode === "all" || sectionMode === "sistema") && (
-      <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
-        <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[#E6E9F4] pb-4 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="min-w-0 max-w-full rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-xs ring-1 ring-inset ring-white/50 backdrop-blur-2xl sm:p-6">
+        <div className="mb-4 flex flex-col justify-between gap-2 border-b border-white/70 pb-4 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="min-w-0">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#18A97E]">
+            <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#10B981]">
               MÓDULO 1 • CONEXIÓN CENTRAL META CLOUD API
             </span>
-            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#2D3047] sm:items-center sm:text-xl lg:text-2xl">
-              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-[#18A97E] sm:mt-0" />
+            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#1B254B] sm:items-center sm:text-xl lg:text-2xl">
+              <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981] sm:mt-0" />
               <span>Credenciales Globales de WhatsApp Business API</span>
             </h3>
-            <p className="text-xs text-[#8E94A9]">
+            <p className="text-xs text-[#8F9BBA]">
               Configura la cuenta oficial de Meta de Recuerdalo.com.mx para el disparo silencioso y automático de recordatorios en todos los eventos.
             </p>
           </div>
           {form.tokenMasked && (
-            <span className="self-start rounded-xl border border-emerald-500/30 bg-emerald-50 px-3 py-1.5 font-mono text-xs font-bold text-[#18A97E] sm:self-auto">
+            <span className="self-start rounded-xl border border-emerald-500/30 bg-emerald-50 px-3 py-1.5 font-mono text-xs font-bold text-[#10B981] sm:self-auto">
               Token activo: {form.tokenMasked}
             </span>
           )}
@@ -630,7 +630,7 @@ export default function PanelAdminGlobal({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
           <div className="sm:col-span-1 xl:col-span-4">
-            <label className="mb-1 block text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
               Phone Number ID *
             </label>
             <input
@@ -640,12 +640,12 @@ export default function PanelAdminGlobal({
                 setForm((p) => ({ ...p, phoneNumberId: e.target.value }))
               }
               placeholder="Ej. 109283746510293"
-              className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-xs text-[#2D3047] outline-none focus:border-[#18A97E] focus:bg-white"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
             />
           </div>
 
           <div className="sm:col-span-1 xl:col-span-8">
-            <label className="mb-1 block text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
               Token de Acceso Permanente (System User) *
             </label>
             <input
@@ -659,23 +659,23 @@ export default function PanelAdminGlobal({
                   ? `Actual: ${form.tokenMasked} (deja vacío para conservar)`
                   : "EAAGm0PX4ZCps..."
               }
-              className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-xs text-[#2D3047] outline-none focus:border-[#18A97E] focus:bg-white"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
             />
           </div>
 
           {/* Campo WABA ID con Tooltip y Botón Listar Plantillas */}
           <div className="group relative sm:col-span-2 xl:col-span-6">
-            <label className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#1B254B]">
               <span>WABA ID (Opcional)</span>
               <span
                 title="No es necesario para enviar los mensajes si los campos de Phone Number ID, Token de Acceso Permanente, Nombre de la Plantilla e Idioma se conocen."
-                className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-emerald-600/15 text-[10px] font-extrabold text-[#18A97E]"
+                className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-emerald-600/15 text-[10px] font-extrabold text-[#10B981]"
               >
                 ?
               </span>
             </label>
-            <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-[#18A97E]/40 bg-[#F7F8FC] p-2.5 text-[11px] leading-snug text-[#2D3047] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
-              <span className="inline-flex items-center gap-1 font-bold text-[#18A97E]">
+            <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-1.5 w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-[#10B981]/40 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-2.5 text-[11px] leading-snug text-[#1B254B] opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+              <span className="inline-flex items-center gap-1 font-bold text-[#10B981]">
                 <Info className="h-3.5 w-3.5 shrink-0" />
                 <span>Sugerencia:</span>
               </span>{" "}
@@ -694,7 +694,7 @@ export default function PanelAdminGlobal({
                 }
                 title="No es necesario para enviar los mensajes si los campos de Phone Number ID, Token de Acceso Permanente, Nombre de la Plantilla e Idioma se conocen."
                 placeholder="Ej. 102938475610293"
-                className="w-full min-w-0 flex-1 rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-xs text-[#2D3047] outline-none focus:border-[#18A97E] focus:bg-white"
+                className="w-full min-w-0 flex-1 rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
               />
               <button
                 type="button"
@@ -705,7 +705,7 @@ export default function PanelAdminGlobal({
                     ? "Consultar plantillas autorizadas de esta cuenta WABA"
                     : "Completa el campo WABA ID para habilitar la consulta de plantillas"
                 }
-                className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#18A97E] bg-white px-4 py-2.5 text-center text-xs font-extrabold text-[#18A97E] transition hover:bg-[#18A97E] hover:text-white disabled:cursor-not-allowed disabled:border-[#DCE0F0] disabled:bg-gray-100 disabled:text-gray-400 sm:w-auto"
+                className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#10B981] bg-white px-4 py-2.5 text-center text-xs font-extrabold text-[#10B981] transition hover:bg-[#10B981] hover:text-white disabled:cursor-not-allowed disabled:border-white/70 disabled:bg-gray-100 disabled:text-gray-400 sm:w-auto"
               >
                 {loadingTemplates ? (
                   <>
@@ -723,7 +723,7 @@ export default function PanelAdminGlobal({
           </div>
 
           <div className="sm:col-span-2 xl:col-span-6">
-            <label className="mb-1 block text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
               Nombre de Plantilla Meta
             </label>
             <input
@@ -733,12 +733,12 @@ export default function PanelAdminGlobal({
                 setForm((p) => ({ ...p, templateName: e.target.value }))
               }
               placeholder="recordatorio_evento_recuerdalo"
-              className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-xs text-[#2D3047] outline-none focus:border-[#18A97E] focus:bg-white"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
             />
           </div>
 
           <div className="sm:col-span-1 xl:col-span-4">
-            <label className="mb-1 block text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
               Idioma
             </label>
             <input
@@ -748,12 +748,12 @@ export default function PanelAdminGlobal({
                 setForm((p) => ({ ...p, templateLang: e.target.value }))
               }
               placeholder="es_MX"
-              className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-xs text-[#2D3047] outline-none focus:border-[#18A97E] focus:bg-white"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
             />
           </div>
 
           <div className="sm:col-span-1 xl:col-span-4">
-            <label className="mb-1 block text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
               Modo Envío
             </label>
             <select
@@ -761,7 +761,7 @@ export default function PanelAdminGlobal({
               onChange={(e) =>
                 setForm((p) => ({ ...p, mode: e.target.value }))
               }
-              className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3 py-2.5 text-xs font-semibold text-[#2D3047] outline-none focus:border-[#18A97E] focus:bg-white"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2.5 text-xs font-semibold text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
             >
               <option value="template">Plantilla</option>
               <option value="text">Texto (24h)</option>
@@ -769,7 +769,7 @@ export default function PanelAdminGlobal({
           </div>
 
           <div className="sm:col-span-2 xl:col-span-4">
-            <label className="mb-1 block text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
               Hora Disparo Diario (CDMX)
             </label>
             <select
@@ -777,7 +777,7 @@ export default function PanelAdminGlobal({
               onChange={(e) =>
                 setForm((p) => ({ ...p, cronHour: Number(e.target.value) }))
               }
-              className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3 py-2.5 text-xs font-semibold text-[#2D3047] outline-none focus:border-[#18A97E] focus:bg-white"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2.5 text-xs font-semibold text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
             >
               {Array.from({ length: 24 }, (_, h) => (
                 <option key={h} value={h}>
@@ -791,7 +791,7 @@ export default function PanelAdminGlobal({
         {templatesList.length > 0 && (
           <div className="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 p-3.5">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#18A97E]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#10B981]">
                 <FileText className="h-3.5 w-3.5 shrink-0" />
                 <span>
                   Plantillas Encontradas en tu WABA ({templatesList.length}) — Haz clic para usar:
@@ -800,7 +800,7 @@ export default function PanelAdminGlobal({
               <button
                 type="button"
                 onClick={() => setTemplatesList([])}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#8E94A9] hover:text-[#2D3047]"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#8F9BBA] hover:text-[#1B254B]"
               >
                 <X className="h-3.5 w-3.5 shrink-0" />
                 <span>Cerrar lista</span>
@@ -823,18 +823,18 @@ export default function PanelAdminGlobal({
                     }
                     className={`cursor-pointer rounded-xl border p-2.5 text-xs transition ${
                       isSelected
-                        ? "border-[#18A97E] bg-white ring-2 ring-[#18A97E]/25"
-                        : "border-[#E6E9F4] bg-white/80 hover:border-emerald-400 hover:bg-white"
+                        ? "border-[#10B981] bg-white ring-2 ring-[#10B981]/25"
+                        : "border-white/70 bg-white/80 hover:border-emerald-400 hover:bg-white"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="truncate font-mono text-xs font-bold text-[#2D3047]">
+                      <span className="truncate font-mono text-xs font-bold text-[#1B254B]">
                         {tpl.name}
                       </span>
                       <span
                         className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase ${
                           tpl.status === "APPROVED"
-                            ? "bg-emerald-500/15 text-[#18A97E]"
+                            ? "bg-emerald-500/15 text-[#10B981]"
                             : "bg-amber-500/15 text-[#D97706]"
                         }`}
                       >
@@ -845,7 +845,7 @@ export default function PanelAdminGlobal({
                       Idioma: {tpl.language} • {tpl.category}
                     </p>
                     {tpl.bodyText && (
-                      <p className="mt-1 line-clamp-2 text-[10px] text-[#5B617A]">
+                      <p className="mt-1 line-clamp-2 text-[10px] text-[#5E6B8A]">
                         {tpl.bodyText}
                       </p>
                     )}
@@ -856,16 +856,16 @@ export default function PanelAdminGlobal({
           </div>
         )}
 
-        <div className="mt-5 flex flex-col items-stretch justify-between gap-3 border-t border-[#E6E9F4] pt-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#5B617A]">
+        <div className="mt-5 flex flex-col items-stretch justify-between gap-3 border-t border-white/70 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
+          <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#5E6B8A]">
             <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-500" />
             <span>
               Tip: Para pruebas rápidas puedes usar la plantilla preaprobada{" "}
-              <code className="rounded bg-[#F7F8FC] px-1.5 py-0.5 font-mono font-bold text-[#18A97E]">
+              <code className="rounded bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-1.5 py-0.5 font-mono font-bold text-[#10B981]">
                 hello_world
               </code>{" "}
               con idioma{" "}
-              <code className="rounded bg-[#F7F8FC] px-1.5 py-0.5 font-mono font-bold text-[#18A97E]">
+              <code className="rounded bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-1.5 py-0.5 font-mono font-bold text-[#10B981]">
                 en_US
               </code>
               .
@@ -894,7 +894,7 @@ export default function PanelAdminGlobal({
               type="button"
               disabled={saving}
               onClick={() => handleSaveConfig()}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#18A97E] px-5 py-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-50 sm:w-auto"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#10B981] px-5 py-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-50 sm:w-auto"
             >
               {saving ? (
                 <>
@@ -915,16 +915,16 @@ export default function PanelAdminGlobal({
 
       {/* Módulo 2: Cuentas Administradoras Independientes de Recuerdalo.com.mx */}
       {(sectionMode === "all" || sectionMode === "usuarios") && (
-      <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
-        <div className="mb-4 border-b border-[#E6E9F4] pb-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#5433FF]">
+      <div className="min-w-0 max-w-full rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-xs ring-1 ring-inset ring-white/50 backdrop-blur-2xl sm:p-6">
+        <div className="mb-4 border-b border-white/70 pb-4">
+          <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#1652F0]">
             CONTROL DE ACCESO ADMINISTRATIVO • /ADMIN-RECUERDALO
           </span>
-          <h3 className="mt-0.5 flex items-start gap-2 text-base font-extrabold text-[#18192B] sm:items-center sm:text-xl">
+          <h3 className="mt-0.5 flex items-start gap-2 text-base font-extrabold text-[#1B254B] sm:items-center sm:text-xl">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#6D28D9] sm:mt-0" />
             <span>Cuentas Administradoras de Recuerdalo.com.mx</span>
           </h3>
-          <p className="mt-0.5 text-xs text-[#68728D]">
+          <p className="mt-0.5 text-xs text-[#5E6B8A]">
             El panel de administración no tiene registro público. Da de alta aquí
             nuevos administradores asignándoles su correo y contraseña de acceso,
             o actualiza la contraseña de una cuenta existente.
@@ -932,10 +932,10 @@ export default function PanelAdminGlobal({
 
           <form
             onSubmit={handleAddAdminByEmail}
-            className="mt-4 grid grid-cols-1 gap-3 rounded-none border border-[#D4D8F8] bg-[#E5E8FB]/70 p-3.5 sm:p-4 md:grid-cols-2 xl:grid-cols-12 xl:items-end"
+            className="mt-4 grid grid-cols-1 gap-3 rounded-none border border-[#DDD6FE] bg-[#EDE9FE]/70 p-3.5 sm:p-4 md:grid-cols-2 xl:grid-cols-12 xl:items-end"
           >
             <div className="md:col-span-1 xl:col-span-5">
-              <label className="mb-1 block text-xs font-bold text-[#18192B]">
+              <label className="mb-1 block text-xs font-bold text-[#1B254B]">
                 Correo del Administrador *
               </label>
               <input
@@ -944,19 +944,19 @@ export default function PanelAdminGlobal({
                 value={newAdminEmail}
                 onChange={(e) => setNewAdminEmail(e.target.value)}
                 placeholder="admin@recuerdalo.com.mx"
-                className="w-full rounded-none border border-[#D4D8F8] bg-white px-3.5 py-2.5 text-xs text-[#18192B] outline-none focus:border-[#6D28D9]"
+                className="w-full rounded-none border border-[#DDD6FE] bg-white px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#6D28D9]"
               />
             </div>
 
             <div className="md:col-span-1 xl:col-span-4">
-              <label className="mb-1 block text-xs font-bold text-[#18192B]">
+              <label className="mb-1 block text-xs font-bold text-[#1B254B]">
                 Contraseña de Acceso (mín. 8 caracteres) *
               </label>
               <PasswordField
                 value={newAdminPassword}
                 onChange={(e) => setNewAdminPassword(e.target.value)}
                 placeholder="Asignar contraseña..."
-                inputClassName="w-full rounded-none border border-[#D4D8F8] bg-white py-2.5 pr-10 pl-3.5 text-xs text-[#18192B] outline-none focus:border-[#6D28D9]"
+                inputClassName="w-full rounded-none border border-[#DDD6FE] bg-white py-2.5 pr-10 pl-3.5 text-xs text-[#1B254B] outline-none focus:border-[#6D28D9]"
               />
             </div>
 
@@ -977,32 +977,32 @@ export default function PanelAdminGlobal({
 
         <div className="space-y-2.5">
           {cuentasAdmin.length === 0 ? (
-            <p className="rounded-none bg-[#F8F9FE] p-4 text-center text-xs text-[#68728D]">
+            <p className="rounded-none bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 text-center text-xs text-[#5E6B8A]">
               Cargando cuentas administradoras...
             </p>
           ) : (
             cuentasAdmin.map((adm) => (
               <div
                 key={adm.correo}
-                className="relative flex flex-col items-stretch justify-between gap-3 rounded-none border border-[#D4D8F8] bg-[#F8F9FE] p-4 pr-5 text-xs md:flex-row md:items-center"
+                className="relative flex flex-col items-stretch justify-between gap-3 rounded-none border border-[#DDD6FE] bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 pr-5 text-xs md:flex-row md:items-center"
               >
                 <span
                   className={`pointer-events-none absolute top-1/2 right-0 h-12 w-2 -translate-y-1/2 rounded-l-xl ${
-                    adm.isPrimarySuperAdmin ? "bg-[#16C784]" : "bg-[#5246F5]"
+                    adm.isPrimarySuperAdmin ? "bg-[#10B981]" : "bg-[#1652F0]"
                   }`}
                 />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="break-all font-extrabold text-[#18192B]">
+                    <span className="break-all font-extrabold text-[#1B254B]">
                       {adm.correo}
                     </span>
                     {adm.isPrimarySuperAdmin ? (
-                      <span className="inline-flex items-center gap-1 bg-[#18192B] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4CE0B3]">
+                      <span className="inline-flex items-center gap-1 bg-[#1B254B] px-2.5 py-0.5 text-[10px] font-extrabold text-[#10B981]">
                         <Crown className="h-3 w-3 shrink-0" />
                         <span>SuperAdmin Principal</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 bg-[#EEF0FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#5433FF]">
+                      <span className="inline-flex items-center gap-1 bg-[#EEF3FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#1652F0]">
                         <ShieldCheck className="h-3 w-3 shrink-0" />
                         <span>Administrador</span>
                       </span>
@@ -1010,7 +1010,7 @@ export default function PanelAdminGlobal({
                     <span
                       className={`px-2 py-0.5 text-[10px] font-extrabold ${
                         adm.tienePassword
-                          ? "bg-[#DCFCE7] text-[#15803D]"
+                          ? "bg-[#DDF7EC] text-[#17875D]"
                           : "bg-amber-100 text-amber-800"
                       }`}
                     >
@@ -1019,7 +1019,7 @@ export default function PanelAdminGlobal({
                         : "⚠️ Asignar Contraseña"}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#68728D]">
+                  <p className="mt-1 text-[11px] text-[#5E6B8A]">
                     {adm.creado_en
                       ? `Cuenta activa desde: ${formatFechaRegistro(adm.creado_en)}`
                       : "Asigna una contraseña arriba para habilitar su acceso directo en /Admin-Recuerdalo"}
@@ -1060,17 +1060,17 @@ export default function PanelAdminGlobal({
 
       {/* Módulo 3: Zona / Monitor de Organizadores Registrados en Recuerdalo.com.mx */}
       {(sectionMode === "all" || sectionMode === "usuarios") && (
-      <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
-        <div className="mb-5 flex flex-col justify-between gap-3 border-b border-[#E6E9F4] pb-4 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="min-w-0 max-w-full rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-xs ring-1 ring-inset ring-white/50 backdrop-blur-2xl sm:p-6">
+        <div className="mb-5 flex flex-col justify-between gap-3 border-b border-white/70 pb-4 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="min-w-0">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#6C7EE1]">
               MÓDULO 3 • MONITOR DE REGISTROS DE PLATAFORMA
             </span>
-            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#2D3047] sm:items-center sm:text-xl lg:text-2xl">
+            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#1B254B] sm:items-center sm:text-xl lg:text-2xl">
               <UserCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#6C7EE1] sm:mt-0" />
               <span>Usuarios Registrados en Recuerdalo.com.mx</span>
             </h3>
-            <p className="text-xs text-[#8E94A9]">
+            <p className="text-xs text-[#8F9BBA]">
               Supervisa en tiempo real cada cuenta que se va registrando en la plataforma, su fecha exacta de alta, eventos creados y actividad.
             </p>
           </div>
@@ -1079,7 +1079,7 @@ export default function PanelAdminGlobal({
             type="button"
             disabled={refreshingUsers}
             onClick={handleRefreshUsers}
-            className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#6C7EE1] bg-[#ECEFFA]/60 px-4 py-2.5 text-center text-xs font-extrabold text-[#6C7EE1] transition hover:bg-[#6C7EE1] hover:text-white disabled:opacity-50 sm:w-auto"
+            className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#6C7EE1] bg-[#EEF3FF]/60 px-4 py-2.5 text-center text-xs font-extrabold text-[#6C7EE1] transition hover:bg-[#6C7EE1] hover:text-white disabled:opacity-50 sm:w-auto"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 shrink-0 ${
@@ -1094,7 +1094,7 @@ export default function PanelAdminGlobal({
 
         {/* Tarjetas KPI de Usuarios Registrados */}
         <div className="mb-5 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 xl:grid-cols-4 sm:gap-3">
-          <div className="min-w-0 rounded-2xl border border-[#E6E9F4] bg-gradient-to-br from-[#F7F8FC] to-white p-3.5">
+          <div className="min-w-0 rounded-2xl border border-white/70 bg-gradient-to-br from-[#F4F7FE] to-white p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-[#6C7EE1]">
                 Total Registrados
@@ -1104,35 +1104,35 @@ export default function PanelAdminGlobal({
                 <span>Directorio</span>
               </span>
             </div>
-            <p className="mt-1.5 font-display text-2xl font-extrabold text-[#2D3047]">
+            <p className="mt-1.5 font-display text-2xl font-extrabold text-[#1B254B]">
               {usuariosList.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#8E94A9]">
+            <p className="mt-0.5 text-[11px] text-[#8F9BBA]">
               Cuentas creadas en Recuerdalo.com.mx
             </p>
           </div>
 
           <div className="min-w-0 rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-50/50 to-white p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-[#18A97E]">
+              <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-[#10B981]">
                 Nuevos (Últimos 7 Días)
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-[#18A97E]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-[#10B981]">
                 <Zap className="h-3 w-3 shrink-0" />
                 <span>Hoy: {registeredTodayCount}</span>
               </span>
             </div>
-            <p className="mt-1.5 font-display text-2xl font-extrabold text-[#18A97E]">
+            <p className="mt-1.5 font-display text-2xl font-extrabold text-[#10B981]">
               +{recent7DaysCount}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#8E94A9]">
+            <p className="mt-0.5 text-[11px] text-[#8F9BBA]">
               Usuarios registrados recientemente
             </p>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-[#E6E9F4] bg-gradient-to-br from-[#F7F8FC] to-white p-3.5">
+          <div className="min-w-0 rounded-2xl border border-white/70 bg-gradient-to-br from-[#F4F7FE] to-white p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-[#2D3047]">
+              <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-[#1B254B]">
                 Usuarios con Eventos
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-0.5 text-[10px] font-extrabold text-amber-700">
@@ -1140,53 +1140,53 @@ export default function PanelAdminGlobal({
                 <span>{totalPlatformEvents} evento(s)</span>
               </span>
             </div>
-            <p className="mt-1.5 font-display text-2xl font-extrabold text-[#2D3047]">
+            <p className="mt-1.5 font-display text-2xl font-extrabold text-[#1B254B]">
               {usersWithEventsCount}{" "}
-              <span className="text-xs font-bold text-[#8E94A9]">
+              <span className="text-xs font-bold text-[#8F9BBA]">
                 / {usuariosList.length}
               </span>
             </p>
-            <p className="mt-0.5 text-[11px] text-[#8E94A9]">
+            <p className="mt-0.5 text-[11px] text-[#8F9BBA]">
               {usersWithoutEventsCount} cuenta(s) aún sin eventos
             </p>
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-[#E6E9F4] bg-gradient-to-br from-[#F7F8FC] to-white p-3.5">
+          <div className="min-w-0 rounded-2xl border border-white/70 bg-gradient-to-br from-[#F4F7FE] to-white p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-[#6C7EE1]">
                 Invitados en Plataforma
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#2D3047]/10 px-2 py-0.5 text-[10px] font-extrabold text-[#2D3047]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1B254B]/10 px-2 py-0.5 text-[10px] font-extrabold text-[#1B254B]">
                 <ShieldCheck className="h-3 w-3 shrink-0" />
                 <span>{adminUsersCount} Admin(s)</span>
               </span>
             </div>
-            <p className="mt-1.5 font-display text-2xl font-extrabold text-[#2D3047]">
+            <p className="mt-1.5 font-display text-2xl font-extrabold text-[#1B254B]">
               {totalPlatformGuests}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#8E94A9]">
+            <p className="mt-0.5 text-[11px] text-[#8F9BBA]">
               Invitados acumulados en todos los eventos
             </p>
           </div>
         </div>
 
         {/* Barra de Búsqueda, Filtros y Ordenamiento */}
-        <div className="mb-4 flex min-w-0 flex-col gap-3 rounded-2xl border border-[#E6E9F4] bg-[#F7F8FC] p-3">
+        <div className="mb-4 flex min-w-0 flex-col gap-3 rounded-2xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-3">
           <div className="flex min-w-0 flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8E94A9]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8F9BBA]" />
               <input
                 type="text"
                 value={userSearchQuery}
                 onChange={(e) => setUserSearchQuery(e.target.value)}
                 placeholder="Buscar por correo electrónico, #ID de usuario o nombre de evento..."
-                className="w-full rounded-xl border border-[#DCE0F0] bg-white py-2.5 pr-8 pl-9 text-xs text-[#2D3047] outline-none focus:border-[#6C7EE1]"
+                className="w-full rounded-xl border border-white/70 bg-white py-2.5 pr-8 pl-9 text-xs text-[#1B254B] outline-none focus:border-[#6C7EE1]"
               />
               {userSearchQuery && (
                 <button
                   type="button"
                   onClick={() => setUserSearchQuery("")}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-lg px-2 py-0.5 text-xs font-bold text-[#8E94A9] hover:text-[#2D3047]"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-lg px-2 py-0.5 text-xs font-bold text-[#8F9BBA] hover:text-[#1B254B]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1194,13 +1194,13 @@ export default function PanelAdminGlobal({
             </div>
 
             <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-              <label className="shrink-0 text-[11px] font-bold text-[#5B617A]">
+              <label className="shrink-0 text-[11px] font-bold text-[#5E6B8A]">
                 Ordenar:
               </label>
               <select
                 value={userSortOrder}
                 onChange={(e) => setUserSortOrder(e.target.value)}
-                className="w-full min-w-0 rounded-xl border border-[#DCE0F0] bg-white px-3 py-2 text-xs font-bold text-[#2D3047] outline-none focus:border-[#6C7EE1] sm:w-auto"
+                className="w-full min-w-0 rounded-xl border border-white/70 bg-white px-3 py-2 text-xs font-bold text-[#1B254B] outline-none focus:border-[#6C7EE1] sm:w-auto"
               >
                 <option value="newest">
                   Más recientes primero (Últimos registros)
@@ -1252,8 +1252,8 @@ export default function PanelAdminGlobal({
                   onClick={() => setUserFilterType(tab.id)}
                   className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-extrabold transition ${
                     active
-                      ? "bg-[#2D3047] text-white shadow-xs"
-                      : "border border-[#DCE0F0] bg-white text-[#5B617A] hover:border-[#6C7EE1] hover:text-[#2D3047]"
+                      ? "bg-[#6D28D9] text-white shadow-xs"
+                      : "border border-white/70 bg-white text-[#5E6B8A] hover:border-[#6C7EE1] hover:text-[#1B254B]"
                   }`}
                 >
                   {TabIcon && <TabIcon className="h-3.5 w-3.5 shrink-0" />}
@@ -1266,16 +1266,16 @@ export default function PanelAdminGlobal({
 
         {/* Tabla de Usuarios Registrados con Scroll Horizontal y Vertical */}
         {filteredUsuarios.length === 0 ? (
-          <div className="rounded-2xl border border-[#E6E9F4] bg-[#F7F8FC] p-6 text-center">
-            <p className="text-xs font-bold text-[#5B617A]">
+          <div className="rounded-2xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-6 text-center">
+            <p className="text-xs font-bold text-[#5E6B8A]">
               No se encontraron usuarios registrados con el filtro o búsqueda actual.
             </p>
           </div>
         ) : (
-          <div className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#E6E9F4] bg-white shadow-2xs">
+          <div className="min-w-0 max-w-full overflow-hidden rounded-2xl border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 ring-1 ring-inset ring-white/50 backdrop-blur-2xl shadow-2xs">
             {/* Barra superior de ayuda y botones de desplazamiento horizontal */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E9F4] bg-[#F7F8FC] px-3 py-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5B617A]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5E6B8A]">
                 <MoveHorizontal className="h-3.5 w-3.5 shrink-0 text-[#6C7EE1]" />
                 <span>
                   Desliza horizontalmente la tabla para explorar todas las columnas ({filteredUsuarios.length} registro{filteredUsuarios.length === 1 ? "" : "s"})
@@ -1286,7 +1286,7 @@ export default function PanelAdminGlobal({
                   type="button"
                   onClick={() => scrollUsersTable(-1)}
                   title="Desplazar tabla hacia la izquierda"
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DCE0F0] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#2D3047] shadow-2xs transition hover:border-[#6C7EE1] hover:text-[#6C7EE1]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/70 bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#1B254B] shadow-2xs transition hover:border-[#6C7EE1] hover:text-[#6C7EE1]"
                 >
                   <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
                   <span>Izq.</span>
@@ -1295,7 +1295,7 @@ export default function PanelAdminGlobal({
                   type="button"
                   onClick={() => scrollUsersTable(1)}
                   title="Desplazar tabla hacia la derecha"
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#DCE0F0] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#2D3047] shadow-2xs transition hover:border-[#6C7EE1] hover:text-[#6C7EE1]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/70 bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#1B254B] shadow-2xs transition hover:border-[#6C7EE1] hover:text-[#6C7EE1]"
                 >
                   <span>Der.</span>
                   <ChevronRight className="h-3.5 w-3.5 shrink-0" />
@@ -1308,7 +1308,7 @@ export default function PanelAdminGlobal({
               className="admin-table-scroll max-h-[520px] w-full max-w-full overflow-x-auto overflow-y-auto"
             >
               <table className="w-max min-w-full border-collapse text-left text-xs">
-                <thead className="sticky top-0 z-10 border-b border-[#E6E9F4] bg-[#2D3047] text-[10px] font-extrabold uppercase tracking-wider text-white">
+                <thead className="sticky top-0 z-10 border-b border-white/70 bg-[#EEF3FF] text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                   <tr>
                     <th className="px-3.5 py-3 whitespace-nowrap">ID</th>
                     <th className="px-3.5 py-3 whitespace-nowrap">
@@ -1329,7 +1329,7 @@ export default function PanelAdminGlobal({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E6E9F4]">
+                <tbody className="divide-y divide-[#E6ECF8]">
                   {filteredUsuarios.map((u) => {
                     const isRecent = isRegisteredWithinDays(u.creado_en, 7);
                     const isToday = isRegisteredToday(u.creado_en);
@@ -1349,17 +1349,17 @@ export default function PanelAdminGlobal({
                     return (
                       <tr
                         key={`reg-${u.idusuario}`}
-                        className={`align-middle transition hover:bg-[#ECEFFA]/45 ${
+                        className={`align-middle transition hover:bg-[#EEF3FF]/45 ${
                           isToday
                             ? "bg-emerald-50/35"
                             : isRecent
-                            ? "bg-[#F7F8FC]/80"
+                            ? "bg-gradient-to-br from-white/55 via-white/42 to-white/32/80"
                             : "bg-white"
                         }`}
                       >
                         {/* Columna 1: ID */}
                         <td className="px-3.5 py-3 whitespace-nowrap">
-                          <span className="inline-flex items-center rounded-lg bg-[#2D3047]/10 px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#2D3047]">
+                          <span className="inline-flex items-center rounded-lg bg-[#1B254B]/10 px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#1B254B]">
                             ID #{u.idusuario}
                           </span>
                         </td>
@@ -1370,18 +1370,18 @@ export default function PanelAdminGlobal({
                             <div
                               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-display text-xs font-extrabold text-white shadow-2xs ${
                                 u.isPrimarySuperAdmin
-                                  ? "bg-[#2D3047]"
+                                  ? "bg-[#1B254B]"
                                   : u.isAdmin
                                   ? "bg-[#6C7EE1]"
                                   : isToday
-                                  ? "bg-[#18A97E]"
-                                  : "bg-[#5B617A]"
+                                  ? "bg-[#10B981]"
+                                  : "bg-[#5E6B8A]"
                               }`}
                             >
                               {initial}
                             </div>
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-[#2D3047]">
+                              <span className="font-bold text-[#1B254B]">
                                 {u.correoregistro}
                               </span>
                               {isToday ? (
@@ -1390,7 +1390,7 @@ export default function PanelAdminGlobal({
                                   <span>Hoy</span>
                                 </span>
                               ) : isRecent ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#18A97E]">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#10B981]">
                                   <Sparkles className="h-2.5 w-2.5 shrink-0" />
                                   <span>Nuevo (7d)</span>
                                 </span>
@@ -1402,7 +1402,7 @@ export default function PanelAdminGlobal({
                         {/* Columna 3: Rol */}
                         <td className="px-3.5 py-3 whitespace-nowrap">
                           {u.isPrimarySuperAdmin ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#2D3047] px-2.5 py-1 text-[10px] font-extrabold text-[#4CE0B3]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#1B254B] px-2.5 py-1 text-[10px] font-extrabold text-[#10B981]">
                               <Crown className="h-3 w-3 shrink-0" />
                               <span>SuperAdmin Principal</span>
                             </span>
@@ -1412,7 +1412,7 @@ export default function PanelAdminGlobal({
                               <span>Administrador</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-gray-200/80 px-2.5 py-1 text-[10px] font-semibold text-[#5B617A]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-gray-200/80 px-2.5 py-1 text-[10px] font-semibold text-[#5E6B8A]">
                               <User className="h-3 w-3 shrink-0" />
                               <span>Cliente / Organizador</span>
                             </span>
@@ -1422,7 +1422,7 @@ export default function PanelAdminGlobal({
                         {/* Columna 4: Fecha de Alta */}
                         <td className="px-3.5 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#2D3047]">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B254B]">
                               <Calendar className="h-3.5 w-3.5 shrink-0 text-[#6C7EE1]" />
                               <span>{formatFechaRegistro(u.creado_en)}</span>
                             </span>
@@ -1436,17 +1436,17 @@ export default function PanelAdminGlobal({
 
                         {/* Columna 5: Actividad */}
                         <td className="px-3.5 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-2.5 text-[11px] text-[#5B617A]">
+                          <div className="flex items-center gap-2.5 text-[11px] text-[#5E6B8A]">
                             <span className="inline-flex items-center gap-1">
                               <PartyPopper className="h-3 w-3 shrink-0 text-amber-600" />
-                              <strong className="text-[#2D3047]">
+                              <strong className="text-[#1B254B]">
                                 {u.total_eventos || 0}
                               </strong>{" "}
                               evento(s)
                             </span>
                             <span className="inline-flex items-center gap-1">
                               <Ticket className="h-3 w-3 shrink-0 text-[#6C7EE1]" />
-                              <strong className="text-[#2D3047]">
+                              <strong className="text-[#1B254B]">
                                 {u.total_invitados || 0}
                               </strong>{" "}
                               invitado(s)
@@ -1461,14 +1461,14 @@ export default function PanelAdminGlobal({
                               {visibleEvents.map((ev) => (
                                 <span
                                   key={`u-${u.idusuario}-ev-${ev.idevento}`}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#DCE0F0] bg-[#F7F8FC] px-2 py-0.5 text-[10px] font-semibold text-[#2D3047]"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-2 py-0.5 text-[10px] font-semibold text-[#1B254B]"
                                 >
                                   <strong className="text-[#6C7EE1]">
                                     #{ev.idevento}
                                   </strong>{" "}
                                   <span>{ev.nombre}</span>
                                   {ev.fecha_evento && (
-                                    <span className="text-[#8E94A9]">
+                                    <span className="text-[#8F9BBA]">
                                       • {String(ev.fecha_evento).slice(0, 10)}
                                     </span>
                                   )}
@@ -1482,7 +1482,7 @@ export default function PanelAdminGlobal({
                                       isExpanded ? null : u.idusuario
                                     )
                                   }
-                                  className="cursor-pointer rounded-lg bg-[#ECEFFA] px-2 py-0.5 text-[10px] font-extrabold text-[#6C7EE1] transition hover:bg-[#6C7EE1] hover:text-white"
+                                  className="cursor-pointer rounded-lg bg-[#EEF3FF] px-2 py-0.5 text-[10px] font-extrabold text-[#6C7EE1] transition hover:bg-[#6C7EE1] hover:text-white"
                                 >
                                   {isExpanded
                                     ? "Ver menos"
@@ -1491,7 +1491,7 @@ export default function PanelAdminGlobal({
                               )}
                             </div>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] italic text-[#8E94A9]">
+                            <span className="inline-flex items-center gap-1 text-[11px] italic text-[#8F9BBA]">
                               <Inbox className="h-3 w-3 shrink-0" />
                               <span>Sin eventos creados</span>
                             </span>
@@ -1500,7 +1500,7 @@ export default function PanelAdminGlobal({
 
                         {/* Columna 7: Acción rápida (copiar correo para alta admin si se requiere) */}
                         <td className="px-3.5 py-3 text-right whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1 bg-[#F4F5FD] px-2.5 py-1 text-[10px] font-bold text-[#5B617A]">
+                          <span className="inline-flex items-center gap-1 bg-[#EEF3FF] px-2.5 py-1 text-[10px] font-bold text-[#5E6B8A]">
                             Cuenta Organizador
                           </span>
                         </td>
@@ -1517,19 +1517,19 @@ export default function PanelAdminGlobal({
 
       {/* Módulo 4: Cámara en Vivo y Álbumes de Recuerdos HD por Evento */}
       {(sectionMode === "all" || sectionMode === "sistema") && (
-      <div className="min-w-0 max-w-full rounded-none border border-[#D4D8F8] bg-white p-4 shadow-xs sm:p-6">
-        <div className="mb-4 flex flex-col justify-between gap-2 border-b border-[#E6E9F4] pb-4 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="min-w-0 max-w-full rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-4 shadow-xs ring-1 ring-inset ring-white/50 backdrop-blur-2xl sm:p-6">
+        <div className="mb-4 flex flex-col justify-between gap-2 border-b border-white/70 pb-4 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="min-w-0">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#6C7EE1]">
               MÓDULO 4 • CÁMARA EN VIVO Y ÁLBUMES DE RECUERDOS HD
             </span>
-            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#2D3047] sm:items-center sm:text-xl lg:text-2xl">
+            <h3 className="flex items-start gap-2 font-display text-base font-bold uppercase tracking-wide text-[#1B254B] sm:items-center sm:text-xl lg:text-2xl">
               <Camera className="mt-0.5 h-5 w-5 shrink-0 text-[#6C7EE1] sm:mt-0" />
               <span>
                 Calidad Fotográfica Global y Autolimpieza de Álbumes (30 Días)
               </span>
             </h3>
-            <p className="text-xs text-[#8E94A9]">
+            <p className="text-xs text-[#8F9BBA]">
               Cada evento cuenta con su propio álbum ilimitado en Alta Definición. Configura el nivel de calidad WebP y el periodo de vigencia antes de su eliminación automática.
             </p>
           </div>
@@ -1540,7 +1540,7 @@ export default function PanelAdminGlobal({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
           <div className="sm:col-span-1 xl:col-span-6">
-            <label className="mb-1 block text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
               Calidad Fotográfica Global (Motor Dual WebP HD)
             </label>
             <select
@@ -1548,7 +1548,7 @@ export default function PanelAdminGlobal({
               onChange={(e) =>
                 setForm((p) => ({ ...p, photoQuality: e.target.value }))
               }
-              className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-xs font-semibold text-[#2D3047] outline-none focus:border-[#6C7EE1] focus:bg-white"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none focus:border-[#6C7EE1] focus:bg-white"
             >
               <option value="standard">
                 Estándar Full HD (1920px · ~180 KB — Máximo ahorro)
@@ -1563,7 +1563,7 @@ export default function PanelAdminGlobal({
           </div>
 
           <div className="sm:col-span-1 xl:col-span-6">
-            <label className="mb-1 block text-xs font-bold text-[#2D3047]">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
               Periodo de Vigencia para Descargar Álbum (Días antes de Autolimpieza)
             </label>
             <input
@@ -1580,13 +1580,13 @@ export default function PanelAdminGlobal({
                   ),
                 }))
               }
-              className="w-full rounded-xl border border-[#DCE0F0] bg-[#F7F8FC] px-3.5 py-2.5 text-xs font-semibold text-[#2D3047] outline-none focus:border-[#6C7EE1] focus:bg-white"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs font-semibold text-[#1B254B] outline-none focus:border-[#6C7EE1] focus:bg-white"
             />
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col items-stretch justify-between gap-3 border-b border-[#E6E9F4] pb-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#5B617A]">
+        <div className="mt-4 flex flex-col items-stretch justify-between gap-3 border-b border-white/70 pb-4 sm:flex-row sm:flex-wrap sm:items-center">
+          <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#5E6B8A]">
             <Info className="h-3.5 w-3.5 shrink-0 text-[#6C7EE1]" />
             <span>
               Al cumplirse los <strong>{form.albumRetentionDays} días</strong>, el servidor elimina automáticamente las fotos del evento vencido para mantener el disco libre.
@@ -1615,7 +1615,7 @@ export default function PanelAdminGlobal({
               type="button"
               disabled={saving}
               onClick={() => handleSaveConfig()}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#6C7EE1] px-5 py-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#5A6CD0] disabled:opacity-50 sm:w-auto"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#6C7EE1] px-5 py-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#1652F0] disabled:opacity-50 sm:w-auto"
             >
               {saving ? (
                 <>
@@ -1634,14 +1634,14 @@ export default function PanelAdminGlobal({
 
         {/* Monitor de Álbumes por Evento */}
         <div className="mt-4">
-          <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2D3047]">
+          <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#1B254B]">
             <BarChart3 className="h-4 w-4 shrink-0 text-[#6C7EE1]" />
             <span>
               Monitor de Álbumes Fotográficos por Evento ({albumesEventos.length})
             </span>
           </h4>
           {albumesEventos.length === 0 ? (
-            <p className="rounded-xl bg-[#F7F8FC] p-4 text-center text-xs text-[#5B617A]">
+            <p className="rounded-xl bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-4 text-center text-xs text-[#5E6B8A]">
               Aún no hay eventos registrados en la plataforma.
             </p>
           ) : (
@@ -1649,11 +1649,11 @@ export default function PanelAdminGlobal({
               {albumesEventos.map((ev) => (
                 <div
                   key={ev.idevento}
-                  className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-[#E6E9F4] bg-[#F7F8FC] p-3.5 text-xs sm:flex-row sm:items-center"
+                  className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 p-3.5 text-xs sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-extrabold text-[#2D3047]">
+                      <span className="font-extrabold text-[#1B254B]">
                         #{ev.idevento} • {ev.nombre}
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#6C7EE1]/12 px-2.5 py-0.5 text-[10px] font-extrabold text-[#6C7EE1]">
@@ -1676,7 +1676,7 @@ export default function PanelAdminGlobal({
                         </span>
                       </span>
                     </div>
-                    <p className="mt-0.5 break-words text-[10px] text-[#8E94A9]">
+                    <p className="mt-0.5 break-words text-[10px] text-[#8F9BBA]">
                       Anfitrión:{" "}
                       <span className="break-all">{ev.propietario_email || "—"}</span>{" "}
                       • Fecha evento: {String(ev.fecha_evento || "").slice(0, 10)}

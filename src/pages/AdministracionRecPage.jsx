@@ -158,9 +158,9 @@ export default function AdministracionRecPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#EBF0F7] p-6">
-        <div className="rounded-none border-2 border-white bg-white px-8 py-6 text-center shadow-[0_14px_34px_rgba(30,42,70,0.08)]">
-          <p className="inline-flex items-center gap-2.5 text-sm font-extrabold text-[#5433FF]">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-6">
+        <div className="rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 px-8 py-6 text-center shadow-[0_12px_32px_rgba(98,118,182,0.18)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl">
+          <p className="inline-flex items-center gap-2.5 text-sm font-extrabold text-[#1652F0]">
             <Hourglass className="h-4 w-4 shrink-0 animate-pulse" />
             <span>Verificando sesión de Administración Recuérdalo...</span>
           </p>
@@ -174,11 +174,11 @@ export default function AdministracionRecPage() {
   // =========================================================================
   if (!adminUser) {
     return (
-      <div className="flex min-h-screen flex-col justify-between bg-[#17162E] px-4 py-8 text-white">
+      <div className="flex min-h-screen flex-col justify-between bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] px-4 py-8 text-[#1B254B]">
         <div className="mx-auto w-full max-w-5xl">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#A5ACC7] transition hover:text-white"
+            className="inline-flex items-center gap-2 text-xs font-bold text-[#5E6B8A] transition hover:text-[#1B254B]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Volver a Recuerdalo.com.mx</span>
@@ -186,24 +186,24 @@ export default function AdministracionRecPage() {
         </div>
 
         <div className="mx-auto my-6 w-full max-w-md sm:my-8">
-          <div className="relative overflow-hidden rounded-none border-2 border-white bg-white p-5 pr-6 text-[#18192B] shadow-[0_24px_60px_rgba(0,0,0,0.45)] sm:p-8">
+          <div className="relative overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 pr-6 text-[#1B254B] shadow-[0_24px_60px_rgba(98,118,182,0.38)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl sm:p-8">
             <span className="pointer-events-none absolute top-1/2 right-0 h-20 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#6D28D9]" />
 
-            <div className="flex items-center gap-3 border-b border-[#EEF0FA] pb-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-none bg-[#EEF0FF] text-[#5433FF]">
+            <div className="flex items-center gap-3 border-b border-white/70 pb-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-none bg-[#EEF3FF] text-[#1652F0]">
                 <ShieldCheck className="h-6 w-6 stroke-[2.2]" />
               </div>
               <div>
-                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#5433FF]">
+                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
                   PORTAL CENTRAL • RECUERDALO.COM.MX
                 </span>
-                <h1 className="text-lg font-extrabold text-[#18192B] sm:text-xl">
+                <h1 className="text-lg font-extrabold text-[#1B254B] sm:text-xl">
                   Administración Recuérdalo
                 </h1>
               </div>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-[#68728D]">
+            <p className="mt-3 text-xs leading-relaxed text-[#5E6B8A]">
               Acceso exclusivo para cuentas administradoras autorizadas. Este
               portal no cuenta con registro público.
             </p>
@@ -216,7 +216,7 @@ export default function AdministracionRecPage() {
 
             <form onSubmit={handleLoginSubmit} className="mt-5 space-y-4 text-xs">
               <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
+                <label className="mb-1.5 block font-bold text-[#1B254B]">
                   Correo Administrativo *
                 </label>
                 <input
@@ -225,19 +225,19 @@ export default function AdministracionRecPage() {
                   value={correoLogin}
                   onChange={(e) => setCorreoLogin(e.target.value)}
                   placeholder="admin@recuerdalo.com.mx"
-                  className="w-full rounded-none border border-[#D4D8F8] bg-[#F8F9FE] px-3.5 py-2.5 text-[#18192B] outline-none focus:border-[#6D28D9] focus:bg-white"
+                  className="w-full rounded-none border border-[#DDD6FE] bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-[#1B254B] outline-none focus:border-[#6D28D9] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-bold text-[#18192B]">
+                <label className="mb-1.5 block font-bold text-[#1B254B]">
                   Contraseña *
                 </label>
                 <PasswordField
                   value={passwordLogin}
                   onChange={(e) => setPasswordLogin(e.target.value)}
                   placeholder="••••••••"
-                  inputClassName="w-full rounded-none border border-[#D4D8F8] bg-[#F8F9FE] py-2.5 pr-10 pl-3.5 text-xs text-[#18192B] outline-none focus:border-[#6D28D9] focus:bg-white"
+                  inputClassName="w-full rounded-none border border-[#DDD6FE] bg-gradient-to-br from-white/55 via-white/42 to-white/32 py-2.5 pr-10 pl-3.5 text-xs text-[#1B254B] outline-none focus:border-[#6D28D9] focus:bg-white"
                 />
               </div>
 
@@ -257,7 +257,7 @@ export default function AdministracionRecPage() {
           </div>
         </div>
 
-        <div className="text-center text-[11px] text-[#8E94B2]">
+        <div className="text-center text-[11px] text-[#94A3B8]">
           © {new Date().getFullYear()} Recuerdalo.com.mx • Panel Administrativo Independiente
         </div>
       </div>
@@ -301,9 +301,9 @@ export default function AdministracionRecPage() {
   ];
 
   return (
-    <div className="font-wallet flex min-h-screen w-full bg-[#EBF0F7] text-[#18192B]">
+    <div className="font-wallet flex min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] text-[#1B254B]">
       {toastMsg && (
-        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-[#16C784] bg-[#18192B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
+        <div className="fixed right-4 bottom-4 left-4 z-50 rounded-none border-l-4 border-[#10B981] bg-[#1B254B] px-4 py-3 text-xs font-bold text-white shadow-2xl sm:left-auto sm:max-w-md">
           {toastMsg}
         </div>
       )}
@@ -316,9 +316,9 @@ export default function AdministracionRecPage() {
         />
       )}
 
-      {/* PANEL IZQUIERDO ESTILO PROVEEDORES (#17162E) */}
+      {/* PANEL IZQUIERDO ESTILO PROVEEDORES (#1B254B) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] shrink-0 flex-col justify-between overflow-hidden bg-[#17162E] text-white shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:max-w-none lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] shrink-0 flex-col justify-between overflow-hidden bg-[#1B254B] text-white shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:max-w-none lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -336,7 +336,7 @@ export default function AdministracionRecPage() {
           </div>
 
           {/* Tarjeta superior con logo Recuérdalo y etiqueta de sesión Administración */}
-          <div className="mx-3.5 mt-2 mb-4 rounded-2xl bg-[#23263A] p-3 sm:mx-4 sm:p-3.5 lg:mt-4">
+          <div className="mx-3.5 mt-2 mb-4 rounded-2xl bg-[#252A4A] p-3 sm:mx-4 sm:p-3.5 lg:mt-4">
             <div className="flex items-center gap-2.5">
               <Link to="/" className="shrink-0" title="Ir a Recuerdalo.com.mx">
                 <img
@@ -354,11 +354,11 @@ export default function AdministracionRecPage() {
                     <span>Administración</span>
                   </span>
                 </div>
-                <p className="truncate text-[10px] text-[#8E94B2]">
+                <p className="truncate text-[10px] text-[#94A3B8]">
                   {adminUser.correoRegistro}
                 </p>
               </div>
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#4CE0B3]" />
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#10B981]" />
             </div>
           </div>
 
@@ -372,8 +372,8 @@ export default function AdministracionRecPage() {
               }}
               className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
                 activeTab === "pedidos"
-                  ? "bg-[#23263A] font-bold text-white shadow-inner"
-                  : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                  ? "bg-[#252A4A] font-bold text-white shadow-inner"
+                  : "text-[#94A3B8] hover:bg-[#252A4A]/50 hover:text-white"
               }`}
             >
               <span className="flex items-center gap-3">
@@ -393,15 +393,15 @@ export default function AdministracionRecPage() {
               }}
               className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
                 activeTab === "proveedores"
-                  ? "bg-[#23263A] font-bold text-white shadow-inner"
-                  : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                  ? "bg-[#252A4A] font-bold text-white shadow-inner"
+                  : "text-[#94A3B8] hover:bg-[#252A4A]/50 hover:text-white"
               }`}
             >
               <span className="flex items-center gap-3">
                 <Store className="h-4 w-4 shrink-0 stroke-[2]" />
                 <span>Proveedores</span>
               </span>
-              <span className="rounded-full bg-[#6C7EE1]/25 px-2 py-0.5 text-[10px] font-bold text-[#9BA9FF]">
+              <span className="rounded-full bg-[#6C7EE1]/25 px-2 py-0.5 text-[10px] font-bold text-[#93C5FD]">
                 {sidebarStats.paquetesPorRevisar > 0
                   ? `${sidebarStats.paquetesPorRevisar} rev.`
                   : sidebarStats.totalProveedores}
@@ -416,15 +416,15 @@ export default function AdministracionRecPage() {
               }}
               className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
                 activeTab === "usuarios"
-                  ? "bg-[#23263A] font-bold text-white shadow-inner"
-                  : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                  ? "bg-[#252A4A] font-bold text-white shadow-inner"
+                  : "text-[#94A3B8] hover:bg-[#252A4A]/50 hover:text-white"
               }`}
             >
               <span className="flex items-center gap-3">
                 <Users className="h-4 w-4 shrink-0 stroke-[2]" />
                 <span>Admins y Usuarios</span>
               </span>
-              <span className="rounded-full bg-[#4CE0B3]/20 px-2 py-0.5 text-[10px] font-bold text-[#4CE0B3]">
+              <span className="rounded-full bg-[#10B981]/20 px-2 py-0.5 text-[10px] font-bold text-[#10B981]">
                 {sidebarStats.totalUsuarios}
               </span>
             </button>
@@ -437,8 +437,8 @@ export default function AdministracionRecPage() {
               }}
               className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
                 activeTab === "sistema"
-                  ? "bg-[#23263A] font-bold text-white shadow-inner"
-                  : "text-[#8E94B2] hover:bg-[#23263A]/50 hover:text-white"
+                  ? "bg-[#252A4A] font-bold text-white shadow-inner"
+                  : "text-[#94A3B8] hover:bg-[#252A4A]/50 hover:text-white"
               }`}
             >
               <span className="flex items-center gap-3">
@@ -448,7 +448,7 @@ export default function AdministracionRecPage() {
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   sidebarStats.metaConfigured
-                    ? "bg-[#4CE0B3]/25 text-[#4CE0B3]"
+                    ? "bg-[#10B981]/25 text-[#10B981]"
                     : "bg-amber-400/25 text-amber-300"
                 }`}
               >
@@ -458,17 +458,17 @@ export default function AdministracionRecPage() {
           </nav>
 
           {/* Tarjeta resumen de sesión administrativa */}
-          <div className="mx-4 mt-5 rounded-2xl border border-white/10 bg-[#23263A]/80 p-3.5 text-xs">
-            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#9BA9FF]">
+          <div className="mx-4 mt-5 rounded-2xl border border-white/10 bg-[#252A4A]/80 p-3.5 text-xs">
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#93C5FD]">
               Sesión Administrativa
             </span>
             <p className="mt-1 break-all font-bold text-white">
               {adminUser.correoRegistro}
             </p>
-            <div className="mt-2.5 space-y-1.5 border-t border-white/10 pt-2.5 text-[11px] text-[#A5ACC7]">
+            <div className="mt-2.5 space-y-1.5 border-t border-white/10 pt-2.5 text-[11px] text-[#94A3B8]">
               <div className="flex items-center justify-between">
                 <span>Nivel:</span>
-                <strong className="text-[#4CE0B3]">Administrador</strong>
+                <strong className="text-[#10B981]">Administrador</strong>
               </div>
               <div className="flex items-center justify-between">
                 <span>Admins activos:</span>
@@ -479,7 +479,7 @@ export default function AdministracionRecPage() {
         </div>
 
         {/* Botón Inferior Rectangular Estilo Proveedores */}
-        <div className="shrink-0 border-t border-white/10 bg-[#17162E] p-4">
+        <div className="shrink-0 border-t border-white/10 bg-[#1B254B] p-4">
           <button
             type="button"
             onClick={handleCerrarSesionAdmin}
@@ -492,7 +492,7 @@ export default function AdministracionRecPage() {
       </aside>
 
       {/* ÁREA PRINCIPAL DERECHA ESTILO PROVEEDORES */}
-      <div className="flex min-w-0 flex-1 flex-col bg-[#EBF0F7] text-[#18192B]">
+      <div className="flex min-w-0 flex-1 flex-col bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] text-[#1B254B]">
         <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
           <div className="min-w-0 max-w-full space-y-5">
             {/* Cabecera Compacta Estilo Proveedores */}
@@ -501,7 +501,7 @@ export default function AdministracionRecPage() {
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(true)}
-                  className="mt-0.5 shrink-0 cursor-pointer rounded-xl border border-[#ECEEF2] bg-white p-2 text-[#18192B] shadow-2xs transition hover:text-[#5433FF] sm:mt-0 lg:hidden"
+                  className="mt-0.5 shrink-0 cursor-pointer rounded-xl border border-white/70 bg-white/70 p-2 text-[#1B254B] shadow-2xs backdrop-blur-md transition hover:text-[#1652F0] sm:mt-0 lg:hidden"
                   aria-label="Abrir menú lateral"
                 >
                   <Menu className="h-4 w-4 stroke-[2.2]" />
@@ -509,22 +509,22 @@ export default function AdministracionRecPage() {
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-base font-extrabold leading-snug tracking-tight text-[#18192B] sm:text-xl xl:text-2xl">
+                    <h1 className="text-base font-extrabold leading-snug tracking-tight text-[#1B254B] sm:text-xl xl:text-2xl">
                       Administración Central • Recuerdalo.com.mx
                     </h1>
-                    <div className="inline-flex shrink-0 items-center gap-1.5 rounded-none border border-emerald-300 border-l-4 border-l-[#16C784] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-extrabold text-[#065F46] sm:px-3 sm:text-xs">
-                      <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#16C784]" />
+                    <div className="inline-flex shrink-0 items-center gap-1.5 rounded-none border border-emerald-300 border-l-4 border-l-[#10B981] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-extrabold text-[#065F46] sm:px-3 sm:text-xs">
+                      <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
                       <span>Sesión Independiente Activa</span>
                     </div>
                   </div>
-                  <p className="mt-1 text-xs font-medium text-[#68728D]">
+                  <p className="mt-1 text-xs font-medium text-[#5E6B8A]">
                     Control integral de pedidos, proveedores aliados, cuentas
                     administradoras, usuarios y WhatsApp Cloud API.
                   </p>
                 </div>
               </div>
 
-              <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#5433FF] to-[#7417FF] text-white shadow-[0_10px_22px_rgba(84,51,255,0.28)] sm:flex">
+              <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#1652F0] to-[#4338CA] text-white shadow-[0_10px_22px_rgba(84,51,255,0.28)] sm:flex">
                 <ShieldCheck className="h-6 w-6" />
               </div>
             </div>
@@ -534,7 +534,7 @@ export default function AdministracionRecPage() {
               <div className="flex flex-nowrap items-end gap-0">
                 {TABS_ADMIN.map((tab, idx) => {
                   const isTabActive = activeTab === tab.id;
-                  const fillHex = isTabActive ? "#FFFFFF" : tab.inactiveBg;
+                  const fillHex = isTabActive ? "#D6E4FF" : tab.inactiveBg;
                   const isLastTab = idx === TABS_ADMIN.length - 1;
 
                   return (
@@ -547,8 +547,8 @@ export default function AdministracionRecPage() {
                         idx > 0 ? "-ml-1.5 sm:-ml-2" : ""
                       } ${
                         isTabActive
-                          ? "z-20 -mb-px font-extrabold text-[#1E2235] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
-                          : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1E2235]`
+                          ? "z-20 -mb-px font-extrabold text-[#1B254B] shadow-[0_-4px_12px_rgba(30,42,70,0.04)]"
+                          : `${tab.zIndexBase} font-medium text-[#55617C] hover:text-[#1B254B]`
                       }`}
                     >
                       {idx > 0 && (
@@ -594,7 +594,7 @@ export default function AdministracionRecPage() {
               </div>
 
               <div
-                className={`min-w-0 max-w-full rounded-b-[24px] bg-white p-3.5 text-[#18192B] shadow-[0_10px_30px_rgba(30,42,70,0.05)] sm:p-5 lg:p-7 xl:p-8 ${
+                className={`relative min-w-0 max-w-full overflow-hidden rounded-b-[24px] border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-3.5 text-[#1B254B] shadow-[0_20px_50px_rgba(122,140,192,0.22)] sm:p-5 lg:p-7 xl:p-8 ${
                   activeTab === "pedidos"
                     ? "rounded-tl-none"
                     : "rounded-tl-[16px] sm:rounded-tl-[20px]"
@@ -604,6 +604,11 @@ export default function AdministracionRecPage() {
                     : "rounded-tr-[16px] sm:rounded-tr-[24px]"
                 }`}
               >
+                {/* Ondas y esferas de color azul/lavanda detrás del contenedor acrílico */}
+                <div className="pointer-events-none absolute -top-16 left-12 h-64 w-80 rounded-full bg-[#60A5FA]/42 blur-3xl" />
+                <div className="pointer-events-none absolute top-1/3 right-6 h-72 w-80 rounded-full bg-[#A855F7]/34 blur-3xl" />
+                <div className="pointer-events-none absolute bottom-0 left-1/4 h-64 w-72 rounded-full bg-[#38BDF8]/36 blur-3xl" />
+                <div className="relative z-10">
                 {activeTab === "pedidos" && (
                   <PanelAdminPedidosEventos
                     onPendingCountChange={(cnt) =>
@@ -656,6 +661,7 @@ export default function AdministracionRecPage() {
                     }
                   />
                 )}
+                </div>
               </div>
             </div>
           </div>
