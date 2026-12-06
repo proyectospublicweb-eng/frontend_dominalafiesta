@@ -85,7 +85,7 @@ export default function NotificationModal({
       />
 
       <div
-        className={`relative w-full max-w-md rounded-[26px] bg-white px-6 py-8 text-center shadow-[0_18px_50px_rgba(15,23,42,0.22)] sm:px-10 sm:py-10 ${motionClass}`}
+        className={`relative w-full max-w-md rounded-none bg-white px-6 py-8 text-center shadow-[0_18px_50px_rgba(15,23,42,0.22)] sm:px-10 sm:py-10 ${motionClass}`}
       >
         <button
           type="button"

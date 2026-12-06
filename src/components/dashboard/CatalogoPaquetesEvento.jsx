@@ -14,6 +14,7 @@ import {
   Clock,
   CupSoda,
   Eye,
+  ExternalLink,
   Gift,
   Hourglass,
   Layers,
@@ -22,6 +23,7 @@ import {
   MessageCircle,
   Minus,
   Music,
+  Navigation,
   Package,
   PartyPopper,
   Plus,
@@ -39,6 +41,7 @@ import {
   X,
 } from "lucide-react";
 import catalogosMexico from "../../utils/catalogosMexico.json";
+import { useGoogleMapsLocation } from "../../utils/googleMaps.js";
 import {
   obtenerCatalogoOrganizadoresRequest,
   registrarVistaPaqueteRequest,
@@ -321,6 +324,7 @@ export default function CatalogoPaquetesEvento({
     nombre_contacto: "",
     telefono_organizador: "",
     direccion_entrega: "",
+    ubicacion_mapa: "",
     evento_nombre: "",
     tipo_evento: "",
     fecha_evento: "",
@@ -753,11 +757,17 @@ export default function CatalogoPaquetesEvento({
       ev?.municipio && esValorZonaValido(ev.municipio)
         ? ev.municipio
         : zonaActiva?.municipio || "Ningúno";
+    const linkMapaEvento = /^https?:\/\//i.test(
+      String(ev?.direccion || "").trim()
+    )
+      ? String(ev.direccion).trim()
+      : "";
     setPedidoForm({
       idevento: ev?.idevento ? String(ev.idevento) : "",
       nombre_contacto: user?.username || "",
       telefono_organizador: "",
       direccion_entrega: ev?.lugar || "",
+      ubicacion_mapa: linkMapaEvento,
       evento_nombre: ev?.nombre || "",
       tipo_evento: ev?.tipo_evento || "Celebración",
       fecha_evento: ev?.fecha_evento
@@ -791,6 +801,11 @@ export default function CatalogoPaquetesEvento({
 
   const handleSeleccionarEventoEnModal = (nuevoIdEv) => {
     const ev = eventos.find((e) => String(e.idevento) === String(nuevoIdEv));
+    const linkMapaEvento = /^https?:\/\//i.test(
+      String(ev?.direccion || "").trim()
+    )
+      ? String(ev.direccion).trim()
+      : "";
     setPedidoForm((prev) => ({
       ...prev,
       idevento: nuevoIdEv,
@@ -803,6 +818,7 @@ export default function CatalogoPaquetesEvento({
         ? String(ev.capacidad)
         : prev.invitados_estimados,
       direccion_entrega: ev?.lugar || prev.direccion_entrega,
+      ubicacion_mapa: linkMapaEvento || prev.ubicacion_mapa,
       estado_evento: ev?.estado_evento || prev.estado_evento,
       municipio_evento: ev?.municipio || prev.municipio_evento,
     }));
@@ -846,6 +862,37 @@ export default function CatalogoPaquetesEvento({
     [itemsEnCheckout]
   );
 
+  const checkoutMapLocation = useGoogleMapsLocation(
+    pedidoForm.evento_nombre,
+    String(pedidoForm.ubicacion_mapa || "").trim() ||
+      String(pedidoForm.direccion_entrega || "").trim()
+  );
+
+  const handleUsarGpsCheckout = () => {
+    if (!navigator.geolocation) {
+      showToast("Tu navegador no soporta geolocalización.", true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = `${pos.coords.latitude.toFixed(
+          6
+        )},${pos.coords.longitude.toFixed(6)}`;
+        setPedidoForm((p) => ({
+          ...p,
+          ubicacion_mapa: `https://www.google.com/maps?q=${coords}`,
+        }));
+        showToast("✓ Link generado con tu GPS.");
+      },
+      () => {
+        showToast(
+          "No se pudo obtener el GPS. Busca tu dirección en Google Maps y pega el enlace.",
+          true
+        );
+      }
+    );
+  };
+
   const handleConfirmarPedidoFlotante = async (e) => {
     e.preventDefault();
     if (itemsEnCheckout.length === 0) return;
@@ -861,6 +908,7 @@ export default function CatalogoPaquetesEvento({
         nombre_contacto: pedidoForm.nombre_contacto,
         telefono_organizador: pedidoForm.telefono_organizador,
         direccion_entrega: pedidoForm.direccion_entrega,
+        ubicacion_mapa: pedidoForm.ubicacion_mapa,
         evento_nombre: pedidoForm.evento_nombre,
         tipo_evento: pedidoForm.tipo_evento,
         fecha_evento: pedidoForm.fecha_evento,
@@ -2183,7 +2231,7 @@ export default function CatalogoPaquetesEvento({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-7"
+            className="max-h-[92vh] max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-none border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-7"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[#F0F3FA] pb-4">
               <div>
@@ -2358,7 +2406,7 @@ export default function CatalogoPaquetesEvento({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-[24px] border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-7"
+            className="max-h-[92vh] max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-none border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-7"
           >
             {resultadoPedido ? (
               <div className="text-center">
@@ -2591,44 +2639,6 @@ export default function CatalogoPaquetesEvento({
                     </div>
                     <div>
                       <label className="mb-1 block font-bold text-[#1B254B]">
-                        Invitados Estimados
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={pedidoForm.invitados_estimados}
-                        onChange={(e) =>
-                          setPedidoForm((p) => ({
-                            ...p,
-                            invitados_estimados: e.target.value,
-                          }))
-                        }
-                        placeholder="Ej. 80"
-                        className="w-full rounded-xl border border-[#E6ECF8] bg-[#F4F7FE] px-3.5 py-2.5 text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block font-bold text-[#1B254B]">
-                        Nombre del Evento
-                      </label>
-                      <input
-                        type="text"
-                        value={pedidoForm.evento_nombre}
-                        onChange={(e) =>
-                          setPedidoForm((p) => ({
-                            ...p,
-                            evento_nombre: e.target.value,
-                          }))
-                        }
-                        placeholder="Ej. Fiesta de Cumpleaños / Boda"
-                        className="w-full rounded-xl border border-[#E6ECF8] bg-[#F4F7FE] px-3.5 py-2.5 text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-bold text-[#1B254B]">
                         Estado de Entrega / Evento *
                       </label>
                       <select
@@ -2714,6 +2724,72 @@ export default function CatalogoPaquetesEvento({
 
                   <div>
                     <label className="mb-1 block font-bold text-[#1B254B]">
+                      Ubicación exacta en Google Maps (Link)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="url"
+                      autoComplete="off"
+                      value={pedidoForm.ubicacion_mapa}
+                      onChange={(e) =>
+                        setPedidoForm((p) => ({
+                          ...p,
+                          ubicacion_mapa: e.target.value,
+                        }))
+                      }
+                      placeholder="https://maps.app.goo.gl/... o https://www.google.com/maps/..."
+                      className="w-full rounded-xl border border-[#E6ECF8] bg-[#F4F7FE] px-3.5 py-2.5 text-[#1B254B] outline-none focus:border-[#1652F0] focus:bg-white"
+                    />
+
+                    <div className="mt-2.5 rounded-none border border-[#E6ECF8] bg-[#F4F7FE] p-3">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1652F0]">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" />
+                          <span>Vista previa de la ubicación de entrega</span>
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={handleUsarGpsCheckout}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/80 bg-white px-2.5 py-1 text-[10px] font-bold text-[#1B254B] shadow-2xs transition hover:border-[#1652F0] hover:text-[#1652F0]"
+                          >
+                            <Navigation className="h-3 w-3 shrink-0 text-[#1652F0]" />
+                            <span>Usar mi GPS</span>
+                          </button>
+                          <a
+                            href={checkoutMapLocation.externalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#6D28D9]/12 px-2.5 py-1 text-[10px] font-bold text-[#6D28D9] transition hover:bg-[#6D28D9] hover:text-white"
+                          >
+                            <ExternalLink className="h-3 w-3 shrink-0" />
+                            <span>Abrir en Google Maps</span>
+                          </a>
+                        </div>
+                      </div>
+
+                      <div className="overflow-hidden rounded-xl border border-[#E6ECF8] bg-white">
+                        <iframe
+                          title="Vista previa de la ubicación de entrega"
+                          src={checkoutMapLocation.embedUrl}
+                          className="h-44 w-full border-0"
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                        />
+                      </div>
+
+                      <p className="mt-2 text-[10px] font-medium text-[#4E5A78]">
+                        Opcional. Si el paquete debe entregarse en un punto
+                        específico, busca el lugar en Google Maps, toca{" "}
+                        <strong>Compartir → Copiar enlace</strong> y pégalo aquí.
+                        El mapa se actualiza al instante con el enlace o la
+                        dirección de entrega.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-bold text-[#1B254B]">
                       Indicaciones o especificaciones de tu pedido (Opcional)
                     </label>
                     <textarea
@@ -2771,7 +2847,7 @@ export default function CatalogoPaquetesEvento({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6"
+            className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-none border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-6"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[#F0F3FA] pb-3.5">
               <div className="flex items-center gap-3">

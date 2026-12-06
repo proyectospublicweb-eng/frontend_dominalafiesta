@@ -320,7 +320,7 @@ function LandingPage() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
               <img
-                src="/logo-recuerdalo.png?v=6"
+                src="/logo-recuerdalo.png?v=7"
                 alt="Recuérdalo"
                 className="h-10 w-10 shrink-0 rounded-xl border border-white/60 object-cover shadow-sm sm:h-11 sm:w-11"
               />
@@ -1222,7 +1222,7 @@ function LandingPage() {
               <div className="lg:col-span-2">
                 <div className="flex items-center gap-2.5">
                   <img
-                    src="/logo-recuerdalo.png?v=3"
+                    src="/logo-recuerdalo.png?v=7"
                     alt="Recuérdalo"
                     className="h-10 w-10 shrink-0 rounded-xl border border-white/60 object-cover shadow-sm"
                   />
@@ -1332,7 +1332,7 @@ function LandingPage() {
       {/* Modal de Instalación de la App (Automático PWA + Descargable APK) */}
       {installModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-lg rounded-3xl border border-[#5B5F9E]/60 bg-[#1A1936] p-5 text-white shadow-2xl sm:p-7">
+          <div className="relative w-full max-w-lg rounded-none border border-[#5B5F9E]/60 bg-[#1A1936] p-5 text-white shadow-2xl sm:p-7">
             <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex items-center gap-3">
                 <img

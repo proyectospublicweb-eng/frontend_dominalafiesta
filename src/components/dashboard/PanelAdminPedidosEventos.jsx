@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { cleanFeedbackMessage } from "../../utils/feedback.js";
 import NotificationModal from "../NotificationModal.jsx";
+import WhatsAppComposerModal from "./WhatsAppComposerModal.jsx";
 import {
   Building2,
   Calendar,
@@ -112,6 +113,15 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
   const [activeTab, setActiveTab] = useState("nuevos"); // "nuevos" | "seguimiento" | "cerrados" | "todos"
   const [notice, setNotice] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [adminWhatsapp, setAdminWhatsapp] = useState("");
+  const [waComposer, setWaComposer] = useState({
+    open: false,
+    contactName: "",
+    contactRole: "",
+    phone: "",
+    message: "",
+    accent: "purple",
+  });
 
   const showToast = (msg, isErr = false) => {
     if (isErr) {
@@ -132,6 +142,7 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
       const { data } = await listarProveedoresAdminRequest();
       const list = Array.isArray(data?.solicitudes) ? data.solicitudes : [];
       setSolicitudes(list);
+      setAdminWhatsapp(data?.configVitrina?.whatsappAdministracion || "");
 
       const nextDrafts = {};
       for (const s of list) {
@@ -197,19 +208,25 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
     }
   };
 
-  const abrirWhatsApp = (rawPhone, mensaje) => {
-    const digits = String(rawPhone || "").replace(/\D/g, "");
-    if (!digits) {
-      showToast("Este contacto no tiene número telefónico registrado.", true);
-      return;
-    }
-    const phone = digits.length === 10 ? `52${digits}` : digits;
-    window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(mensaje)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+  const abrirWhatsApp = (
+    rawPhone,
+    mensaje,
+    contactName = "",
+    contactRole = "",
+    accent = "purple"
+  ) => {
+    setWaComposer({
+      open: true,
+      contactName,
+      contactRole,
+      phone: String(rawPhone || ""),
+      message: mensaje || "",
+      accent,
+    });
   };
+
+  const cerrarWhatsAppComposer = () =>
+    setWaComposer((p) => ({ ...p, open: false }));
 
   const copiarTexto = (texto, etiqueta) => {
     if (!texto) return;
@@ -334,6 +351,16 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
         type="error"
         message={cleanFeedbackMessage(errorMsg)}
         onClose={() => setErrorMsg("")}
+      />
+      <WhatsAppComposerModal
+        open={waComposer.open}
+        onClose={cerrarWhatsAppComposer}
+        contactName={waComposer.contactName}
+        contactRole={waComposer.contactRole}
+        initialPhone={waComposer.phone}
+        initialMessage={waComposer.message}
+        defaultAdminPhone={adminWhatsapp}
+        accent={waComposer.accent}
       />
 
       {/* CABECERA EXCLUSIVA ADMINISTRADOR */}
@@ -721,6 +748,22 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                                   : ""}
                               </span>
                             </p>
+                            {sol.ubicacion_mapa && (
+                              <p className="flex flex-wrap items-center gap-1.5">
+                                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#1652F0]" />
+                                <strong className="text-[#5E6B8A]">
+                                  Ubicación en Google Maps:
+                                </strong>
+                                <a
+                                  href={sol.ubicacion_mapa}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-bold text-[#1652F0] underline hover:text-[#6D28D9]"
+                                >
+                                  Abrir mapa
+                                </a>
+                              </p>
+                            )}
 
                             {sol.mensaje_organizador && (
                               <div className="mt-2 border-l-4 border-[#1652F0] bg-[#EEF3FF] p-2.5 text-[11px]">
@@ -737,10 +780,13 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                             onClick={() =>
                               abrirWhatsApp(
                                 sol.telefono_organizador,
-                                `¡Hola ${sol.nombre_contacto}! Te saludamos de Recuerdalo.com.mx respecto a tu pedido ${sol.folio} (${cant}x "${sol.paquete_titulo}" por ${formatMXN(sol.precio_publico_cotizado)}) para la fecha ${sol.fecha_evento || "indicada"}.`
+                                `¡Hola ${sol.nombre_contacto}! Te saludamos de Recuerdalo.com.mx respecto a tu pedido ${sol.folio} (${cant}x "${sol.paquete_titulo}" por ${formatMXN(sol.precio_publico_cotizado)}) para la fecha ${sol.fecha_evento || "indicada"}.`,
+                                sol.nombre_contacto,
+                                "Organizador",
+                                "purple"
                               )
                             }
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5B21B6]"
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#6D28D9] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5B21B6] sm:w-[48%]"
                           >
                             <MessageCircle className="h-4 w-4 shrink-0" />
                             <span>Contactar Organizador por WhatsApp</span>
@@ -894,14 +940,16 @@ export default function PanelAdminPedidosEventos({ onPendingCountChange }) {
                         <div className="mt-3 pt-2">
                           <button
                             type="button"
-                            disabled={!sol.proveedor_whatsapp}
                             onClick={() =>
                               abrirWhatsApp(
                                 sol.proveedor_whatsapp,
-                                `Hola ${sol.proveedor_nombre}, te escribimos de administración de Recuerdalo.com.mx para solicitar el pedido ${sol.folio}: ${cant}x "${sol.paquete_titulo}" (Neto acordado: ${formatMXN(sol.pago_neto_proveedor)}) requerido para el ${sol.fecha_evento || "próximo evento"}. ¿Confirmamos disponibilidad?`
+                                `Hola ${sol.proveedor_nombre}, te escribimos de administración de Recuerdalo.com.mx para solicitar el pedido ${sol.folio}: ${cant}x "${sol.paquete_titulo}" (Neto acordado: ${formatMXN(sol.pago_neto_proveedor)}) requerido para el ${sol.fecha_evento || "próximo evento"}. ¿Confirmamos disponibilidad?`,
+                                sol.proveedor_nombre || "Proveedor",
+                                "Proveedor",
+                                "green"
                               )
                             }
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#10B981] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#17875D] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none bg-[#10B981] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#17875D] sm:w-[48%]"
                           >
                             <MessageCircle className="h-4 w-4 shrink-0" />
                             <span>Levantar Pedido con el Proveedor (WhatsApp)</span>

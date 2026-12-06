@@ -42,6 +42,7 @@ import {
   eliminarComboOficialAdminRequest,
 } from "../../api/proveedores.js";
 import Portal from "../Portal.jsx";
+import WhatsAppComposerModal from "./WhatsAppComposerModal.jsx";
 
 function formatMXN(amount) {
   const num = Number(amount) || 0;
@@ -54,7 +55,7 @@ function formatMXN(amount) {
 
 function calcularVistaPrevia(precioBase, porcentaje, modo) {
   const base = Math.max(0, Number(precioBase) || 0);
-  const pct = Math.min(90, Math.max(0, Number(porcentaje) || 0));
+  const pct = Math.min(7, Math.max(0, Number(porcentaje) || 0));
   if (modo === "sumar") {
     const ganancia = Math.round(base * pct) / 100;
     return {
@@ -140,6 +141,13 @@ export default function AdminProveedoresModulo({ onNotify }) {
   const [configVitrina, setConfigVitrina] = useState({
     catalogoProveedoresVisible: false,
     whatsappVentasRecuerdalo: "",
+    whatsappAdministracion: "",
+    comisionTope: 7,
+    comisionEscalones: [
+      { desde: 0, pct: 7 },
+      { desde: 5, pct: 6 },
+      { desde: 10, pct: 5 },
+    ],
   });
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -170,6 +178,15 @@ export default function AdminProveedoresModulo({ onNotify }) {
   });
   const comboFotosRef = useRef(null);
 
+  const [waComposer, setWaComposer] = useState({
+    open: false,
+    contactName: "",
+    contactRole: "",
+    phone: "",
+    message: "",
+    accent: "green",
+  });
+
   const notify = (msg) => {
     if (typeof onNotify === "function") onNotify(msg);
   };
@@ -198,6 +215,18 @@ export default function AdminProveedoresModulo({ onNotify }) {
           ),
           whatsappVentasRecuerdalo:
             data.configVitrina.whatsappVentasRecuerdalo || "",
+          whatsappAdministracion:
+            data.configVitrina.whatsappAdministracion || "",
+          comisionTope: Number(data.configVitrina.comisionTope ?? 7) || 7,
+          comisionEscalones: Array.isArray(
+            data.configVitrina.comisionEscalones
+          )
+            ? data.configVitrina.comisionEscalones
+            : [
+                { desde: 0, pct: 7 },
+                { desde: 5, pct: 6 },
+                { desde: 10, pct: 5 },
+              ],
         });
       }
 
@@ -208,7 +237,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
             porcentaje_recuerdalo:
               paq.porcentaje_recuerdalo > 0
                 ? paq.porcentaje_recuerdalo
-                : prov.comision_default || 15,
+                : prov.comision_default || 7,
             modo_calculo:
               paq.modo_calculo || prov.modo_comision_default || "descontar",
             comentario_admin: paq.comentario_admin || "",
@@ -292,6 +321,33 @@ export default function AdminProveedoresModulo({ onNotify }) {
     });
   }, [proveedores, filterTab, searchQuery]);
 
+  const actualizarEscalonComision = (idx, campo, valor) => {
+    setConfigVitrina((p) => {
+      const list = [...(p.comisionEscalones || [])];
+      list[idx] = { ...(list[idx] || {}), [campo]: valor };
+      return { ...p, comisionEscalones: list };
+    });
+  };
+
+  const agregarEscalonComision = () => {
+    setConfigVitrina((p) => {
+      const list = [...(p.comisionEscalones || [])];
+      const ultimo =
+        list.length > 0 ? Number(list[list.length - 1].desde) || 0 : 0;
+      list.push({ desde: ultimo + 5, pct: 7 });
+      return { ...p, comisionEscalones: list };
+    });
+  };
+
+  const eliminarEscalonComision = (idx) => {
+    setConfigVitrina((p) => ({
+      ...p,
+      comisionEscalones: (p.comisionEscalones || []).filter(
+        (_, i) => i !== idx
+      ),
+    }));
+  };
+
   const handleGuardarConfigVitrina = async (nextVisibleOverride = undefined) => {
     try {
       setSavingVitrina(true);
@@ -301,6 +357,11 @@ export default function AdminProveedoresModulo({ onNotify }) {
             ? Boolean(nextVisibleOverride)
             : Boolean(configVitrina.catalogoProveedoresVisible),
         whatsappVentasRecuerdalo: configVitrina.whatsappVentasRecuerdalo,
+        comisionTope: Number(configVitrina.comisionTope) || 7,
+        comisionEscalones: (configVitrina.comisionEscalones || []).map((e) => ({
+          desde: Number(e.desde) || 0,
+          pct: Number(e.pct) || 0,
+        })),
       };
       const { data } = await actualizarConfigVitrinaAdminRequest(payload);
       if (data?.configVitrina) {
@@ -379,7 +440,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
 
   const handleEnviarPropuestaPaquete = async (paq, accion = "proponer") => {
     const draft = draftsPaquetes[paq.idpaquete] || {
-      porcentaje_recuerdalo: 15,
+      porcentaje_recuerdalo: 7,
       modo_calculo: "descontar",
       comentario_admin: "",
     };
@@ -520,19 +581,25 @@ export default function AdminProveedoresModulo({ onNotify }) {
     }
   };
 
-  const abrirWhatsAppDirecto = (rawPhone, mensaje) => {
-    const digits = String(rawPhone || "").replace(/\D/g, "");
-    if (!digits) {
-      notify("⚠️ No hay número telefónico registrado.");
-      return;
-    }
-    const phone = digits.length === 10 ? `52${digits}` : digits;
-    window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(mensaje)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+  const abrirWhatsAppDirecto = (
+    rawPhone,
+    mensaje,
+    contactName = "",
+    contactRole = "Proveedor",
+    accent = "green"
+  ) => {
+    setWaComposer({
+      open: true,
+      contactName,
+      contactRole,
+      phone: String(rawPhone || ""),
+      message: mensaje || "",
+      accent,
+    });
   };
+
+  const cerrarWhatsAppComposer = () =>
+    setWaComposer((p) => ({ ...p, open: false }));
 
   const gananciaComboPreview = Math.max(
     0,
@@ -671,6 +738,91 @@ export default function AdminProveedoresModulo({ onNotify }) {
               <span>Guardar</span>
             </button>
           </div>
+        </div>
+
+        <div className="mt-4 rounded-xl border border-white/70 bg-white/50 p-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#1B254B]">
+                Comisión Recuérdalo por volumen (mes calendario)
+              </span>
+              <p className="text-[11px] text-[#5E6B8A]">
+                El porcentaje baja según los pedidos cerrados del proveedor en el
+                mes. Tope máximo permitido: {configVitrina.comisionTope}%.
+              </p>
+            </div>
+            <label className="text-[11px] font-bold text-[#1B254B]">
+              Tope %
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="0.5"
+                value={configVitrina.comisionTope}
+                onChange={(e) =>
+                  setConfigVitrina((p) => ({
+                    ...p,
+                    comisionTope: e.target.value,
+                  }))
+                }
+                className="ml-2 w-16 rounded-lg border border-white/70 bg-white px-2 py-1 text-xs font-extrabold text-[#1B254B] outline-none focus:border-[#6D28D9]"
+              />
+            </label>
+          </div>
+
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {(configVitrina.comisionEscalones || []).map((esc, idx) => (
+              <div
+                key={idx}
+                className="flex items-center gap-2 rounded-lg border border-white/70 bg-white/70 px-2.5 py-2"
+              >
+                <label className="flex items-center gap-1 text-[11px] font-semibold text-[#1B254B]">
+                  Desde
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={esc.desde}
+                    onChange={(e) =>
+                      actualizarEscalonComision(idx, "desde", e.target.value)
+                    }
+                    className="w-14 rounded-md border border-white/70 bg-white px-1.5 py-1 text-xs font-bold text-[#1B254B] outline-none focus:border-[#6D28D9]"
+                  />
+                </label>
+                <label className="flex items-center gap-1 text-[11px] font-semibold text-[#1B254B]">
+                  <input
+                    type="number"
+                    min="0"
+                    max={configVitrina.comisionTope}
+                    step="0.5"
+                    value={esc.pct}
+                    onChange={(e) =>
+                      actualizarEscalonComision(idx, "pct", e.target.value)
+                    }
+                    className="w-14 rounded-md border border-white/70 bg-white px-1.5 py-1 text-xs font-bold text-[#1B254B] outline-none focus:border-[#6D28D9]"
+                  />
+                  %
+                </label>
+                <button
+                  type="button"
+                  onClick={() => eliminarEscalonComision(idx)}
+                  className="ml-auto rounded-md p-1 text-[#8F9BBA] transition hover:bg-rose-50 hover:text-rose-600"
+                  title="Eliminar escalón"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={agregarEscalonComision}
+            className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#6D28D9]/40 bg-white px-3 py-1.5 text-[11px] font-bold text-[#6D28D9] transition hover:bg-[#EEF3FF]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Agregar escalón</span>
+          </button>
         </div>
       </div>
 
@@ -931,7 +1083,10 @@ export default function AdminProveedoresModulo({ onNotify }) {
                           onClick={() =>
                             abrirWhatsAppDirecto(
                               prov.telefono_whatsapp,
-                              `Hola ${prov.nombre_comercial}, te escribimos del equipo de administración de Recuerdalo.com.mx respecto a tus paquetes registrados como proveedor.`
+                              `Hola ${prov.nombre_comercial}, te escribimos del equipo de administración de Recuerdalo.com.mx respecto a tus paquetes registrados como proveedor.`,
+                              prov.nombre_comercial || "Proveedor",
+                              "Proveedor",
+                              "green"
                             )
                           }
                           className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl bg-[#10B981] px-3 py-2 text-[11px] font-bold text-white transition hover:bg-[#17875D] sm:flex-initial"
@@ -1243,7 +1398,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
                           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                             {prov.paquetes.map((paq) => {
                               const draft = draftsPaquetes[paq.idpaquete] || {
-                                porcentaje_recuerdalo: 15,
+                                porcentaje_recuerdalo: 7,
                                 modo_calculo: "descontar",
                                 comentario_admin: "",
                               };
@@ -1332,19 +1487,29 @@ export default function AdminProveedoresModulo({ onNotify }) {
                                           <input
                                             type="number"
                                             min="0"
-                                            max="90"
+                                            max={configVitrina.comisionTope}
                                             step="0.5"
                                             value={draft.porcentaje_recuerdalo}
-                                            onChange={(e) =>
+                                            onChange={(e) => {
+                                              const tope =
+                                                Number(
+                                                  configVitrina.comisionTope
+                                                ) || 7;
+                                              const next = Math.min(
+                                                tope,
+                                                Math.max(
+                                                  0,
+                                                  Number(e.target.value) || 0
+                                                )
+                                              );
                                               setDraftsPaquetes((p) => ({
                                                 ...p,
                                                 [paq.idpaquete]: {
                                                   ...draft,
-                                                  porcentaje_recuerdalo:
-                                                    e.target.value,
+                                                  porcentaje_recuerdalo: next,
                                                 },
-                                              }))
-                                            }
+                                              }));
+                                            }}
                                             className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 py-2 pr-7 pl-3 text-xs font-extrabold text-[#1B254B] outline-none focus:border-[#6D28D9] focus:bg-white"
                                           />
                                           <Percent className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#6D28D9]" />
@@ -1353,30 +1518,12 @@ export default function AdminProveedoresModulo({ onNotify }) {
 
                                       <div className="sm:col-span-8">
                                         <label className="mb-1 block text-[11px] font-bold text-[#1B254B]">
-                                          ¿Cómo aplicar tu porcentaje?
+                                          Modo de cálculo
                                         </label>
-                                        <select
-                                          value={draft.modo_calculo}
-                                          onChange={(e) =>
-                                            setDraftsPaquetes((p) => ({
-                                              ...p,
-                                              [paq.idpaquete]: {
-                                                ...draft,
-                                                modo_calculo: e.target.value,
-                                              },
-                                            }))
-                                          }
-                                          className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs font-semibold text-[#1B254B] outline-none focus:border-[#6D28D9] focus:bg-white"
-                                        >
-                                          <option value="descontar">
-                                            Descontar comisión del precio del
-                                            proveedor
-                                          </option>
-                                          <option value="sumar">
-                                            Sumar margen encima del precio del
-                                            proveedor
-                                          </option>
-                                        </select>
+                                        <div className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3 py-2 text-xs font-semibold text-[#1B254B]">
+                                          Descontar comisión del precio del
+                                          proveedor (fijo)
+                                        </div>
                                       </div>
                                     </div>
 
@@ -1657,6 +1804,17 @@ export default function AdminProveedoresModulo({ onNotify }) {
                           ? ` • Entrega: ${sol.direccion_entrega}`
                           : ""}
                       </p>
+                      {sol.ubicacion_mapa && (
+                        <a
+                          href={sol.ubicacion_mapa}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#1652F0] hover:underline"
+                        >
+                          <MapPin className="h-3.5 w-3.5 shrink-0" />
+                          <span>Ver ubicación en Google Maps</span>
+                        </a>
+                      )}
                       {sol.mensaje_organizador && (
                         <p className="mt-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] text-[#1B254B]">
                           <strong>Nota del cliente:</strong>{" "}
@@ -1671,7 +1829,10 @@ export default function AdminProveedoresModulo({ onNotify }) {
                         onClick={() =>
                           abrirWhatsAppDirecto(
                             sol.telefono_organizador,
-                            `¡Hola ${sol.nombre_contacto}! Te escribimos del equipo de Recuerdalo.com.mx respecto a tu solicitud ${sol.folio} para el paquete "${sol.paquete_titulo}" (${formatMXN(sol.precio_publico_cotizado)}).`
+                            `¡Hola ${sol.nombre_contacto}! Te escribimos del equipo de Recuerdalo.com.mx respecto a tu solicitud ${sol.folio} para el paquete "${sol.paquete_titulo}" (${formatMXN(sol.precio_publico_cotizado)}).`,
+                            sol.nombre_contacto || "Organizador",
+                            "Organizador",
+                            "purple"
                           )
                         }
                         className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#6D28D9] px-3 py-2 text-[11px] font-extrabold text-white hover:bg-[#6D28D9]"
@@ -1686,7 +1847,10 @@ export default function AdminProveedoresModulo({ onNotify }) {
                           onClick={() =>
                             abrirWhatsAppDirecto(
                               sol.proveedor_whatsapp,
-                              `Hola ${sol.proveedor_nombre}, te escribimos de Recuerdalo.com.mx. Tenemos un pedido (${sol.folio}) para tu paquete "${sol.paquete_titulo}" en fecha ${sol.fecha_evento || "próxima"}.`
+                              `Hola ${sol.proveedor_nombre}, te escribimos de Recuerdalo.com.mx. Tenemos un pedido (${sol.folio}) para tu paquete "${sol.paquete_titulo}" en fecha ${sol.fecha_evento || "próxima"}.`,
+                              sol.proveedor_nombre || "Proveedor",
+                              "Proveedor",
+                              "green"
                             )
                           }
                           className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#10B981] px-3 py-2 text-[11px] font-extrabold text-white hover:bg-[#17875D]"
@@ -1903,7 +2067,7 @@ export default function AdminProveedoresModulo({ onNotify }) {
           <form
             onSubmit={handleGuardarCombo}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-5 shadow-[0_24px_60px_rgba(98,118,182,0.4)] sm:p-7"
+            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-none border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-5 shadow-[0_24px_60px_rgba(98,118,182,0.4)] sm:p-7"
           >
             <div className="flex items-center justify-between gap-3 border-b border-[#F4F7FE] pb-4">
               <div>
@@ -2137,6 +2301,17 @@ export default function AdminProveedoresModulo({ onNotify }) {
         </div>
         </Portal>
       )}
+
+      <WhatsAppComposerModal
+        open={waComposer.open}
+        onClose={cerrarWhatsAppComposer}
+        contactName={waComposer.contactName}
+        contactRole={waComposer.contactRole}
+        initialPhone={waComposer.phone}
+        initialMessage={waComposer.message}
+        defaultAdminPhone={configVitrina.whatsappAdministracion}
+        accent={waComposer.accent}
+      />
     </div>
   );
 }

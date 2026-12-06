@@ -293,7 +293,7 @@ export default function ProveedoresRegistroPage() {
             <div className="mx-3.5 mt-2 mb-4 rounded-2xl bg-[#252A4A] p-3 sm:mx-4 sm:p-3.5 lg:mt-4">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/logo-recuerdalo.png?v=6"
+                  src="/logo-recuerdalo.png?v=7"
                   alt="Recuérdalo"
                   className="h-9 w-9 shrink-0 rounded-xl object-cover"
                 />
@@ -535,7 +535,7 @@ export default function ProveedoresRegistroPage() {
         <header className="relative z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <img
-              src="/logo-recuerdalo.png?v=6"
+              src="/logo-recuerdalo.png?v=7"
               alt="Recuérdalo"
               className="h-10 w-10 shrink-0 rounded-2xl border-2 border-white object-cover shadow-[0_8px_20px_rgba(98,118,182,0.14)]"
             />
@@ -743,7 +743,7 @@ export default function ProveedoresRegistroPage() {
             <form
               onSubmit={handleLoginProveedor}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-6 text-[#1B254B] shadow-[0_24px_60px_rgba(98,118,182,0.38)] backdrop-blur-2xl sm:p-7"
+              className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-none border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-6 text-[#1B254B] shadow-[0_24px_60px_rgba(98,118,182,0.38)] backdrop-blur-2xl sm:p-7"
             >
               <div className="flex items-start justify-between gap-3 border-b border-white/70 pb-4">
                 <div className="flex items-center gap-3">
@@ -851,7 +851,7 @@ export default function ProveedoresRegistroPage() {
             <form
               onSubmit={handleCrearCuentaProveedor}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-[28px] border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-6 text-[#1B254B] shadow-[0_24px_60px_rgba(98,118,182,0.38)] backdrop-blur-2xl sm:p-7"
+              className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-none border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-6 text-[#1B254B] shadow-[0_24px_60px_rgba(98,118,182,0.38)] backdrop-blur-2xl sm:p-7"
             >
               <div className="flex items-start justify-between gap-3 border-b border-white/70 pb-4">
                 <div>

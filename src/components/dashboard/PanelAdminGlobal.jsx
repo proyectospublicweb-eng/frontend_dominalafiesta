@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Copy,
   Crown,
   FileText,
   Hourglass,
@@ -49,6 +50,7 @@ import {
 } from "../../api/eventos.js";
 import PasswordField from "../PasswordField.jsx";
 import AdminProveedoresModulo from "./AdminProveedoresModulo.jsx";
+import { probarConexionWhatsAppRequest } from "../../api/whatsapp.js";
 
 export default function PanelAdminGlobal({
   sectionMode = "all", // "all" | "usuarios" | "sistema"
@@ -96,7 +98,14 @@ export default function PanelAdminGlobal({
     adminEmails: [],
     photoQuality: "hd",
     albumRetentionDays: 30,
+    webhookVerifyToken: "",
+    appSecret: "",
+    appSecretMasked: "",
+    whatsappAdministracion: "",
   });
+
+  const [webhookInfo, setWebhookInfo] = useState(null);
+  const [testingConnection, setTestingConnection] = useState(false);
 
   const showToast = (msg) => {
     setNotice(msg);
@@ -124,7 +133,12 @@ export default function PanelAdminGlobal({
             : [],
           photoQuality: data.config.photoQuality || "hd",
           albumRetentionDays: Number(data.config.albumRetentionDays ?? 30) || 30,
+          webhookVerifyToken: data.config.webhookVerifyToken || "",
+          appSecret: "",
+          appSecretMasked: data.config.appSecretMasked || "",
+          whatsappAdministracion: data.config.whatsappAdministracion || "",
         });
+        if (data?.webhookInfo) setWebhookInfo(data.webhookInfo);
       }
       if (Array.isArray(data?.cuentasAdmin)) {
         setCuentasAdmin(data.cuentasAdmin);
@@ -178,6 +192,9 @@ export default function PanelAdminGlobal({
         adminEmails: emailsToSave,
         photoQuality: form.photoQuality,
         albumRetentionDays: Number(form.albumRetentionDays ?? 30) || 30,
+        webhookVerifyToken: form.webhookVerifyToken,
+        appSecret: form.appSecret,
+        whatsappAdministracion: form.whatsappAdministracion,
       });
 
       if (data?.config) {
@@ -198,7 +215,12 @@ export default function PanelAdminGlobal({
             : [],
           photoQuality: data.config.photoQuality || "hd",
           albumRetentionDays: Number(data.config.albumRetentionDays ?? 30) || 30,
+          webhookVerifyToken: data.config.webhookVerifyToken || "",
+          appSecret: "",
+          appSecretMasked: data.config.appSecretMasked || "",
+          whatsappAdministracion: data.config.whatsappAdministracion || "",
         }));
+        if (data?.webhookInfo) setWebhookInfo(data.webhookInfo);
         if (Array.isArray(data?.albumesEventos)) {
           setAlbumesEventos(data.albumesEventos);
         }
@@ -229,6 +251,27 @@ export default function PanelAdminGlobal({
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleProbarConexionWa = async () => {
+    try {
+      setTestingConnection(true);
+      const { data } = await probarConexionWhatsAppRequest();
+      showToast(
+        `✓ ${
+          data?.message || "Conexión con Meta WhatsApp verificada."
+        }${data?.displayPhoneNumber ? ` (${data.displayPhoneNumber})` : ""}`
+      );
+    } catch (err) {
+      showToast(
+        `⚠️ ${
+          err.response?.data?.message ||
+          "No se pudo verificar la conexión con Meta WhatsApp."
+        }`
+      );
+    } finally {
+      setTestingConnection(false);
     }
   };
 
@@ -669,6 +712,29 @@ export default function PanelAdminGlobal({
             />
           </div>
 
+          <div className="sm:col-span-2 xl:col-span-12">
+            <label className="mb-1 block text-xs font-bold text-[#1B254B]">
+              WhatsApp de Administración (número sincronizado)
+            </label>
+            <input
+              type="tel"
+              value={form.whatsappAdministracion}
+              onChange={(e) =>
+                setForm((p) => ({
+                  ...p,
+                  whatsappAdministracion: e.target.value,
+                }))
+              }
+              placeholder="Ej. +52 999 123 4567"
+              className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
+            />
+            <p className="mt-1 text-[10px] text-[#5E6B8A]">
+              Número que atiende los pedidos desde administración. Se usará como
+              valor por defecto en el formulario de WhatsApp de la Central de
+              Pedidos y del módulo de Proveedores.
+            </p>
+          </div>
+
           {/* Campo WABA ID con Tooltip y Botón Listar Plantillas */}
           <div className="group relative sm:col-span-2 xl:col-span-6">
             <label className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#1B254B]">
@@ -792,6 +858,157 @@ export default function PanelAdminGlobal({
               ))}
             </select>
           </div>
+        </div>
+
+        {/* Webhook e Inbox de WhatsApp */}
+        <div className="mt-4 rounded-2xl border border-[#10B981]/30 bg-emerald-50/40 p-3.5">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#10B981]">
+              <Inbox className="h-3.5 w-3.5 shrink-0" />
+              <span>Webhook del Inbox de WhatsApp</span>
+            </span>
+            <button
+              type="button"
+              disabled={testingConnection}
+              onClick={handleProbarConexionWa}
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#10B981]/50 bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#10B981] transition hover:bg-[#10B981] hover:text-white disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  testingConnection ? "animate-spin" : ""
+                }`}
+              />
+              <span>Probar conexión</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-bold text-[#1B254B]">
+                Webhook Verify Token
+              </label>
+              <input
+                type="text"
+                value={form.webhookVerifyToken}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    webhookVerifyToken: e.target.value,
+                  }))
+                }
+                placeholder="Token secreto que tú defines"
+                className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
+              />
+              <p className="mt-1 text-[10px] font-medium text-[#5E6B8A]">
+                Pégalo también en Meta → WhatsApp → Configuration → Verify
+                token.
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-[#1B254B]">
+                App Secret (firma X-Hub-Signature-256)
+              </label>
+              <input
+                type="password"
+                value={form.appSecret}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, appSecret: e.target.value }))
+                }
+                placeholder={
+                  form.appSecretMasked
+                    ? `Actual: ${form.appSecretMasked} (deja vacío para conservar)`
+                    : "App Secret de tu app de Meta"
+                }
+                className="w-full rounded-xl border border-white/70 bg-gradient-to-br from-white/55 via-white/42 to-white/32 px-3.5 py-2.5 text-xs text-[#1B254B] outline-none focus:border-[#10B981] focus:bg-white"
+              />
+              <p className="mt-1 text-[10px] font-medium text-[#5E6B8A]">
+                Si se define, se valida la firma de cada webhook entrante.
+              </p>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-bold text-[#1B254B]">
+                URL del Webhook (para pegar en Meta)
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  readOnly
+                  value={
+                    webhookInfo?.webhookUrl ||
+                    "/apiproyectoeventos/whatsapp/webhook"
+                  }
+                  className="w-full min-w-0 flex-1 rounded-xl border border-white/70 bg-white px-3.5 py-2.5 font-mono text-[11px] text-[#1B254B] outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url =
+                      webhookInfo?.webhookUrl ||
+                      "/apiproyectoeventos/whatsapp/webhook";
+                    if (navigator.clipboard?.writeText) {
+                      navigator.clipboard
+                        .writeText(url)
+                        .then(() => showToast("✓ URL del webhook copiada."))
+                        .catch(() => showToast("No se pudo copiar la URL."));
+                    } else {
+                      showToast("Copia manualmente la URL del webhook.");
+                    }
+                  }}
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#10B981] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-emerald-600"
+                >
+                  <Copy className="h-3.5 w-3.5 shrink-0" />
+                  <span>Copiar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <span
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-extrabold ${
+                form.configured
+                  ? "bg-[#DDF7EC] text-[#17875D]"
+                  : "bg-amber-50 text-amber-800"
+              }`}
+            >
+              <Check className="h-3 w-3" />
+              Credenciales Meta
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-extrabold ${
+                String(form.webhookVerifyToken || "").trim()
+                  ? "bg-[#DDF7EC] text-[#17875D]"
+                  : "bg-amber-50 text-amber-800"
+              }`}
+            >
+              <Check className="h-3 w-3" />
+              Verify Token
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-extrabold ${
+                form.appSecretMasked || String(form.appSecret || "").trim()
+                  ? "bg-[#DDF7EC] text-[#17875D]"
+                  : "bg-amber-50 text-amber-800"
+              }`}
+            >
+              <Check className="h-3 w-3" />
+              App Secret
+            </span>
+          </div>
+
+          <p className="mt-2 text-[10px] font-medium leading-relaxed text-[#5E6B8A]">
+            <strong>Pasos externos en Meta:</strong> crear App + WABA, agregar
+            un número real dedicado, generar token permanente, definir el Verify
+            Token, guardar la URL del webhook y suscribir el campo{" "}
+            <code className="rounded bg-white px-1">messages</code>; además,
+            completar la verificación de negocio, el App Review del permiso{" "}
+            <code className="rounded bg-white px-1">
+              whatsapp_business_messaging
+            </code>{" "}
+            y el método de pago. En modo desarrollo solo se puede escribir a
+            números de prueba.
+          </p>
         </div>
 
         {templatesList.length > 0 && (

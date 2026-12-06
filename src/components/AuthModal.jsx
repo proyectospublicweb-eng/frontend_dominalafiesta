@@ -80,7 +80,7 @@ function AuthModal({
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#DCE0F0] bg-white p-5 shadow-[0_24px_60px_rgba(45,48,71,0.28)] sm:p-8"
+        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-none border border-[#DCE0F0] bg-white p-5 shadow-[0_24px_60px_rgba(45,48,71,0.28)] sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Franja superior Periwinkle Indigo + Mint Aqua */}

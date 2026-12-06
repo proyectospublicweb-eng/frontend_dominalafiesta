@@ -8,6 +8,7 @@ import {
   Lock,
   LogOut,
   Menu,
+  MessageCircle,
   ShieldCheck,
   Smartphone,
   Store,
@@ -23,6 +24,7 @@ import NotificationModal from "../components/NotificationModal.jsx";
 import PanelAdminPedidosEventos from "../components/dashboard/PanelAdminPedidosEventos.jsx";
 import AdminProveedoresModulo from "../components/dashboard/AdminProveedoresModulo.jsx";
 import PanelAdminGlobal from "../components/dashboard/PanelAdminGlobal.jsx";
+import WhatsAppInboxAdmin from "../components/dashboard/WhatsAppInboxAdmin.jsx";
 import {
   loginAdminAuthRequest,
   verifyAdminAuthRequest,
@@ -30,6 +32,7 @@ import {
 } from "../api/admin.js";
 import { listarProveedoresAdminRequest } from "../api/proveedores.js";
 import { getPlatformConfigAdminRequest } from "../api/eventos.js";
+import { resumenWhatsAppRequest } from "../api/whatsapp.js";
 
 export default function AdministracionRecPage() {
   const [checkingSession, setCheckingSession] = useState(true);
@@ -54,6 +57,7 @@ export default function AdministracionRecPage() {
     totalUsuarios: 0,
     totalAdmins: 1,
     metaConfigured: false,
+    whatsappNoLeidos: 0,
   });
 
   const showToast = (msg) => {
@@ -68,8 +72,13 @@ export default function AdministracionRecPage() {
         getPlatformConfigAdminRequest(),
       ]);
 
+      const waRes = await resumenWhatsAppRequest().catch(() => null);
+
       setSidebarStats((prev) => {
         const next = { ...prev };
+        if (waRes?.data) {
+          next.whatsappNoLeidos = Number(waRes.data.totalNoLeidos) || 0;
+        }
         if (provRes.status === "fulfilled") {
           const data = provRes.value?.data;
           const sols = Array.isArray(data?.solicitudes) ? data.solicitudes : [];
@@ -191,7 +200,7 @@ export default function AdministracionRecPage() {
         </div>
 
         <div className="mx-auto my-6 w-full max-w-md sm:my-8">
-          <div className="relative overflow-hidden rounded-[24px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 pr-6 text-[#1B254B] shadow-[0_24px_60px_rgba(98,118,182,0.38)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl sm:p-8">
+          <div className="relative overflow-hidden rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 p-5 pr-6 text-[#1B254B] shadow-[0_24px_60px_rgba(98,118,182,0.38)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl sm:p-8">
             <span className="pointer-events-none absolute top-1/2 right-0 h-20 w-2.5 -translate-y-1/2 rounded-l-xl bg-[#6D28D9]" />
 
             <div className="flex items-center gap-3 border-b border-white/70 pb-4">
@@ -303,6 +312,22 @@ export default function AdministracionRecPage() {
       inactiveBg: "#B6C5E0",
       zIndexBase: "z-[7]",
     },
+    {
+      id: "whatsapp",
+      label: `WhatsApp Chat${
+        sidebarStats.whatsappNoLeidos > 0
+          ? ` (${sidebarStats.whatsappNoLeidos})`
+          : ""
+      }`,
+      mobileLabel: `Chat${
+        sidebarStats.whatsappNoLeidos > 0
+          ? ` (${sidebarStats.whatsappNoLeidos})`
+          : ""
+      }`,
+      hasAlert: sidebarStats.whatsappNoLeidos > 0,
+      inactiveBg: "#AABAD8",
+      zIndexBase: "z-[6]",
+    },
   ];
 
   return (
@@ -346,7 +371,7 @@ export default function AdministracionRecPage() {
             <div className="flex items-center gap-2.5">
               <Link to="/" className="shrink-0" title="Ir a Recuerdalo.com.mx">
                 <img
-                  src="/logo-recuerdalo.png?v=6"
+                  src="/logo-recuerdalo.png?v=7"
                   alt="Recuérdalo"
                   className="h-9 w-9 rounded-xl object-cover"
                 />
@@ -459,6 +484,27 @@ export default function AdministracionRecPage() {
                 }`}
               >
                 {sidebarStats.metaConfigured ? "API OK" : "Config."}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("whatsapp");
+                setSidebarOpen(false);
+              }}
+              className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left text-xs font-semibold transition ${
+                activeTab === "whatsapp"
+                  ? "bg-[#252A4A] font-bold text-white shadow-inner"
+                  : "text-[#94A3B8] hover:bg-[#252A4A]/50 hover:text-white"
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <MessageCircle className="h-4 w-4 shrink-0 stroke-[2]" />
+                <span>WhatsApp Chat</span>
+              </span>
+              <span className="rounded-full bg-[#25D366]/20 px-2 py-0.5 text-[10px] font-bold text-[#4ADE80]">
+                {sidebarStats.whatsappNoLeidos}
               </span>
             </button>
           </nav>
@@ -664,6 +710,14 @@ export default function AdministracionRecPage() {
                         totalAdmins,
                         metaConfigured,
                       }))
+                    }
+                  />
+                )}
+
+                {activeTab === "whatsapp" && (
+                  <WhatsAppInboxAdmin
+                    onUnreadChange={(cnt) =>
+                      setSidebarStats((p) => ({ ...p, whatsappNoLeidos: cnt }))
                     }
                   />
                 )}

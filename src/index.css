@@ -168,6 +168,72 @@ input:-webkit-autofill:focus {
 }
 
 
+/* Scrollbar acrílico para modales/paneles claros (paleta Recuérdalo) */
+.acrylic-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #6d28d9 rgba(255, 255, 255, 0.4);
+}
+
+.acrylic-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.acrylic-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 9999px;
+  margin: 8px 2px;
+}
+
+.acrylic-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #1652f0 0%, #6d28d9 100%);
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+}
+
+.acrylic-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #0f45d6 0%, #5b21b6 100%);
+}
+
+.acrylic-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+
+/* Scrollbar acrílico global: todas las páginas y vistas.
+   Las clases .smart-glass-scroll y .admin-table-scroll conservan su estilo
+   por mayor especificidad. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #6d28d9 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #1652f0 0%, #6d28d9 100%);
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #0f45d6 0%, #5b21b6 100%);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+
 /* Tipografía del Dashboard estilo Tripler (Plus Jakarta Sans / DM Sans) */
 .font-wallet,
 .font-wallet .font-display,

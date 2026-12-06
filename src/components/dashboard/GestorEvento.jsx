@@ -3363,7 +3363,7 @@ function GestorEvento({
       {guestLimitWarningModal && (
         <Portal>
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
-          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-none border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
             <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
               <div className="flex items-start gap-2.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-200/80 bg-amber-100/85 text-xl text-amber-700">
@@ -5132,7 +5132,7 @@ function GestorEvento({
             {showConfirmCreateLinkModal && (
               createPortal(
 <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
-                <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+                <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-none border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
                   <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-[#6D28D9]">
@@ -7021,7 +7021,7 @@ function GestorEvento({
             {editingGuest && (
               createPortal(
 <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
-                <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+                <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-none border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
                   <div className="flex items-center justify-between border-b border-white/80 pb-3.5">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-base text-[#6D28D9]">
@@ -7821,7 +7821,7 @@ function GestorEvento({
               {confirmDirectEmailGuest && (
                 createPortal(
 <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
-                  <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+                  <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-none border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
                     <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-base text-[#6D28D9]">
@@ -7940,7 +7940,7 @@ function GestorEvento({
               {confirmBroadcastModal && (
                 createPortal(
 <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B254B]/55 p-4 backdrop-blur-md">
-                  <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
+                  <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-none border border-white/90 bg-gradient-to-br from-[#EEF4FF]/95 via-white/92 to-[#F3E8FF]/95 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.28)] backdrop-blur-2xl sm:p-6">
                     <div className="flex items-start justify-between gap-3 border-b border-white/80 pb-3.5">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/85 text-base text-[#6D28D9]">
@@ -8043,7 +8043,7 @@ function GestorEvento({
                 onClick={() => setShowHtmlPreviewModal(false)}
               >
                 <div
-                  className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-white/90 bg-gradient-to-br from-[#EEF4FF]/96 via-white/94 to-[#F3E8FF]/96 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_28px_70px_rgba(27,37,75,0.32)] backdrop-blur-2xl sm:p-6"
+                  className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-none border border-white/90 bg-gradient-to-br from-[#EEF4FF]/96 via-white/94 to-[#F3E8FF]/96 p-5 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_28px_70px_rgba(27,37,75,0.32)] backdrop-blur-2xl sm:p-6"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/80 pb-4">

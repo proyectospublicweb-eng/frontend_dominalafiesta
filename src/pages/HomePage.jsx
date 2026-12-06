@@ -446,7 +446,7 @@ function HomePage() {
           <div className="mx-3.5 mt-2 mb-4 rounded-2xl bg-[#23263A] p-3 sm:mx-4 sm:p-3.5 lg:mt-4">
             <div className="flex items-center gap-2.5">
               <img
-                src="/logo-recuerdalo.png?v=6"
+                src="/logo-recuerdalo.png?v=7"
                 alt="Recuérdalo"
                 className="h-9 w-9 shrink-0 rounded-xl object-cover"
               />
@@ -1480,7 +1480,7 @@ function HomePage() {
           <form
             onSubmit={handleConfirmDeleteFromModal}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[24px] border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-7"
+            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-none border border-white/85 bg-gradient-to-br from-[#EEF3FF]/92 via-white/86 to-[#F3E8FF]/88 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_24px_60px_rgba(27,37,75,0.26)] ring-1 ring-inset ring-white/60 backdrop-blur-2xl backdrop-saturate-[1.85] sm:p-7"
           >
             <div className="text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-white/80 bg-[#FDE8E8] text-2xl text-[#D94343] shadow-2xs">

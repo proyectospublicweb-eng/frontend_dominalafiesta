@@ -2227,7 +2227,7 @@ export default function CamaraAlbumEvento({
         >
           {/* Panel principal del visor con Efecto de transparencia acrílica clara */}
           <div
-            className="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[22px] border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_32px_80px_rgba(27,37,75,0.38)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:max-h-[95vh] sm:rounded-[30px]"
+            className="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-none border-[7px] border-transparent bg-gradient-to-br from-white/62 via-white/48 to-white/38 text-[#1B254B] shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_32px_80px_rgba(27,37,75,0.38)] ring-1 ring-inset ring-white/50 backdrop-blur-2xl backdrop-saturate-[1.85] sm:max-h-[95vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Esferas ambientales azul/lavanda que se reflejan en la transparencia acrílica */}
@@ -2535,7 +2535,7 @@ export default function CamaraAlbumEvento({
           onClick={() => !reelGenerating && setReelModalOpen(false)}
         >
           <div
-            className="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[22px] border border-white/95 bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] text-[#1B254B] shadow-[0_32px_90px_rgba(98,118,182,0.38),inset_0_1px_0_rgba(255,255,255,0.6)] sm:max-h-[94vh] sm:rounded-[30px]"
+            className="relative flex max-h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-none border border-white/95 bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] text-[#1B254B] shadow-[0_32px_90px_rgba(98,118,182,0.38),inset_0_1px_0_rgba(255,255,255,0.6)] sm:max-h-[94vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Ondas y esferas de color azul/lavanda detrás del panel para reflejarse en la transparencia acrílica */}

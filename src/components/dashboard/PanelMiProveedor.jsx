@@ -2999,6 +2999,17 @@ export default function PanelMiProveedor({
                                   ? ` • ${v.invitados_estimados} inv.`
                                   : ""}
                               </p>
+                              {v.ubicacion_mapa && (
+                                <a
+                                  href={v.ubicacion_mapa}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#1652F0] hover:underline"
+                                >
+                                  <MapPin className="h-3 w-3 shrink-0" />
+                                  <span>Ver ubicación de entrega</span>
+                                </a>
+                              )}
                             </div>
                           </div>
 
@@ -3075,7 +3086,7 @@ export default function PanelMiProveedor({
           <form
             onSubmit={handleGuardarPaquete}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[28px] border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-5 shadow-[0_24px_60px_rgba(98,118,182,0.38)] sm:p-7"
+            className="acrylic-scroll max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-none border-[7px] border-transparent bg-gradient-to-br from-[#D6E4FF] via-[#DCE3FA] to-[#E5D2F8] p-5 shadow-[0_24px_60px_rgba(98,118,182,0.38)] sm:p-7"
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/70 pb-4">
               <div>
@@ -3100,6 +3111,43 @@ export default function PanelMiProveedor({
             </div>
 
             <div className="mt-4 space-y-4 text-xs">
+              <div className="rounded-2xl border border-[#1652F0]/25 bg-[#EEF3FF]/85 p-3.5 text-[11px] text-[#1B254B]">
+                <p className="flex items-center gap-1.5 font-extrabold text-[#1652F0]">
+                  <Info className="h-4 w-4 shrink-0" />
+                  <span>Antes de publicar, considera estos 3 puntos en tu precio:</span>
+                </p>
+                <ol className="mt-2 space-y-1.5">
+                  <li className="flex gap-2">
+                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#1652F0] text-[9px] font-extrabold text-white">
+                      1
+                    </span>
+                    <span>
+                      <strong>IVA del 16%</strong>: inclúyelo en el precio de tu
+                      producto o servicio.
+                    </span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#1652F0] text-[9px] font-extrabold text-white">
+                      2
+                    </span>
+                    <span>
+                      <strong>Costo de envío</strong>: considera el pago del envío
+                      dentro de tu precio.
+                    </span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#6D28D9] text-[9px] font-extrabold text-white">
+                      3
+                    </span>
+                    <span>
+                      <strong>Comisión de Recuerdalo.com.mx</strong>: contempla un
+                      máximo del 7%. Baja a 6% desde 5 pedidos cerrados en el
+                      mes y a 5% desde 10 pedidos cerrados.
+                    </span>
+                  </li>
+                </ol>
+              </div>
+
               <div>
                 <label className="mb-1.5 block font-bold text-[#1B254B]">
                   Nombre del Paquete, Espacio o Producto *
