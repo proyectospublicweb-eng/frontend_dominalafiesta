@@ -293,9 +293,9 @@ export default function ProveedoresRegistroPage() {
             <div className="mx-3.5 mt-2 mb-4 rounded-2xl bg-[#252A4A] p-3 sm:mx-4 sm:p-3.5 lg:mt-4">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/logo-recuerdalo.png?v=7"
+                  src="/isotipo-recuerdalo-badge-dark.svg?v=1"
                   alt="Recuérdalo"
-                  className="h-9 w-9 shrink-0 rounded-xl object-cover"
+                  className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-inset ring-white/20 shadow-[0_3px_10px_rgba(23,22,46,0.35)]"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
@@ -535,9 +535,9 @@ export default function ProveedoresRegistroPage() {
         <header className="relative z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <img
-              src="/logo-recuerdalo.png?v=7"
+              src="/isotipo-recuerdalo-badge-dark.svg?v=1"
               alt="Recuérdalo"
-              className="h-10 w-10 shrink-0 rounded-2xl border-2 border-white object-cover shadow-[0_8px_20px_rgba(98,118,182,0.14)]"
+              className="h-10 w-10 shrink-0 rounded-2xl object-cover ring-1 ring-inset ring-white/20 shadow-[0_8px_20px_rgba(23,22,46,0.35)]"
             />
             <div className="min-w-0">
               <span className="block truncate text-sm font-extrabold tracking-tight text-[#1B254B] sm:text-lg">

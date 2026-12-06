@@ -1,10 +1,11 @@
-const CACHE_NAME = "recuerdalo-pwa-v10";
+const CACHE_NAME = "recuerdalo-pwa-v16";
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",
   "/manifest-v3.webmanifest",
-  "/favicon.png?v=6",
-  "/logo-recuerdalo.png?v=7",
+  "/favicon.svg?v=1",
+  "/favicon.png?v=7",
+  "/isotipo-recuerdalo-badge-dark.svg?v=1",
   "/app-icon-round-192.png",
   "/app-icon-round-512.png",
   "/app-icon-round-1024.png",

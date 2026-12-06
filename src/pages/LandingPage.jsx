@@ -320,9 +320,9 @@ function LandingPage() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
               <img
-                src="/logo-recuerdalo.png?v=7"
+                src="/isotipo-recuerdalo-badge-dark.svg?v=1"
                 alt="Recuérdalo"
-                className="h-10 w-10 shrink-0 rounded-xl border border-white/60 object-cover shadow-sm sm:h-11 sm:w-11"
+                className="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-inset ring-white/20 shadow-[0_6px_18px_rgba(23,22,46,0.35)] sm:h-11 sm:w-11"
               />
               <span className="truncate text-sm font-extrabold tracking-tight text-[#17162E] sm:text-lg">
                 Recuerdalo<span className="text-[#5C4EE5]">.com.mx</span>
@@ -1222,9 +1222,9 @@ function LandingPage() {
               <div className="lg:col-span-2">
                 <div className="flex items-center gap-2.5">
                   <img
-                    src="/logo-recuerdalo.png?v=7"
+                    src="/isotipo-recuerdalo-badge-dark.svg?v=1"
                     alt="Recuérdalo"
-                    className="h-10 w-10 shrink-0 rounded-xl border border-white/60 object-cover shadow-sm"
+                    className="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-inset ring-white/20 shadow-[0_6px_18px_rgba(23,22,46,0.35)]"
                   />
                   <span className="text-lg font-extrabold tracking-tight text-[#17162E]">
                     Recuerdalo.com.mx

@@ -371,9 +371,9 @@ export default function AdministracionRecPage() {
             <div className="flex items-center gap-2.5">
               <Link to="/" className="shrink-0" title="Ir a Recuerdalo.com.mx">
                 <img
-                  src="/logo-recuerdalo.png?v=7"
+                  src="/isotipo-recuerdalo-badge-dark.svg?v=1"
                   alt="Recuérdalo"
-                  className="h-9 w-9 rounded-xl object-cover"
+                  className="h-9 w-9 rounded-xl object-cover ring-1 ring-inset ring-white/20 shadow-[0_3px_10px_rgba(23,22,46,0.35)]"
                 />
               </Link>
               <div className="min-w-0 flex-1">

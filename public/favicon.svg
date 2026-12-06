@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <radialGradient id="tileBg" cx="30%" cy="25%" r="78%">
+      <stop offset="0%" stop-color="#3B2A6B" />
+      <stop offset="72%" stop-color="#17162E" />
+      <stop offset="100%" stop-color="#17162E" />
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" fill="url(#tileBg)" />
+  <g transform="translate(256 256) scale(0.72) translate(-256 -256)">
+
+  <defs>
+    <!-- Degradados morados fieles al diseño 3D -->
+    <linearGradient id="grad-front" x1="100" y1="198" x2="412" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B983FF"/>
+      <stop offset="45%" stop-color="#8A4FFF"/>
+      <stop offset="100%" stop-color="#5E2BFF"/>
+    </linearGradient>
+    <linearGradient id="grad-top" x1="256" y1="108" x2="256" y2="288" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8E54E9"/>
+      <stop offset="50%" stop-color="#B07BFF"/>
+      <stop offset="100%" stop-color="#D4B2FF"/>
+    </linearGradient>
+    <linearGradient id="grad-inner" x1="256" y1="108" x2="256" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A25AA"/>
+      <stop offset="100%" stop-color="#6B38E8"/>
+    </linearGradient>
+    <linearGradient id="grad-lid" x1="256" y1="36" x2="256" y2="172" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B62F5"/>
+      <stop offset="50%" stop-color="#BA88FF"/>
+      <stop offset="100%" stop-color="#DEC2FF"/>
+    </linearGradient>
+    <linearGradient id="grad-lid-depth" x1="256" y1="104" x2="256" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5A2EC0"/>
+      <stop offset="100%" stop-color="#7B46F2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. ESTRUCTURA INTERIOR DEL CUBO (Aristas traseras visibles a través del cubo hueco) -->
+  <g stroke="url(#grad-inner)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Pilar vertical trasero -->
+    <line x1="256" y1="108" x2="256" y2="292"/>
+    <!-- Arista inferior trasera izquierda -->
+    <line x1="256" y1="292" x2="100" y2="382"/>
+    <!-- Arista inferior trasera derecha -->
+    <line x1="256" y1="292" x2="412" y2="382"/>
+  </g>
+
+  <!-- 2. CARA SUPERIOR DEL CUBO (Marco romboidal hueco) -->
+  <polygon points="256,108 412,198 256,288 100,198"
+           stroke="url(#grad-top)" stroke-width="24" stroke-linejoin="round" fill="none"/>
+
+  <!-- 3. PILARES VERTICALES LATERALES Y BASE INFERIOR DELANTERA -->
+  <g stroke="url(#grad-front)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Pilar vertical izquierdo -->
+    <line x1="100" y1="198" x2="100" y2="382"/>
+    <!-- Pilar vertical derecho -->
+    <line x1="412" y1="198" x2="412" y2="382"/>
+    <!-- Arista inferior delantera izquierda -->
+    <line x1="100" y1="382" x2="256" y2="472"/>
+    <!-- Arista inferior delantera derecha -->
+    <line x1="412" y1="382" x2="256" y2="472"/>
+    <!-- Pilar vertical central delantero -->
+    <line x1="256" y1="288" x2="256" y2="472"/>
+  </g>
+
+  <!-- Brillo sutil en las aristas superiores delanteras para dar volumen 3D -->
+  <polyline points="100,198 256,288 412,198"
+            stroke="#DFC4FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+  <line x1="256" y1="288" x2="256" y2="472"
+        stroke="#C79BFF" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- 4. TAPA FLOTANTE SUPERIOR (Marco romboidal con grosor 3D) -->
+  <!-- Bisel inferior / profundidad de la tapa -->
+  <polygon points="256,43 374,111 256,179 138,111"
+           stroke="url(#grad-lid-depth)" stroke-width="20" stroke-linejoin="round" fill="none"/>
+  <!-- Cara principal de la tapa flotante -->
+  <polygon points="256,36 374,104 256,172 138,104"
+           stroke="url(#grad-lid)" stroke-width="20" stroke-linejoin="round" fill="none"/>
+  <!-- Brillo superior de la tapa -->
+  <polyline points="138,104 256,172 374,104"
+            stroke="#EAD7FF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+
+  </g>
+</svg>

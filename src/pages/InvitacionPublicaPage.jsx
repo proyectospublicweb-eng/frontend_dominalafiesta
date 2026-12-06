@@ -964,9 +964,9 @@ function InvitacionPublicaPage() {
                   {/* Cabecera con logo flotante y badge */}
                   <div className="relative flex flex-col items-center gap-3 text-center sm:flex-row sm:items-center sm:text-left">
                     <img
-                      src="/logo-recuerdalo.png?v=7"
+                      src="/isotipo-recuerdalo-badge-dark.svg?v=1"
                       alt="Recuerdalo.com.mx"
-                      className="recuerdalo-float h-12 w-12 shrink-0 rounded-2xl border border-white/30 object-cover shadow-lg sm:h-14 sm:w-14"
+                      className="recuerdalo-float h-12 w-12 shrink-0 rounded-2xl object-cover ring-1 ring-inset ring-white/20 shadow-[0_10px_24px_rgba(23,22,46,0.35)] sm:h-14 sm:w-14"
                     />
                     <div className="min-w-0 flex-1">
                       <span className="inline-flex items-center gap-1 rounded-full border border-[#4CE0B3]/50 bg-[#4CE0B3]/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#6EE7B7] sm:text-[11px]">
