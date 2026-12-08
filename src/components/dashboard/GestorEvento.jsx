@@ -6,6 +6,7 @@ import {
 } from "../../utils/feedback.js";
 import NotificationModal from "../NotificationModal.jsx";
 import Portal from "../Portal.jsx";
+import ImprimirInvitacionModal from "./ImprimirInvitacionModal.jsx";
 import {
   AlarmClock,
   AlertTriangle,
@@ -479,6 +480,7 @@ function GestorEvento({
   const [loading, setLoading] = useState(false);
   const [detalle, setDetalle] = useState(null);
   const [toast, setToast] = useState("");
+  const [printInvitacionOpen, setPrintInvitacionOpen] = useState(false);
 
   // Tab A: Vista previa Móvil vs Escritorio, Editor Rápido y Generador de Links por Modalidad/Pases
   const [previewDevice, setPreviewDevice] = useState("mobile"); // "mobile" | "desktop"
@@ -3359,6 +3361,15 @@ function GestorEvento({
         onClose={() => setToast("")}
       />
 
+      {printInvitacionOpen && (
+        <ImprimirInvitacionModal
+          onClose={() => setPrintInvitacionOpen(false)}
+          shareUrl={baseShareUrl}
+          evento={evento}
+          invForm={invForm}
+        />
+      )}
+
       {/* Modal de Advertencia cuando se sobrepasa el Número de Invitados Permitidos al compartir por WhatsApp o Correo */}
       {guestLimitWarningModal && (
         <Portal>
@@ -4079,8 +4090,9 @@ function GestorEvento({
                 </div>
               </div>
 
-              {/* Selector de dispositivo: Móvil vs Escritorio (sin bordes redondeados) */}
-              <div className="grid w-full grid-cols-2 border border-white/85 bg-white/65 p-1 backdrop-blur-md sm:flex sm:w-auto">
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                {/* Selector de dispositivo: Móvil vs Escritorio (sin bordes redondeados) */}
+                <div className="grid w-full grid-cols-2 border border-white/85 bg-white/65 p-1 backdrop-blur-md sm:flex sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setPreviewDevice("mobile")}
@@ -4104,6 +4116,15 @@ function GestorEvento({
                 >
                   <Monitor className="h-3.5 w-3.5" />
                   Escritorio
+                </button>
+              </div>
+                <button
+                  type="button"
+                  onClick={() => setPrintInvitacionOpen(true)}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 border border-[#6D28D9]/35 bg-white/65 px-3.5 py-1.5 text-xs font-semibold text-[#6D28D9] backdrop-blur-md transition-all duration-200 hover:bg-[#EEF3FF] hover:text-[#4338CA] sm:w-auto"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Imprimir Invitación
                 </button>
               </div>
             </div>

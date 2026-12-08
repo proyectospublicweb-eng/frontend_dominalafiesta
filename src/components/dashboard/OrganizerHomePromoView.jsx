@@ -1,681 +1,438 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
+  ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
-  CalendarDays,
   Camera,
-  Check,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Gift,
   MapPin,
   Music,
-  PartyPopper,
-  Plus,
-  QrCode,
-  Search,
-  ShoppingBag,
-  Sparkles,
-  Tag,
+  Store,
   UtensilsCrossed,
 } from "lucide-react";
 
-/**
- * Tarjetas principales estilo "Main page" de la referencia:
- * - Superficie blanca pura (#FFFFFF), bordes suaves, sombra difusa azulada
- * - Avatar circular con indicador verde, título en azul marino (#1B254B) y subtítulo gris (#8F9BBA)
- * - Curva decorativa suave en azul (#2457C5) y métrica destacada al pie
- */
-const FEATURED_HOME_CARDS = [
+const SLIDES = [
   {
-    id: "card-invitaciones",
-    category: "plataforma",
-    title: "Invitaciones QR",
-    subtitle: "RSVP y pase digital en vivo",
-    highlightBig: "100% Digital",
-    highlightSub: "Confirmación automática",
-    ctaLabel: "Ir a Mis Eventos",
-    actionKey: "eventos",
-    icon: QrCode,
-    avatarBg: "from-[#1E3A8A] to-[#2563EB]",
-    wavePath:
-      "M4 38 C 24 38, 34 26, 52 28 C 70 30, 82 12, 104 14 C 124 16, 136 8, 156 12 C 174 16, 186 28, 206 32",
+    id: "recuerdalo",
+    eyebrow: "✦ Recuerdalo.com.mx",
+    titleTop: "Tu evento es tu",
+    highlight: "Primera",
+    titleBottom: "Impresión.",
+    description:
+      "Diseña invitaciones digitales, controla confirmaciones en vivo y recibe a tus invitados con código QR. Todo desde un solo panel, en minutos.",
+    primary: { label: "Crear mi evento", to: "/home?section=crear" },
+    secondary: { label: "Ver mis eventos", to: "/home?section=eventos" },
+    accent: "from-[#7C3AED] via-[#A855F7] to-[#E879F9]",
+    image:
+      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80",
+    mockTag: "Invitación digital",
+    mockTitle: "Bodas, XV Años, Galas y Corporativos",
+    statLabel: "Plantillas listas",
+    statValue: "+120 diseños",
   },
   {
-    id: "card-proveedores-zona",
-    category: "servicios",
-    title: "Proveedores Locales",
-    subtitle: "Sucursales en tu municipio",
-    highlightBig: "Misma Zona",
-    highlightSub: "Estado y Municipio exactos",
-    ctaLabel: "Explorar Servicios",
-    actionKey: "catalogo",
-    icon: ShoppingBag,
-    avatarBg: "from-[#0F766E] to-[#10B981]",
-    wavePath:
-      "M4 36 C 26 34, 38 22, 58 24 C 78 26, 92 10, 114 11 C 134 12, 148 16, 168 20 C 184 24, 194 30, 206 33",
+    id: "proveedores",
+    eyebrow: "🏪 Red de proveedores",
+    titleTop: "Los mejores",
+    highlight: "Proveedores",
+    titleBottom: "En tu zona.",
+    description:
+      "Quintas con alberca, banquetes, mesas de dulces, mobiliario y sonido. Encuentra y contrata servicios verificados cerca de tu evento.",
+    primary: { label: "Explorar servicios", to: "/home?section=paquetes" },
+    secondary: { label: "Ser proveedor", to: "/proveedores" },
+    accent: "from-[#0EA5E9] via-[#22D3EE] to-[#A855F7]",
+    image:
+      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
+    mockTag: "Servicios verificados",
+    mockTitle: "Paquetes a la medida de tu celebración",
+    statLabel: "Cobertura",
+    statValue: "Tu municipio",
   },
   {
-    id: "card-album-vivo",
-    category: "experiencias",
-    title: "Cámara y Álbum Live",
-    subtitle: "Fotos y reels de invitados",
-    highlightBig: "En Tiempo Real",
-    highlightSub: "Recuerdos ilimitados",
-    ctaLabel: "Crear Evento",
-    actionKey: "crear",
-    icon: Camera,
-    avatarBg: "from-[#4338CA] to-[#7C3AED]",
-    wavePath:
-      "M4 39 C 22 35, 38 28, 56 26 C 76 24, 94 9, 116 10 C 138 11, 152 18, 170 22 C 186 25, 196 31, 206 34",
-  },
-];
-
-/**
- * Filas inferiores estilo "Transaction History" de la referencia:
- * - Ícono circular pastel, título con acento azul (#2457C5), beneficio central y badge pastel (verde menta / rosa coral)
- * - Preparado para listar promociones reales, combos en oferta y campañas de proveedores
- */
-const PROMO_SHOWCASE_ROWS = [
-  {
-    id: "promo-1",
-    category: "servicios",
-    titlePrefix: "Combos y Paquetes en",
-    titleHighlight: "Tu Zona",
-    subtitle: "Quintas, banquetes, dulces y mobiliario verificado",
-    benefit: "Precios Oficiales",
-    statusLabel: "Disponible",
-    statusTone: "mint",
-    iconType: "check",
-    actionKey: "catalogo",
+    id: "promociones",
+    eyebrow: "🎁 Promociones",
+    titleTop: "Ofertas que",
+    highlight: "Enamoran",
+    titleBottom: "Tu evento.",
+    description:
+      "Descuentos de temporada, combos y paquetes especiales de proveedores y de Recuerdalo.com.mx. Nuevas publicaciones cada semana.",
+    primary: { label: "Ver promociones", to: "/home?section=paquetes" },
+    secondary: { label: "Mis eventos", to: "/home?section=eventos" },
+    accent: "from-[#F43F5E] via-[#FB7185] to-[#A855F7]",
+    artIcon: Gift,
+    mockTag: "Promo de temporada",
+    mockTitle: "Combos y paquetes con descuento",
+    statLabel: "Ahorro promedio",
+    statValue: "hasta 30%",
   },
   {
-    id: "promo-2",
-    category: "plataforma",
-    titlePrefix: "Control de Invitados y",
-    titleHighlight: "Acceso QR",
-    subtitle: "Mesas asignadas, pases familiares y recordatorios",
-    benefit: "Incluido Gratis",
-    statusLabel: "Activo",
-    statusTone: "mint",
-    iconType: "sparkle",
-    actionKey: "eventos",
-  },
-  {
-    id: "promo-3",
-    category: "promociones",
-    titlePrefix: "Ofertas de Temporada",
-    titleHighlight: "Proveedores",
-    subtitle: "Espacio reservado para descuentos y paquetes en promoción",
-    benefit: "Descuentos Especiales",
-    statusLabel: "Próximamente",
-    statusTone: "coral",
-    iconType: "tag",
-    actionKey: "catalogo",
+    id: "album",
+    eyebrow: "📸 Recuerdos en vivo",
+    titleTop: "Fotos y reels",
+    highlight: "En tiempo",
+    titleBottom: "Real.",
+    description:
+      "Tus invitados suben fotos y reels al álbum del evento al instante. Un muro de recuerdos compartido, sin instalar aplicaciones.",
+    primary: { label: "Crear evento", to: "/home?section=crear" },
+    secondary: { label: "Mis eventos", to: "/home?section=eventos" },
+    accent: "from-[#8B5CF6] via-[#D946EF] to-[#F472B6]",
+    artIcon: Camera,
+    mockTag: "Álbum compartido",
+    mockTitle: "Recuerdos ilimitados en la nube",
+    statLabel: "Fotos y reels",
+    statValue: "Ilimitados",
   },
 ];
 
-const CATEGORIAS_SIDEBAR = [
+const PROVIDERS = [
   {
-    id: "side-quintas",
-    name: "Quintas, Salones y Jardines",
-    note: "Espacios disponibles en tu localidad",
-    icon: PartyPopper,
-    badgeBg: "bg-[#E8F0FE] text-[#1652F0]",
+    id: "quintas",
+    icon: MapPin,
+    title: "Quintas y Salones",
+    desc: "Espacios con alberca, jardines, terrazas y salones para tu celebración.",
+    tone: "from-[#38BDF8] to-[#5C7CFA]",
   },
   {
-    id: "side-banquetes",
-    name: "Banquetes, Dulces y Música",
-    note: "Cotización garantizada por Recuerdalo",
+    id: "banquetes",
     icon: UtensilsCrossed,
-    badgeBg: "bg-[#F3E8FF] text-[#7C3AED]",
+    title: "Banquetes y Comida",
+    desc: "Menús, taquizas, pasteles y montaje gastronómico para cualquier evento.",
+    tone: "from-[#FF76A8] to-[#FF9F68]",
+  },
+  {
+    id: "dulces",
+    icon: Gift,
+    title: "Mesas de Dulces",
+    desc: "Paquetes de dulces, snacks, postres y decoración temática.",
+    tone: "from-[#35E2B4] to-[#12B886]",
+  },
+  {
+    id: "musica",
+    icon: Music,
+    title: "Música y Mobiliario",
+    desc: "Sonido, DJ, sillas, carpas, inflables y todo para ambientar.",
+    tone: "from-[#C882FF] to-[#7950F2]",
   },
 ];
 
-export default function OrganizerHomePromoView({
-  username = "Organizador",
-  totalEventos = 0,
-  totalInvitadosConfirmados = 0,
-  totalPaquetesCatalogo = 0,
-  onGoMisEventos,
-  onGoCrearEvento,
-  onGoCatalogo,
-}) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedFilter, setSelectedFilter] = useState("todos");
+const MOCK_STATS = [
+  { label: "Confirmados", value: "+94%" },
+  { label: "Acceso QR", value: "Activo" },
+  { label: "Álbum", value: "En vivo" },
+];
 
-  const runAction = (actionKey) => {
-    if (actionKey === "catalogo") {
-      onGoCatalogo?.();
-      return;
-    }
-    if (actionKey === "crear") {
-      onGoCrearEvento?.();
-      return;
-    }
-    onGoMisEventos?.();
-  };
+export default function OrganizerHomePromoView() {
+  const navigate = useNavigate();
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
 
-  const filteredCards = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return FEATURED_HOME_CARDS.filter((c) => {
-      if (selectedFilter !== "todos" && c.category !== selectedFilter) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        c.title.toLowerCase().includes(q) ||
-        c.subtitle.toLowerCase().includes(q) ||
-        c.highlightBig.toLowerCase().includes(q)
-      );
-    });
-  }, [searchTerm, selectedFilter]);
+  const total = SLIDES.length;
 
-  const filteredRows = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return PROMO_SHOWCASE_ROWS.filter((r) => {
-      if (selectedFilter !== "todos" && r.category !== selectedFilter) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        r.titlePrefix.toLowerCase().includes(q) ||
-        r.titleHighlight.toLowerCase().includes(q) ||
-        r.subtitle.toLowerCase().includes(q) ||
-        r.benefit.toLowerCase().includes(q)
-      );
-    });
-  }, [searchTerm, selectedFilter]);
+  useEffect(() => {
+    if (paused) return undefined;
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % total);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [paused, total]);
 
-  const progressEventosPct = Math.min(
-    100,
-    Math.max(18, totalEventos > 0 ? Math.min(100, totalEventos * 25) : 22)
-  );
-  const progressConfirmadosPct = Math.min(
-    100,
-    Math.max(
-      20,
-      totalInvitadosConfirmados > 0
-        ? Math.min(100, Math.round((totalInvitadosConfirmados / 100) * 100))
-        : 28
-    )
-  );
-  const progressCatalogoPct = Math.min(
-    100,
-    Math.max(
-      30,
-      totalPaquetesCatalogo > 0
-        ? Math.min(100, totalPaquetesCatalogo * 12)
-        : 45
-    )
-  );
+  const goTo = (i) => setIndex(((i % total) + total) % total);
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-white/95 bg-gradient-to-br from-[#F4F7FD] via-[#EEF3FC] to-[#F3ECF8] p-4 text-[#1B254B] shadow-[0_20px_50px_rgba(136,152,190,0.16)] sm:p-6 lg:p-7">
-      {/* Esferas difuminadas suaves idénticas a la atmósfera pastel azul-lavanda de la referencia */}
-      <div className="pointer-events-none absolute -top-20 left-1/4 h-72 w-72 rounded-full bg-[#CFE2FF]/55 blur-3xl" />
-      <div className="pointer-events-none absolute top-1/3 right-8 h-80 w-80 rounded-full bg-[#E9D0FA]/55 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-20 left-10 h-64 w-64 rounded-full bg-[#DCEBFF]/60 blur-3xl" />
+    <div className="space-y-6 text-white">
+      <section
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        className="relative overflow-hidden rounded-[28px] bg-[#0C0B1E] p-4 shadow-[0_24px_60px_rgba(15,14,36,0.35)] sm:p-6 lg:p-8"
+      >
+        <div className="pointer-events-none absolute -top-24 -left-10 h-72 w-72 rounded-full bg-[#7C3AED]/30 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[#E879F9]/25 blur-[110px]" />
+        <div className="pointer-events-none absolute top-1/2 left-1/2 h-72 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#3B82F6]/15 blur-[120px]" />
+        <div className="pointer-events-none absolute right-5 top-5 h-24 w-24 opacity-[0.18] [background-image:radial-gradient(#A855F7_1.4px,transparent_1.4px)] [background-size:12px_12px]" />
 
-      {/* =====================================================================
-          BARRA SUPERIOR DE BÚSQUEDA Y FILTRO (ESTILO "Search in page | Filter")
-         ===================================================================== */}
-      <div className="relative z-10 mb-6 flex flex-col gap-3 rounded-2xl border border-white bg-white/95 px-4 py-2.5 shadow-[0_10px_28px_rgba(145,160,196,0.10)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <Search className="h-4 w-4 shrink-0 text-[#8F9BBA]" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Buscar promociones, servicios o herramientas de Recuerdalo.com.mx..."
-            className="w-full bg-transparent text-xs font-medium text-[#1B254B] placeholder-[#9AA5C4] outline-none sm:text-[13px]"
-          />
-        </div>
+        <div className="relative z-10 mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <img
+              src="/isotipo-recuerdalo-badge-dark.svg?v=1"
+              alt="Recuérdalo"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-inset ring-white/20"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-black uppercase tracking-[0.18em] text-[#C4B5FD]">
+                Recuerdalo.com.mx
+              </p>
+              <p className="truncate text-[10px] font-medium text-white/45">
+                Publicidad, novedades y proveedores
+              </p>
+            </div>
+          </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[#EDF1F9] pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-          <span className="text-[11px] font-semibold text-[#8F9BBA]">
-            Filtrar:
-          </span>
-          <div className="relative">
-            <select
-              value={selectedFilter}
-              onChange={(e) => setSelectedFilter(e.target.value)}
-              className="cursor-pointer appearance-none rounded-xl bg-[#F4F7FE] py-1.5 pr-7 pl-3 text-xs font-bold text-[#1B254B] outline-none transition hover:bg-[#E9EFFD]"
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#A855F7]/40 bg-[#A855F7]/10 px-3 py-1 text-[10px] font-bold text-[#DDD6FE] sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4CE0B3]" />
+              En vivo
+            </span>
+            <button
+              type="button"
+              onClick={() => goTo(index - 1)}
+              aria-label="Anterior"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:border-[#A855F7]/60 hover:bg-white/10 hover:text-white"
             >
-              <option value="todos">Todo Recuerdalo</option>
-              <option value="plataforma">Plataforma Digital</option>
-              <option value="servicios">Servicios en mi Zona</option>
-              <option value="promociones">Ofertas y Promos</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-2 h-3.5 w-3.5 -translate-y-1/2 text-[#8F9BBA]" />
-          </div>
-        </div>
-      </div>
-
-      {/* =====================================================================
-          CUERPO EN 2 COLUMNAS ASIMÉTRICAS (MAIN PAGE + PANEL DERECHO)
-         ===================================================================== */}
-      <div className="relative z-10 grid grid-cols-1 gap-6 xl:grid-cols-12 xl:gap-7">
-        {/* ---------------- COLUMNA PRINCIPAL IZQUIERDA (8 COLS) ---------------- */}
-        <div className="space-y-7 xl:col-span-8">
-          {/* Encabezado de sección principal + Píldora derecha estilo "Show: Today" */}
-          <div>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-extrabold tracking-tight text-[#1B254B] sm:text-lg">
-                  Bienvenido a Recuerdalo.com.mx
-                </h2>
-                <p className="text-xs font-medium text-[#8F9BBA]">
-                  Hola {username}, explora todo lo que tenemos preparado para tu
-                  evento
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={onGoCatalogo}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white bg-white/90 px-3.5 py-2 text-xs font-semibold text-[#6E7891] shadow-[0_6px_18px_rgba(145,160,196,0.10)] transition hover:text-[#1652F0]"
-              >
-                <span className="text-[#9AA5C4]">Zona:</span>
-                <strong className="font-bold text-[#1B254B]">
-                  Tu Municipio
-                </strong>
-                <MapPin className="h-3.5 w-3.5 text-[#1652F0]" />
-              </button>
-            </div>
-
-            {/* 3 Tarjetas Blancas Verticales estilo imagen de referencia */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3 sm:gap-5">
-              {(filteredCards.length > 0
-                ? filteredCards
-                : FEATURED_HOME_CARDS
-              ).map((card) => {
-                const IconComp = card.icon;
-                return (
-                  <div
-                    key={card.id}
-                    onClick={() => runAction(card.actionKey)}
-                    className="group flex cursor-pointer flex-col justify-between rounded-[22px] border border-white bg-white p-5 shadow-[0_14px_34px_rgba(140,156,194,0.12)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_42px_rgba(22,82,240,0.14)]"
-                  >
-                    {/* Cabecera con avatar circular + punto esmeralda + título y subtítulo */}
-                    <div className="flex items-center gap-3">
-                      <div className="relative shrink-0">
-                        <div
-                          className={`flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br ${card.avatarBg} text-white shadow-sm`}
-                        >
-                          <IconComp className="h-5 w-5 stroke-[2]" />
-                        </div>
-                        <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-[#10B981] ring-2 ring-white" />
-                      </div>
-
-                      <div className="min-w-0">
-                        <h3 className="truncate text-xs font-extrabold text-[#1B254B] sm:text-[13px]">
-                          {card.title}
-                        </h3>
-                        <p className="truncate text-[11px] font-medium text-[#8F9BBA]">
-                          {card.subtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Gráfica suave en onda azul minimalista idéntica a las tarjetas de referencia */}
-                    <div className="my-5 px-1">
-                      <svg
-                        viewBox="0 0 210 44"
-                        className="h-11 w-full overflow-visible"
-                        fill="none"
-                      >
-                        <defs>
-                          <linearGradient
-                            id={`grad-${card.id}`}
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="0%"
-                              stopColor="#2457C5"
-                              stopOpacity="0.16"
-                            />
-                            <stop
-                              offset="100%"
-                              stopColor="#2457C5"
-                              stopOpacity="0.0"
-                            />
-                          </linearGradient>
-                        </defs>
-                        <path
-                          d={`${card.wavePath} L 206 44 L 4 44 Z`}
-                          fill={`url(#grad-${card.id})`}
-                        />
-                        <path
-                          d={card.wavePath}
-                          stroke="#2457C5"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                    </div>
-
-                    {/* Métrica grande inferior + enlace de acción */}
-                    <div>
-                      <strong className="block text-lg font-extrabold tracking-tight text-[#1B254B] sm:text-xl">
-                        {card.highlightBig}
-                      </strong>
-                      <div className="mt-1 flex items-center justify-between gap-2">
-                        <span className="truncate text-[11px] font-medium text-[#8F9BBA]">
-                          {card.highlightSub}
-                        </span>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-extrabold text-[#1652F0] group-hover:underline">
-                          <span>{card.ctaLabel}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* =================================================================
-              CARTELERA INFERIOR BLANCA (ESTILO "Transaction History" DE LA IMAGEN)
-             ================================================================= */}
-          <div>
-            <div className="mb-3.5 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-extrabold tracking-tight text-[#1B254B] sm:text-base">
-                Cartelera Publicitaria y Beneficios Recuerdalo
-              </h3>
-              <span className="text-[11px] font-semibold text-[#8F9BBA]">
-                Espacio oficial de promociones
-              </span>
-            </div>
-
-            <div className="rounded-[24px] border border-white bg-white p-5 shadow-[0_16px_38px_rgba(140,156,194,0.12)] sm:p-6">
-              {/* Encabezados de tabla limpios */}
-              <div className="hidden grid-cols-12 border-b border-[#F0F3FA] pb-3 text-[10px] font-extrabold uppercase tracking-wider text-[#8F9BBA] sm:grid">
-                <div className="col-span-6">CAMPAÑA / SERVICIO</div>
-                <div className="col-span-3">BENEFICIO</div>
-                <div className="col-span-3 text-right">ESTATUS</div>
-              </div>
-
-              {/* Filas limpias */}
-              <div className="divide-y divide-[#F2F5FC]">
-                {filteredRows.map((row) => (
-                  <div
-                    key={row.id}
-                    onClick={() => runAction(row.actionKey)}
-                    className="grid cursor-pointer grid-cols-1 items-center gap-3 py-4 transition hover:bg-[#F9FBFF] sm:grid-cols-12 sm:px-2"
-                  >
-                    <div className="flex min-w-0 items-center gap-3.5 sm:col-span-6">
-                      {row.iconType === "check" && (
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8F1FF] text-[#1652F0]">
-                          <Check className="h-4 w-4 stroke-[2.5]" />
-                        </span>
-                      )}
-                      {row.iconType === "sparkle" && (
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FEF6E0] text-[#D97706]">
-                          <Sparkles className="h-4 w-4 stroke-[2.2]" />
-                        </span>
-                      )}
-                      {row.iconType === "tag" && (
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FEECEC] text-[#E11D48]">
-                          <Tag className="h-4 w-4 stroke-[2.2]" />
-                        </span>
-                      )}
-
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#1B254B] sm:text-[13px]">
-                          {row.titlePrefix}{" "}
-                          <span className="font-extrabold text-[#2457C5]">
-                            {row.titleHighlight}
-                          </span>
-                        </p>
-                        <p className="truncate text-[11px] font-medium text-[#8F9BBA]">
-                          {row.subtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between sm:col-span-3 sm:block">
-                      <span className="text-[10px] font-bold uppercase text-[#8F9BBA] sm:hidden">
-                        Beneficio:
-                      </span>
-                      <span className="text-xs font-extrabold text-[#1B254B]">
-                        {row.benefit}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-end sm:col-span-3">
-                      <span
-                        className={`inline-flex items-center rounded-lg px-3 py-1 text-[11px] font-bold ${
-                          row.statusTone === "mint"
-                            ? "bg-[#DDF7EC] text-[#17875D]"
-                            : "bg-[#FDE8E8] text-[#D94343]"
-                        }`}
-                      >
-                        {row.statusLabel}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Botón ancho inferior gris-azulado idéntico a "View All transactions" */}
-              <button
-                type="button"
-                onClick={onGoCatalogo}
-                className="mt-4 w-full cursor-pointer rounded-xl bg-[#F4F7FC] py-3 text-center text-xs font-extrabold text-[#1B254B] transition hover:bg-[#E8EFFB] hover:text-[#1652F0]"
-              >
-                Ver Todos los Servicios y Paquetes Disponibles
-              </button>
-            </div>
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(index + 1)}
+              aria-label="Siguiente"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition hover:border-[#A855F7]/60 hover:bg-white/10 hover:text-white"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        {/* ---------------- COLUMNA LATERAL DERECHA (4 COLS - ESTILO PAYMENTS / NEW / SUPPORT) ---------------- */}
-        <div className="flex flex-col justify-between space-y-6 xl:col-span-4 xl:border-l xl:border-white/80 xl:pl-6">
-          {/* 1. Bloque de métricas gemelas estilo "PAYMENTS: 560 | $21K" */}
-          <div>
-            <span className="block text-[10px] font-extrabold uppercase tracking-widest text-[#8F9BBA]">
-              TU ACTIVIDAD
-            </span>
-
-            <div className="mt-3 grid grid-cols-2 gap-3.5">
+        <div className="relative z-10 grid">
+          {SLIDES.map((slide, i) => {
+            const active = i === index;
+            const ArtIcon = slide.artIcon;
+            return (
               <div
-                onClick={onGoMisEventos}
-                className="cursor-pointer rounded-2xl border border-white bg-white p-4 shadow-[0_10px_25px_rgba(140,156,194,0.10)] transition hover:-translate-y-0.5"
+                key={slide.id}
+                aria-hidden={!active}
+                className={`col-start-1 row-start-1 grid grid-cols-1 items-center gap-8 transition-all duration-700 xl:grid-cols-12 xl:gap-10 ${
+                  active
+                    ? "pointer-events-auto translate-x-0 opacity-100"
+                    : "pointer-events-none translate-x-4 opacity-0"
+                }`}
               >
-                <strong className="block text-2xl font-black tracking-tight text-[#1B254B]">
-                  {totalEventos}
-                </strong>
-                <span className="mt-0.5 block text-[11px] font-medium text-[#8F9BBA]">
-                  Mis Eventos
-                </span>
-              </div>
-
-              <div
-                onClick={onGoMisEventos}
-                className="cursor-pointer rounded-2xl border border-white bg-white p-4 shadow-[0_10px_25px_rgba(140,156,194,0.10)] transition hover:-translate-y-0.5"
-              >
-                <strong className="block text-2xl font-black tracking-tight text-[#1B254B]">
-                  {totalInvitadosConfirmados}
-                </strong>
-                <span className="mt-0.5 block text-[11px] font-medium text-[#8F9BBA]">
-                  Pases Confirmados
-                </span>
-              </div>
-            </div>
-
-            {/* 3 Barras delgadas en azul rey estilo "Balance / Orders / Order Value" */}
-            <div className="mt-5 space-y-3.5">
-              <div>
-                <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-[#6E7891]">
-                    Eventos Organizados
+                <div className="xl:col-span-6">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#C4B5FD]">
+                    {slide.eyebrow}
                   </span>
-                  <strong className="font-extrabold text-[#1B254B]">
-                    {totalEventos} activos
-                  </strong>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#DCE4F4]">
-                  <div
-                    className="h-full rounded-full bg-[#2457C5]"
-                    style={{ width: `${progressEventosPct}%` }}
-                  />
-                </div>
-              </div>
 
-              <div>
-                <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-[#6E7891]">
-                    Asistencia Confirmada
-                  </span>
-                  <strong className="font-extrabold text-[#1B254B]">
-                    {totalInvitadosConfirmados} pases
-                  </strong>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#DCE4F4]">
-                  <div
-                    className="h-full rounded-full bg-[#2457C5]"
-                    style={{ width: `${progressConfirmadosPct}%` }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-[#6E7891]">
-                    Catálogo Verificado
-                  </span>
-                  <strong className="font-extrabold text-[#1B254B]">
-                    {totalPaquetesCatalogo > 0
-                      ? `${totalPaquetesCatalogo} paquetes`
-                      : "Cobertura Local"}
-                  </strong>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#DCE4F4]">
-                  <div
-                    className="h-full rounded-full bg-[#2457C5]"
-                    style={{ width: `${progressCatalogoPct}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Bloque intermedio estilo "NEW" con íconos circulares */}
-          <div>
-            <span className="block text-[10px] font-extrabold uppercase tracking-widest text-[#8F9BBA]">
-              DESTACADOS EN RECUERDALO
-            </span>
-
-            <div className="mt-3 space-y-3">
-              {CATEGORIAS_SIDEBAR.map((item) => {
-                const SideIcon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={onGoCatalogo}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-xl p-1.5 text-left transition hover:bg-white/60"
-                  >
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.badgeBg} shadow-2xs`}
+                  <h2 className="mt-4 text-[1.7rem] font-black uppercase leading-[0.95] tracking-tight text-white [overflow-wrap:anywhere] sm:text-[2.6rem] lg:text-[3rem]">
+                    <span className="block">{slide.titleTop}</span>
+                    <span
+                      className={`mt-1 block bg-gradient-to-r ${slide.accent} bg-clip-text text-transparent`}
                     >
-                      <SideIcon className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-extrabold text-[#1B254B]">
-                        {item.name}
-                      </p>
-                      <p className="truncate text-[11px] font-medium text-[#8F9BBA]">
-                        {item.note}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                      {slide.highlight}
+                    </span>
+                    <span className="mt-1 block">{slide.titleBottom}</span>
+                  </h2>
 
-          {/* 3. Bloque inferior estilo "SUPPORT" (píldoras blancas + tarjeta CTA azul rey "Upgrade") */}
-          <div>
-            <span className="block text-[10px] font-extrabold uppercase tracking-widest text-[#8F9BBA]">
-              ACCESOS RÁPIDOS
-            </span>
+                  <div
+                    className={`mt-5 h-1 w-24 rounded-full bg-gradient-to-r ${slide.accent}`}
+                  />
 
-            <div className="mt-3 space-y-2.5">
-              <button
-                type="button"
-                onClick={onGoMisEventos}
-                className="flex w-full cursor-pointer items-center justify-between rounded-2xl border border-white bg-white px-3.5 py-3 text-left shadow-[0_8px_20px_rgba(140,156,194,0.09)] transition hover:-translate-y-0.5 hover:border-[#2457C5]/30"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EEF3FF] text-[#1652F0]">
-                    <CalendarDays className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-extrabold text-[#1B254B]">
-                      Mis Eventos
-                    </p>
-                    <p className="truncate text-[10px] font-medium text-[#8F9BBA]">
-                      Gestionar invitaciones y listas
-                    </p>
+                  <p className="mt-4 max-w-lg text-xs leading-relaxed font-medium text-white/60 sm:text-sm">
+                    {slide.description}
+                  </p>
+
+                  <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                    <button
+                      type="button"
+                      onClick={() => navigate(slide.primary.to)}
+                      className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r ${slide.accent} px-6 py-3 text-xs font-black text-white shadow-[0_14px_34px_rgba(124,58,237,0.4)] transition hover:-translate-y-0.5 hover:brightness-110 sm:w-auto sm:text-sm`}
+                    >
+                      <span>{slide.primary.label}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(slide.secondary.to)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-xs font-bold text-white/90 transition hover:border-[#A855F7]/60 hover:bg-white/10 sm:w-auto sm:text-sm"
+                    >
+                      <span>{slide.secondary.label}</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#EAEEF7] text-[#6E7891]">
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
-              </button>
 
-              <button
-                type="button"
-                onClick={onGoCatalogo}
-                className="flex w-full cursor-pointer items-center justify-between rounded-2xl border border-white bg-white px-3.5 py-3 text-left shadow-[0_8px_20px_rgba(140,156,194,0.09)] transition hover:-translate-y-0.5 hover:border-[#2457C5]/30"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EEF3FF] text-[#1652F0]">
-                    <Gift className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-extrabold text-[#1B254B]">
-                      Todo para tu Evento
-                    </p>
-                    <p className="truncate text-[10px] font-medium text-[#8F9BBA]">
-                      Servicios y música en tu zona
-                    </p>
+                <div className="flex justify-center xl:col-span-6">
+                  <div className="relative mx-auto w-full max-w-[420px]">
+                    <div
+                      className={`pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br ${slide.accent} opacity-30 blur-3xl`}
+                    />
+                    <div className="relative overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#0B0A18]/95 p-3 shadow-[0_30px_80px_rgba(0,0,0,0.55)] transition duration-500 sm:[transform:perspective(1400px)_rotateY(-9deg)_rotateX(3deg)] sm:hover:[transform:perspective(1400px)_rotateY(0deg)_rotateX(0deg)]">
+                      <div className="mb-3 flex items-center gap-1.5 px-1">
+                        <span className="h-2 w-2 rounded-full bg-[#FF5F57]" />
+                        <span className="h-2 w-2 rounded-full bg-[#FEBC2E]" />
+                        <span className="h-2 w-2 rounded-full bg-[#28C840]" />
+                        <span className="ml-2 truncate rounded-md bg-white/5 px-2 py-0.5 text-[9px] font-semibold text-white/40">
+                          recuerdalo.com.mx
+                        </span>
+                      </div>
+
+                      <div className="relative h-40 overflow-hidden rounded-2xl border border-white/10 sm:h-44">
+                        {slide.image ? (
+                          <img
+                            src={slide.image}
+                            alt={slide.mockTitle}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div
+                            className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${slide.accent}`}
+                          >
+                            {ArtIcon && (
+                              <ArtIcon className="h-16 w-16 text-white/85" />
+                            )}
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0A18] via-[#0B0A18]/30 to-transparent" />
+                        <div className="absolute inset-x-3 bottom-3">
+                          <span
+                            className={`inline-block rounded-md bg-gradient-to-r ${slide.accent} px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white`}
+                          >
+                            {slide.mockTag}
+                          </span>
+                          <p className="mt-1.5 text-sm font-extrabold leading-tight text-white">
+                            {slide.mockTitle}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-3 gap-2">
+                        {MOCK_STATS.map((stat) => (
+                          <div
+                            key={stat.label}
+                            className="rounded-xl border border-white/10 bg-white/5 px-2 py-2 text-center"
+                          >
+                            <span className="block text-[9px] font-medium text-white/40">
+                              {stat.label}
+                            </span>
+                            <strong className="text-[11px] font-extrabold text-white">
+                              {stat.value}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                        <span className="text-[10px] font-medium text-white/45">
+                          {slide.statLabel}
+                        </span>
+                        <span className="text-[11px] font-extrabold text-[#C4B5FD]">
+                          {slide.statValue}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#EAEEF7] text-[#6E7891]">
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
-              </button>
-            </div>
-
-            {/* Tarjeta inferior con botón cápsula azul rey (#1652F0) idéntica al bloque "Upgrade" */}
-            <div className="mt-4 rounded-[22px] border border-white bg-white/95 p-4 text-center shadow-[0_12px_28px_rgba(140,156,194,0.12)]">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#DBEAFE] to-[#EEF2FF] text-[#1652F0]">
-                <BadgeCheck className="h-5 w-5" />
               </div>
-              <p className="mt-2.5 text-xs font-extrabold text-[#1B254B]">
-                ¿Planeando una nueva celebración?
-              </p>
-              <p className="mt-0.5 text-[11px] font-medium text-[#8F9BBA]">
-                Crea tu evento y conecta con proveedores de tu zona
-              </p>
+            );
+          })}
+        </div>
+
+        <div className="relative z-10 mt-7 flex items-center justify-center gap-2">
+          {SLIDES.map((slide, i) => (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`Ir al slide ${i + 1}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                i === index
+                  ? "w-7 bg-gradient-to-r from-[#A855F7] to-[#E879F9]"
+                  : "w-2.5 bg-white/20 hover:bg-white/40"
+              }`}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-[28px] bg-[#14132B] p-5 shadow-[0_18px_44px_rgba(15,14,36,0.28)] sm:p-7">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#A855F7]">
+              Publicaciones
+            </span>
+            <h3 className="mt-1 text-lg font-extrabold tracking-tight text-white sm:text-xl">
+              Proveedores destacados en tu zona
+            </h3>
+            <p className="mt-1 text-xs font-medium text-white/45">
+              Servicios verificados listos para tu celebración.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate("/home?section=paquetes")}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[11px] font-bold text-white/80 transition hover:border-[#A855F7]/60 hover:text-white"
+          >
+            <span>Ver catálogo</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          {PROVIDERS.map((provider) => {
+            const Icon = provider.icon;
+            return (
               <button
+                key={provider.id}
                 type="button"
-                onClick={onGoCrearEvento}
-                className="mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#1652F0] px-5 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_rgba(22,82,240,0.32)] transition hover:bg-[#1242C4]"
+                onClick={() => navigate("/home?section=paquetes")}
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition hover:-translate-y-1 hover:border-[#A855F7]/50 hover:bg-white/[0.07]"
               >
-                <Plus className="h-3.5 w-3.5 stroke-[2.6]" />
-                <span>Crear Nuevo Evento</span>
+                <div
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${provider.tone} text-white shadow-lg`}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h4 className="mt-3 text-sm font-extrabold text-white">
+                  {provider.title}
+                </h4>
+                <p className="mt-1 text-[11px] leading-relaxed text-white/45">
+                  {provider.desc}
+                </p>
+                <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-[#C4B5FD] group-hover:underline">
+                  Ver paquetes
+                  <ArrowRight className="h-3 w-3" />
+                </span>
               </button>
-            </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#C026D3] p-6 shadow-[0_24px_60px_rgba(124,58,237,0.35)] sm:p-9">
+        <div className="pointer-events-none absolute -top-16 right-6 h-48 w-48 rounded-full bg-white/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-16 left-10 h-48 w-48 rounded-full bg-[#22D3EE]/30 blur-3xl" />
+        <div className="relative z-10 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-white">
+              <Store className="h-3.5 w-3.5" />
+              Publica con Recuerdalo
+            </span>
+            <h3 className="mt-3 text-xl font-black leading-tight text-white sm:text-2xl">
+              ¿Tienes un negocio para fiestas?
+              <span className="block text-white/80">
+                Publica tus paquetes y llega a más clientes.
+              </span>
+            </h3>
+          </div>
+          <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+            <button
+              type="button"
+              onClick={() => navigate("/proveedores")}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-black text-[#5B21B6] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#F5F3FF] sm:w-auto sm:text-sm"
+            >
+              <span>Registrarme como proveedor</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/home?section=crear")}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-3 text-xs font-bold text-white transition hover:bg-white/20 sm:w-auto sm:text-sm"
+            >
+              Crear mi evento
+            </button>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

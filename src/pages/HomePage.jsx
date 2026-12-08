@@ -341,16 +341,6 @@ function HomePage() {
     }
   };
 
-  // Métricas globales para las 3 tarjetas superiores
-  const totalInvitadosGlobal = eventos.reduce(
-    (acc, ev) => acc + Number(ev.total_invitados || 0),
-    0
-  );
-  const totalPasesConfirmados = eventos.reduce(
-    (acc, ev) => acc + Number(ev.pases_confirmados || 0),
-    0
-  );
-
   // Tipos únicos de evento para el selector
   const eventTypes = useMemo(() => {
     const set = new Set(eventos.map((e) => e.tipo_evento).filter(Boolean));
@@ -701,30 +691,7 @@ function HomePage() {
           {/* =================================================================
               SECCIÓN 0: HOME DEL ORGANIZADOR (MINI LANDING PUBLICITARIA Y PROMOS)
              ================================================================= */}
-          {activeSection === "home" && (
-            <OrganizerHomePromoView
-              username={user?.username || "Organizador"}
-              totalEventos={eventos.length}
-              totalInvitadosConfirmados={totalPasesConfirmados}
-              totalPaquetesCatalogo={catalogoSidebarInfo.totalPaquetes}
-              onGoMisEventos={() => {
-                setSelectedInvitacionAlbum(null);
-                setActiveSection("inicio");
-                navigate("/home?section=eventos");
-              }}
-              onGoCrearEvento={() => {
-                setWizardInitialDate("");
-                setActiveSection("wizard");
-                navigate("/home?section=crear");
-              }}
-              onGoCatalogo={() => {
-                setCatalogoTabRequest("menu");
-                setCatalogoTabSyncKey((k) => k + 1);
-                setActiveSection("catalogo-paquetes");
-                navigate("/home?section=paquetes");
-              }}
-            />
-          )}
+          {activeSection === "home" && <OrganizerHomePromoView />}
 
           {/* =================================================================
               SECCIÓN 1: INICIO / MIS EVENTOS (PESTAÑAS Y CONTENEDOR ESTILO IMAGEN DE REFERENCIA)
