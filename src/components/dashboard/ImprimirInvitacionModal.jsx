@@ -17,17 +17,35 @@ function formatFecha(value) {
   return txt.charAt(0).toUpperCase() + txt.slice(1);
 }
 
-function buildInitialFields(evento, invForm) {
-  const lugar = [evento?.lugar, evento?.municipio, evento?.estado_evento]
+function limpiarZona(value) {
+  const txt = String(value || "").trim();
+  return /^ning[uú]no$/i.test(txt) ? "" : txt;
+}
+
+function unirUbicacion(lugar, municipio, estado) {
+  return [lugar, municipio, estado]
     .map((v) => String(v || "").trim())
-    .filter(Boolean)
+    .filter((v) => v && !/^ning[uú]no$/i.test(v))
     .join(", ");
+}
+
+function buildInitialFields(evento, invForm) {
   return {
     titulo: invForm?.nombre || evento?.nombre || "Mi Evento",
     tipo: evento?.tipo_evento || invForm?.tipo_evento || "",
     fecha: formatFecha(evento?.fecha_evento || invForm?.fecha_evento),
     hora: invForm?.hora_evento || evento?.hora_evento || "",
-    lugar: lugar || evento?.direccion || "",
+    lugar:
+      limpiarZona(evento?.lugar) ||
+      limpiarZona(invForm?.lugar) ||
+      limpiarZona(evento?.direccion) ||
+      "",
+    municipio:
+      limpiarZona(evento?.municipio) || limpiarZona(invForm?.municipio) || "",
+    estado:
+      limpiarZona(evento?.estado_evento) ||
+      limpiarZona(invForm?.estado_evento) ||
+      "",
     mensaje:
       invForm?.mensaje_invitacion ||
       "Acompáñanos a celebrar este momento tan especial.",
@@ -6453,6 +6471,8 @@ const CAMPOS = [
   { key: "fecha", label: "Fecha", type: "text", span: 1 },
   { key: "hora", label: "Hora", type: "text", span: 1 },
   { key: "lugar", label: "Lugar / Dirección", type: "text", span: 2 },
+  { key: "municipio", label: "Municipio", type: "text", span: 1 },
+  { key: "estado", label: "Estado", type: "text", span: 1 },
   { key: "mensaje", label: "Mensaje de la invitación", type: "textarea", span: 2 },
 ];
 
@@ -6476,6 +6496,14 @@ export default function ImprimirInvitacionModal({
   const canvasRef = useRef(null);
   const viewerCanvasRef = useRef(null);
   const accent = invForm?.color_acento || evento?.color_acento || "#6D28D9";
+
+  const resolvedFields = useMemo(
+    () => ({
+      ...fields,
+      lugar: unirUbicacion(fields.lugar, fields.municipio, fields.estado),
+    }),
+    [fields]
+  );
 
   const activeDesign = useMemo(() => {
     const base = DESIGNS.find((d) => d.id === designId) || DESIGNS[0];
@@ -6538,15 +6566,15 @@ export default function ImprimirInvitacionModal({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    drawInvitation(canvas, fields, qrImage, activeDesign);
-  }, [fields, qrImage, activeDesign]);
+    drawInvitation(canvas, resolvedFields, qrImage, activeDesign);
+  }, [resolvedFields, qrImage, activeDesign]);
 
   useEffect(() => {
     if (!viewerOpen) return;
     const canvas = viewerCanvasRef.current;
     if (!canvas) return;
-    drawInvitation(canvas, fields, qrImage, activeDesign);
-  }, [viewerOpen, fields, qrImage, activeDesign]);
+    drawInvitation(canvas, resolvedFields, qrImage, activeDesign);
+  }, [viewerOpen, resolvedFields, qrImage, activeDesign]);
 
   const updateField = (key, value) => {
     setFields((prev) => ({ ...prev, [key]: value }));
