@@ -29,6 +29,15 @@ function unirUbicacion(lugar, municipio, estado) {
     .join(", ");
 }
 
+function formatHora(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (/hrs?\.?$/i.test(raw) || /horas$/i.test(raw) || /\bhs$/i.test(raw)) {
+    return raw;
+  }
+  return `${raw}Hrs`;
+}
+
 function buildInitialFields(evento, invForm) {
   return {
     titulo: invForm?.nombre || evento?.nombre || "Mi Evento",
@@ -765,6 +774,10 @@ function drawPoster(canvas, fields, qrImage, c) {
     badgeW - 90,
     2
   );
+  ctx.font = "700 24px Arial, sans-serif";
+  const horaLines = fields.hora
+    ? wrapText(ctx, `Hora: ${fields.hora}`, badgeW - 90, 2)
+    : [];
   ctx.font = "600 22px Arial, sans-serif";
   const lugarLines = fields.lugar
     ? wrapText(ctx, fields.lugar, badgeW - 90, 2)
@@ -773,6 +786,7 @@ function drawPoster(canvas, fields, qrImage, c) {
   const badgeH =
     64 +
     dateLines.length * lineH +
+    (horaLines.length ? 8 + horaLines.length * 28 : 0) +
     (lugarLines.length ? 14 + lugarLines.length * 30 : 0);
 
   ctx.save();
@@ -791,6 +805,15 @@ function drawPoster(canvas, fields, qrImage, c) {
     ctx.fillText(ln, W / 2, ty);
     ty += lineH;
   });
+  if (horaLines.length) {
+    ctx.fillStyle = c.badgeTextSub || c.badgeText;
+    ctx.font = "700 24px Arial, sans-serif";
+    ty += 2;
+    horaLines.forEach((ln) => {
+      ctx.fillText(ln, W / 2, ty);
+      ty += 28;
+    });
+  }
   if (lugarLines.length) {
     ctx.fillStyle = c.badgeTextSub || c.badgeText;
     ctx.font = "600 22px Arial, sans-serif";
@@ -2201,11 +2224,13 @@ function drawKidFooter(ctx, cx, topY, fields, c) {
 
   if (fields.hora) {
     ctx.fillStyle = c.sage;
-    ctx.font = "700 40px Georgia, serif";
+    let hs = 40;
+    ctx.font = `700 ${hs}px Georgia, serif`;
+    while (ctx.measureText(fields.hora).width > 190 && hs > 24) {
+      hs -= 2;
+      ctx.font = `700 ${hs}px Georgia, serif`;
+    }
     ctx.fillText(fields.hora, timeCx, topY + 52);
-    ctx.fillStyle = c.sageSoft;
-    ctx.font = "600 15px Arial, sans-serif";
-    ctx.fillText(spacedText("HORAS"), timeCx, topY + 82);
   }
 
   ctx.beginPath();
@@ -3307,10 +3332,13 @@ function drawGala(canvas, fields, qrImage, c) {
   ctx.font = "600 22px Georgia, serif";
   ctx.fillText(spacedText(parts ? parts.month : ""), cx - 255, y + 52);
 
-  ctx.font = "600 66px Georgia, serif";
+  let hs = 66;
+  ctx.font = `600 ${hs}px Georgia, serif`;
+  while (ctx.measureText(fields.hora || "").width > 228 && hs > 34) {
+    hs -= 2;
+    ctx.font = `600 ${hs}px Georgia, serif`;
+  }
   ctx.fillText(fields.hora || "", cx - 5, y + 18);
-  ctx.font = "600 20px Georgia, serif";
-  ctx.fillText(spacedText("HRS"), cx - 5, y + 52);
 
   ctx.fillStyle = c.creamSoft;
   ctx.font = "600 18px Georgia, serif";
@@ -5139,7 +5167,7 @@ function drawFiestaCumple(canvas, fields, qrImage, c) {
   const lx = cardX + 50;
   ctx.textAlign = "left";
   ctx.fillStyle = c.ink;
-  const timeTxt = String(fields.hora || "22 HS");
+  const timeTxt = String(fields.hora || "22Hrs");
   let ts = 62;
   ctx.font = `900 ${ts}px "Arial Black", Arial, sans-serif`;
   while (ctx.measureText(timeTxt).width > 330 && ts > 30) {
@@ -6092,7 +6120,7 @@ function drawXv2(canvas, fields, qrImage, c) {
   const parts = parseFechaParts(fields.fecha);
   const dayTxt = parts ? parts.day : String(fields.fecha || "");
   const monTxt = parts ? String(parts.month) : "FECHA";
-  const horaTxt = fields.hora || "22";
+  const horaTxt = fields.hora || "22Hrs";
 
   ctx.strokeStyle = c.ink;
   ctx.lineWidth = 3;
@@ -6122,9 +6150,6 @@ function drawXv2(canvas, fields, qrImage, c) {
   }
   ctx.fillStyle = c.rose;
   ctx.fillText(horaTxt, 672, 744);
-  ctx.fillStyle = c.ink;
-  ctx.font = "600 30px Georgia, 'Times New Roman', serif";
-  ctx.fillText(spacedText("HORAS"), 672, 800);
 
   ctx.fillStyle = c.inkSoft;
   ctx.font = "500 26px Georgia, 'Times New Roman', serif";
@@ -6335,7 +6360,7 @@ function drawXv3(canvas, fields, qrImage, c) {
   const dayTxt = parts ? parts.day : "15";
   const yearTxt = parts ? parts.year || "" : "";
   const weekdayTxt = parts && parts.weekday ? titleCasePhrase(parts.weekday) : "Sábado";
-  let horaVal = fields.hora || "19:00";
+  let horaVal = fields.hora || "19:00Hrs";
   if (!/hr|hora/i.test(horaVal)) horaVal = `${horaVal} horas`;
 
   ctx.fillStyle = c.deep;
@@ -6500,6 +6525,7 @@ export default function ImprimirInvitacionModal({
   const resolvedFields = useMemo(
     () => ({
       ...fields,
+      hora: formatHora(fields.hora),
       lugar: unirUbicacion(fields.lugar, fields.municipio, fields.estado),
     }),
     [fields]
